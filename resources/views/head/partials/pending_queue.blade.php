@@ -57,6 +57,7 @@
                 $isMulti = !empty($meta['is_multiple_suspects']) && count($meta['suspects'] ?? []) >= 2;
                 $sList = $meta['suspects'] ?? [];
                 $isEditSub = (!empty($sub->payload['is_edit_submission']) || (!empty($sub->payload['submission_type']) && $sub->payload['submission_type'] === 'edit'));
+                $isAssocSub = (!empty($sub->payload['is_associate_submission']) || (!empty($sub->payload['submission_type']) && $sub->payload['submission_type'] === 'associate_suspect'));
                 $searchHaystack = strtolower(implode(' ', array_filter([
                     $subCode,
                     $sub->suspect_name,
@@ -70,6 +71,7 @@
                     $meta['offense'],
                     $meta['location'],
                     $isEditSub ? 'edited case edit' : '',
+                    $isAssocSub ? 'associate suspect' : '',
                 ])));
             @endphp
             <article
@@ -95,6 +97,13 @@
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-amber-100 text-amber-950 border border-amber-300">
                                     <svg class="w-3 h-3 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     <span>Edited Case</span>
+                                </span>
+                            </div>
+                        @elseif($isAssocSub)
+                            <div class="mt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-indigo-100 text-indigo-950 border border-indigo-300">
+                                    <svg class="w-3 h-3 text-indigo-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                                    <span>Associate Suspect</span>
                                 </span>
                             </div>
                         @endif

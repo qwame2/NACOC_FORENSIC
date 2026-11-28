@@ -226,6 +226,11 @@ class StaffCaseSubmissionController extends Controller
             ]);
         }
 
+        $isEditSubmission = (!empty($payload['submission_type']) && $payload['submission_type'] === 'edit')
+            || !empty($payload['is_edit_submission']);
+        $isAssociateSubmission = (!empty($payload['submission_type']) && $payload['submission_type'] === 'associate_suspect')
+            || !empty($payload['is_associate_submission']);
+
         // If submission was already approved, link to its persisted case record
         $realApprovedCase = null;
         if (!empty($submission->approved_case_number)) {
@@ -268,7 +273,30 @@ class StaffCaseSubmissionController extends Controller
             $case->updated_at = $submission->updated_at ?? now();
 
             $docketData = is_array($payload['docket_data'] ?? null) ? $payload['docket_data'] : [];
+            if ($isAssociateSubmission && !empty($payload['associated_persons']) && is_array($payload['associated_persons'])) {
+                $docketData['suspects'] = array_values($payload['associated_persons']);
+                if (!empty($payload['associated_exhibits']) && is_array($payload['associated_exhibits'])) {
+                    $docketData['seizures'] = array_values($payload['associated_exhibits']);
+                }
+            }
+            if ($isAssociateSubmission && !empty($payload['associated_persons']) && is_array($payload['associated_persons'])) {
+                $docketData['suspects'] = array_values($payload['associated_persons']);
+                if (!empty($payload['associated_exhibits']) && is_array($payload['associated_exhibits'])) {
+                    $docketData['seizures'] = array_values($payload['associated_exhibits']);
+                }
+            }
             $docketSuspect0 = $docketData['suspects'][0] ?? ($payload['suspects'][0] ?? []);
+            if ($isAssociateSubmission && empty($case->suspect_name) && !empty($docketSuspect0)) {
+                $case->suspect_name = $docketSuspect0['suspect_name'] ?? ($docketSuspect0['name'] ?? ($docketSuspect0['full_name'] ?? $case->suspect_name));
+            }
+            if ($isAssociateSubmission) {
+                $case->ghana_card = $case->ghana_card ?? ($docketSuspect0['ghana_card'] ?? ($docketSuspect0['id_number'] ?? null));
+                $case->passport_number = $case->passport_number ?? ($docketSuspect0['passport_number'] ?? null);
+                $case->flight_number = $case->flight_number ?? ($docketSuspect0['flight_number'] ?? null);
+                $case->airline = $case->airline ?? ($docketSuspect0['airline'] ?? null);
+                $case->destination = $case->destination ?? ($docketSuspect0['destination'] ?? null);
+                $case->substance_expelled = $case->substance_expelled ?? ($docketSuspect0['substance_expelled'] ?? null);
+            }
 
             $case->gender = $payload['gender'] ?? ($docketSuspect0['gender'] ?? ($docketData['gender'] ?? null));
             $case->dob = $payload['dob'] ?? ($docketSuspect0['dob'] ?? ($docketData['dob'] ?? null));
@@ -297,9 +325,20 @@ class StaffCaseSubmissionController extends Controller
 
             $caseNumCandidate = $submission->approved_case_number ?? ($submission->case_number_preview ?? ($payload['case_number'] ?? null));
             $matchedCase = null;
-            if ($caseNumCandidate) {
+            if (!$isAssociateSubmission && $caseNumCandidate) {
                 $matchedCase = \App\Models\SingleSuspectCase::where('case_number', $caseNumCandidate)->first()
                     ?? \App\Models\ForensicCase::where('case_number', $caseNumCandidate)->first();
+            }
+            if ($isAssociateSubmission && $caseNumCandidate) {
+                $origContextCase = \App\Models\SingleSuspectCase::where('case_number', $caseNumCandidate)->first()
+                    ?? \App\Models\MultipleSuspectCase::where('case_number', $caseNumCandidate)->first();
+                if ($origContextCase) {
+                    $case->location = $case->location ?? ($origContextCase->raid_location ?? ($origContextCase->location ?? null));
+                    $case->raid_location = $case->raid_location ?? ($origContextCase->raid_location ?? null);
+                    $case->description = $case->description ?? ($origContextCase->offense_description ?? null);
+                    $case->arresting_officer = $case->arresting_officer ?? ($origContextCase->arresting_officer ?? null);
+                    $case->operation_code_name = $case->operation_code_name ?? ($origContextCase->operation_code_name ?? null);
+                }
             }
 
             $pickMug = static function (...$candidates): ?string {
@@ -350,6 +389,12 @@ class StaffCaseSubmissionController extends Controller
             $case->mugshot_back = $pickMug($payload['mugshot_back'] ?? null);
 
             $docketData = is_array($payload['docket_data'] ?? null) ? $payload['docket_data'] : [];
+            if ($isAssociateSubmission && !empty($payload['associated_persons']) && is_array($payload['associated_persons'])) {
+                $docketData['suspects'] = array_values($payload['associated_persons']);
+                if (!empty($payload['associated_exhibits']) && is_array($payload['associated_exhibits'])) {
+                    $docketData['seizures'] = array_values($payload['associated_exhibits']);
+                }
+            }
             $docketData['created_by_name'] = $submission->submitted_by_name ?? ($submitterUser?->fullname ?? 'Staff Officer');
             $docketData['created_by_unit'] = $submission->unit_name ?? $unitCtx['sidebar'];
             if (empty($docketData['mugshot_front']) && !empty($case->mugshot_front)) {
@@ -402,19 +447,24 @@ class StaffCaseSubmissionController extends Controller
 
         $isEditSubmission = (!empty($payload['submission_type']) && $payload['submission_type'] === 'edit')
             || !empty($payload['is_edit_submission']);
+        $isAssociateSubmission = (!empty($payload['submission_type']) && $payload['submission_type'] === 'associate_suspect')
+            || !empty($payload['is_associate_submission']);
+        $associatedPersonsPreview = is_array($payload['associated_persons'] ?? null) ? $payload['associated_persons'] : [];
 
         return view('head.submission_review', array_merge($presenter->toViewData(), [
-            'submission'            => $submission,
-            'case'                  => $case,
-            'presenter'             => $presenter,
-            'unitContext'           => $unitCtx,
-            'sidebarUnit'           => $unitCtx['sidebar'],
-            'payload'               => $payload,
-            'isEditSubmission'      => $isEditSubmission,
-            'editedFields'          => $payload['edited_fields'] ?? [],
-            'editedFieldLabels'     => $payload['edited_field_labels'] ?? [],
-            'firstEditedSelector'   => $payload['first_edited_selector'] ?? null,
-            'firstEditedField'      => $payload['first_edited_field'] ?? null,
+            'submission'               => $submission,
+            'case'                     => $case,
+            'presenter'                => $presenter,
+            'unitContext'              => $unitCtx,
+            'sidebarUnit'              => $unitCtx['sidebar'],
+            'payload'                  => $payload,
+            'isEditSubmission'         => $isEditSubmission,
+            'isAssociateSubmission'    => $isAssociateSubmission,
+            'associatedPersonsPreview' => $associatedPersonsPreview,
+            'editedFields'             => $payload['edited_fields'] ?? [],
+            'editedFieldLabels'        => $payload['edited_field_labels'] ?? [],
+            'firstEditedSelector'      => $payload['first_edited_selector'] ?? null,
+            'firstEditedField'         => $payload['first_edited_field'] ?? null,
         ]));
     }
 
@@ -442,6 +492,67 @@ class StaffCaseSubmissionController extends Controller
 
         $isEditSubmission = (!empty($payload['submission_type']) && $payload['submission_type'] === 'edit')
             || !empty($payload['is_edit_submission']);
+        $isAssociateSubmission = (!empty($payload['submission_type']) && $payload['submission_type'] === 'associate_suspect')
+            || !empty($payload['is_associate_submission']);
+
+        if ($isAssociateSubmission) {
+            $caseNumber = $submission->case_number_preview ?? ($payload['original_case_number'] ?? null);
+            $targetCase = null;
+            if ($caseNumber) {
+                $targetCase = \App\Models\SingleSuspectCase::where('case_number', $caseNumber)->first()
+                    ?? \App\Models\MultipleSuspectCase::where('case_number', $caseNumber)->first()
+                    ?? \App\Models\ForensicCase::where('case_number', $caseNumber)->first();
+            }
+
+            if (!$targetCase) {
+                return back()->with('error', "Original case {$caseNumber} could not be located to add associate suspect(s).");
+            }
+
+            $replayRequest = Request::create('/cases/' . $caseNumber . '/associate', 'POST', $payload);
+            $submitter = $submission->submitted_by
+                ? (StaffAccount::find($submission->submitted_by) ?? User::find($submission->submitted_by))
+                : $head;
+            $replayRequest->setUserResolver(fn () => $submitter ?: $head);
+
+            $wrappedCase = $targetCase instanceof \App\Models\ForensicCase
+                ? $targetCase
+                : \App\Models\ForensicCase::wrapRecord($targetCase);
+
+            $result = app(CaseDocketService::class)->associateCase($wrappedCase, $replayRequest);
+            if (empty($result['success'])) {
+                return back()->with('error', $result['message'] ?? 'Failed to add approved associate suspect(s) to case.');
+            }
+
+            $submission->update([
+                'status' => 'Approved',
+                'reviewed_by' => $head->id,
+                'reviewed_by_name' => $head->fullname ?? $head->name ?? 'Unit Head',
+                'reviewed_at' => now(),
+                'review_notes' => $request->input('review_notes'),
+                'approved_case_number' => $caseNumber,
+            ]);
+
+            $targetUnitKey = $this->normalizeUnitKey($submission->unit_name) ?: ($this->normalizeUnitKey($head->unit) ?: 'crime_scene_support');
+            $redirectUrl = match ($targetUnitKey) {
+                'lab_analysis' => url('/Lab_Analysis/reviews-approvals'),
+                'evidence_management' => url('/Evidence_Management/reviews-approvals'),
+                'digital_forensics' => url('/Digital_Forensics/reviews-approvals'),
+                'forensic_head' => url('/Forensic_Head/reviews-approvals'),
+                default => url('/Crime_Scene_Support/reviews-approvals'),
+            };
+
+            $msg = "Associate suspect submission #{$submission->id} for Case {$caseNumber} approved and added to the case.";
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $msg,
+                    'redirect' => $redirectUrl,
+                ]);
+            }
+
+            return redirect($redirectUrl)->with('status', $msg);
+        }
 
         if ($isEditSubmission) {
             $caseNumber = $submission->case_number_preview ?? ($payload['original_case_number'] ?? null);

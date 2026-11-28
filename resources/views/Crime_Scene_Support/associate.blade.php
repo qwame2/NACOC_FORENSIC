@@ -1500,7 +1500,7 @@
                             </a>
                             <button type="submit" id="submitAssocFormBtn" data-testid="assoc-submit-btn" class="w-1/2 sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-lg shadow-emerald-600/30 flex items-center justify-center space-x-2 transition-all hover:scale-[1.02] cursor-pointer border-none">
                                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Save Associated Case Data &amp; Update Docket</span>
+                                <span>Send Associated Case For Review and Approval</span>
                             </button>
                         </div>
                     </div>

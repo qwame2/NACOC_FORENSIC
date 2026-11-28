@@ -697,6 +697,74 @@ class CaseController extends Controller
         // Fix Issue 28: Authorize user permission
         $this->authorizeCaseWrite($case);
 
+        $authUser = Auth::user();
+        $newPersons = $request->input('associated_persons', []);
+        if (is_string($newPersons)) {
+            $newPersons = json_decode($newPersons, true) ?: [];
+        }
+        $newExhibits = $request->input('associated_exhibits', []);
+        if (is_string($newExhibits)) {
+            $newExhibits = json_decode($newExhibits, true) ?: [];
+        }
+
+        // Staff members adding an associate suspect must go through Unit Head review & approval
+        if ($authUser && empty($authUser->is_head) && is_array($newPersons) && count($newPersons) > 0) {
+            $payload = $this->stripUploadedFiles($request->all());
+            $payload['associated_persons'] = $newPersons;
+            if (!empty($newExhibits)) {
+                $payload['associated_exhibits'] = $newExhibits;
+            }
+            $payload = app(\App\Services\MediaStorageService::class)->processPayloadImages(
+                $payload,
+                $case->case_number
+            );
+
+            $payload['submission_type'] = 'associate_suspect';
+            $payload['is_associate_submission'] = true;
+            $payload['original_case_number'] = $case->case_number;
+            $payload['original_case_id'] = $case->id;
+            $payload['staff_editor_name'] = $authUser->fullname ?? ($authUser->name ?? 'Staff Officer');
+
+            $assocNames = collect($newPersons)
+                ->map(fn ($p) => is_array($p) ? trim((string) ($p['suspect_name'] ?? ($p['name'] ?? ($p['full_name'] ?? '')))) : '')
+                ->filter()
+                ->values()
+                ->all();
+            $suspectName = !empty($assocNames) ? implode(', ', $assocNames) : ($case->suspect_name ?: 'Associate Suspect');
+            $unitName = trim((string) (($authUser->unit ?? '') ?: ($case->unit_name ?: 'Crime Scene Support')));
+            $title = trim((string) ($case->title ?: 'Associate Suspect Submission'));
+            $priority = \App\Models\ForensicCase::normalizePriority($case->priority ?: 'HIGH');
+
+            $submission = \App\Models\StaffCaseSubmission::create([
+                'submitted_by' => $authUser->id,
+                'submitted_by_name' => $authUser->fullname ?? ($authUser->name ?? 'Staff Officer'),
+                'unit_name' => $unitName,
+                'case_number_preview' => $case->case_number,
+                'title' => $title,
+                'suspect_name' => $suspectName,
+                'priority' => $priority,
+                'status' => 'Pending Approval',
+                'payload' => $payload,
+            ]);
+
+            $msg = "Your associate suspect request has been sent to your Head of Unit for review and approval (Submission #{$submission->id}).";
+            $targetRoute = app(\App\Services\CaseShowReviewPresenter::class)
+                ->resolveLegacyRedirectRoute($case, $request, $authUser);
+            $redirectUrl = route($targetRoute, ['id' => $case->case_number]);
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'pending_approval' => true,
+                    'submission_id' => $submission->id,
+                    'message' => $msg,
+                    'redirect' => $redirectUrl,
+                ], 200);
+            }
+
+            return redirect($redirectUrl)->with('status', $msg);
+        }
+
         $result = app(CaseDocketService::class)->associateCase($case, $request);
 
         return $request->wantsJson() || $request->ajax()
@@ -810,6 +878,7 @@ class CaseController extends Controller
         $targetRoute = app(\App\Services\CaseShowReviewPresenter::class)
             ->resolveLegacyRedirectRoute($case, request(), auth()->user());
 
+        session()->reflash();
         return redirect()->route($targetRoute, array_merge(['id' => $id], request()->query()));
     }
 

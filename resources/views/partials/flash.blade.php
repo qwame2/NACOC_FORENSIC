@@ -24,7 +24,9 @@
             $title = 'System Warning';
         } else {
             $checkText = strtolower((string)$statusMsg);
-            if (str_contains($checkText, 'profile') || str_contains($checkText, 'updated') || str_contains($checkText, 'saved') || str_contains($checkText, 'changed')) {
+            if (str_contains($checkText, 'review and approval')) {
+                $title = 'Sent for Review & Approval';
+            } elseif (str_contains($checkText, 'profile') || str_contains($checkText, 'updated') || str_contains($checkText, 'saved') || str_contains($checkText, 'changed')) {
                 $title = 'Changes Saved Successfully';
             } elseif (str_contains($checkText, 'approved')) {
                 $title = 'Docket Approved';
