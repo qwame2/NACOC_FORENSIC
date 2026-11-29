@@ -171,7 +171,7 @@ class DashboardRedesignTest extends TestCase
                 ->assertDontSee('NCC-UNMAPPED-03')
                 ->assertSee('6.6885')
                 ->assertSee('6.119')
-                ->assertSee('High / Critical &amp; High-Case Area', false)
+                ->assertSee('High Priority &amp; High-Case Area', false)
                 ->assertSee('ctrl.setMarkers(mappedCases.map(', false);
         }
 
@@ -184,7 +184,7 @@ class DashboardRedesignTest extends TestCase
 
         $js = file_get_contents(public_path('js/forensic-leaflet-map.js'));
         $this->assertNotFalse($js);
-        $this->assertStringContainsString("p === 'CRITICAL' || p === 'HIGH' || Number(locationCount || 0) >= 3", $js);
+        $this->assertStringContainsString("p === 'HIGH' || Number(locationCount || 0) >= 3", $js);
         $this->assertStringContainsString("return '#dc2626';", $js);
     }
 

@@ -205,7 +205,7 @@ class EvidenceVaultTest extends TestCase
         $resp->assertSee('Kofi Kingston');
         // Assert suspect image is present in table view
         $resp->assertSee('uploads/mugshots/kofi_kingston.jpg');
-        $resp->assertSee('alt="Kofi Kingston Photo"', false);
+        $resp->assertSee('alt="Kofi Kingston"', false);
     }
 
     #[Test]
@@ -235,7 +235,7 @@ class EvidenceVaultTest extends TestCase
         $resp->assertStatus(200);
 
         // Verify enlarged container classes (width and height increased)
-        $resp->assertSee('max-w-7xl xl:max-w-[94vw] 2xl:max-w-[96vw] w-full h-[96vh]', false);
+        $resp->assertSee('max-w-7xl xl:max-w-[94vw] w-full h-[94vh]', false);
         
         // Verify evidence photos gallery section
         $resp->assertSee('Exhibit Evidence Photographs &amp; Media Gallery', false);
@@ -254,8 +254,8 @@ class EvidenceVaultTest extends TestCase
         $resp->assertSee('id="modalCategorySpecsContainer"', false);
         $resp->assertSee('Associated Suspect(s) Profile', false);
         $resp->assertSee('id="modalSuspectsCountBadge"', false);
-        $resp->assertSee('Custodial Status', false);
-        $resp->assertSee('Ghana Card (NIA)', false);
+        $resp->assertSee('Disposition', false);
+        $resp->assertSee('Ghana Card', false);
         $resp->assertSee('Nationality', false);
         $resp->assertSee('Remarks &amp; Custody Notes', false);
         $resp->assertSee('id="imageLightboxModal"', false);
@@ -350,7 +350,7 @@ class EvidenceVaultTest extends TestCase
         // Unclassified exhibit card should render the Classify button and Assign Drug Classification button
         $gridResp->assertSee('EXH-UNCLS-001');
         $gridResp->assertSee('<span>Classify</span>', false);
-        $gridResp->assertSee('+ Assign Drug Classification');
+        $gridResp->assertSee('+ Assign Drug Class');
 
         // In Table view
         $tableResp = $this->actingAs($officer)->get('/Evidence_Management/vault?view=table');
@@ -388,7 +388,7 @@ class EvidenceVaultTest extends TestCase
         $resp = $this->actingAs($officer)->get('/Evidence_Management/vault');
         $resp->assertStatus(200);
         $resp->assertSee('EXH-NEW-777');
-        $resp->assertSee('+ Assign Drug Classification');
+        $resp->assertSee('+ Assign Drug Class');
         $resp->assertSee('Assign Drug Classification to this Exhibit');
     }
 
@@ -517,8 +517,8 @@ class EvidenceVaultTest extends TestCase
         $resp->assertSee('vaultQrLockedAlert');
         $resp->assertSee('vaultQrLockedBadgePill');
         $resp->assertSee('Officially Tagged &amp; Sealed', false);
-        $resp->assertSee('Badge Already Assigned &amp; Locked', false);
-        $resp->assertSee('Live Seized Property Badge Specification Preview');
+        $resp->assertSee('Locked');
+        $resp->assertSee('Live Seized Property Badge Preview');
 
         // Verify the exhibit's tag_url and property_id are present in the JSON exhibit payload on page
         $resp->assertSee('NACOC/EMU/88412');
@@ -1064,8 +1064,8 @@ class EvidenceVaultTest extends TestCase
         $resp->assertSee('Monthly');
         $resp->assertSee('Annual');
         $resp->assertSee('General');
-        $resp->assertSee('From:');
-        $resp->assertSee('To:');
+        $resp->assertSee('From Date');
+        $resp->assertSee('To Date');
         $resp->assertSee('Reset');
         $resp->assertSee('Generate Filtered PDF Report');
 

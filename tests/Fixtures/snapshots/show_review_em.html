@@ -15,7 +15,7 @@
         rel="stylesheet">
 
     <!-- Tailwind / Vite & Barcode Engine -->
-            <link rel="preload" as="style" href="http://127.0.0.1:8000/build/assets/app-B7JEFtL6.css" /><link rel="modulepreload" as="script" href="http://127.0.0.1:8000/build/assets/app-Dkr6oIi9.js" /><link rel="stylesheet" href="http://127.0.0.1:8000/build/assets/app-B7JEFtL6.css" /><script type="module" src="http://127.0.0.1:8000/build/assets/app-Dkr6oIi9.js"></script>    
+            <script type="module" src="http://[::1]:5173/@vite/client"></script><link rel="stylesheet" href="http://[::1]:5173/resources/css/app.css" /><script type="module" src="http://[::1]:5173/resources/js/app.js"></script>    
 
     <style>
         * {
@@ -260,6 +260,13 @@
                     <svg class="w-4.5 h-4.5 mr-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                     <span class="text-xs flex-1">Permissions</span>
                 </a>
+                <a href="http://127.0.0.1:8000/Evidence_Management/password-requests" class="flex items-center px-3 py-2 rounded-xl transition-colors text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
+                    <svg class="w-4.5 h-4.5 mr-3 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                    <span class="text-xs flex-1">Password</span>
+                                            <span id="sidebarPasswordRequestsBadge" class="hidden ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white font-mono-code text-[10px] font-bold shadow-xs animate-pulse items-center justify-center" style="display: none !important;">
+                            0
+                        </span>
+                                    </a>
                 <a href="http://127.0.0.1:8000/Evidence_Management/staff-audit-logs" class="flex items-center px-3 py-2 rounded-xl transition-colors text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
                     <svg class="w-4.5 h-4.5 mr-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                     <span class="text-xs flex-1">Staff Audit Logs</span>
@@ -299,6 +306,7 @@
     window.__nacocSidebarBadgePollerInitialized = true;
 
     const currentUnit = "Evidence Management";
+    const badgeEndpointBase = "\/api\/sidebar\/badge-counts";
 
     function updateBadgeElement(elId, count) {
         const badges = document.querySelectorAll('#' + elId);
@@ -322,8 +330,10 @@
         if (isFetching) return;
         isFetching = true;
         try {
-            const url = '/api/sidebar/badge-counts' + (currentUnit ? ('?unit=' + encodeURIComponent(currentUnit)) : '');
+            const url = badgeEndpointBase + (currentUnit ? ('?unit=' + encodeURIComponent(currentUnit)) : '');
             const resp = await fetch(url, {
+                cache: 'no-store',
+                credentials: 'same-origin',
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
@@ -340,6 +350,28 @@
                     }
                     if (data.field_officers !== undefined) {
                         updateBadgeElement('sidebarFieldOfficersBadge', data.field_officers);
+                    }
+                    if (data.password_requests !== undefined) {
+                        updateBadgeElement('sidebarPasswordRequestsBadge', data.password_requests);
+                    }
+                    if (data.case_rollback !== undefined || data.staff_rollback !== undefined) {
+                        const rbCount = parseInt(data.case_rollback !== undefined ? data.case_rollback : data.staff_rollback, 10) || 0;
+                        const rbBadges = document.querySelectorAll('#sidebarStaffRollbackBadge, [data-rollback-badge="sidebar"]');
+                        rbBadges.forEach(function(badge) {
+                            badge.textContent = String(rbCount);
+                            if (rbCount > 0) {
+                                badge.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-black font-mono-code text-white ' + 'bg-red-600 ' + 'rounded-full ' + 'animate-pulse shadow-xs shrink-0 ml-2';
+                                badge.title = rbCount + ' Case(s) awaiting corrections';
+                                badge.classList.remove('hidden');
+                                badge.style.removeProperty('display');
+                                badge.style.display = 'inline-flex';
+                            } else {
+                                badge.className = 'hidden';
+                                badge.title = '';
+                                badge.classList.add('hidden');
+                                badge.style.display = 'none';
+                            }
+                        });
                     }
                     if (data.vault_pending !== undefined) {
                         const vBadges = document.querySelectorAll('#sidebarExhibitLogBadge, #sidebarStaffExhibitLogBadge');
@@ -403,9 +435,9 @@
 
     // 5. Intercept all mutating fetch requests (POST/PUT/DELETE) so badges refresh immediately when a request is sent
     if (typeof window.fetch === 'function') {
-        const originalFetch = window.fetch;
+        const originalFetch = window.fetch.bind(window);
         window.fetch = async function(...args) {
-            const response = await originalFetch.apply(this, args);
+            const response = await originalFetch(...args);
             try {
                 const method = (args[1] && args[1].method) ? String(args[1].method).toUpperCase() : 'GET';
                 const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
@@ -473,6 +505,385 @@
         });
     })();
 </script>
+<style id="nacocMobileResponsiveShellStyles">
+    .nacoc-mobile-menu-btn {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 0.75rem;
+        background: #f1f5f9;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .nacoc-mobile-menu-btn:hover {
+        background: #e2e8f0;
+        border-color: #94a3b8;
+    }
+    .nacoc-mobile-menu-btn--floating {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 75;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    #nacocMobileSidebarBackdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+    }
+    #nacocMobileSidebarBackdrop.is-open {
+        display: block;
+    }
+
+    @media (max-width: 1023px) {
+        html, body {
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+        }
+        body.nacoc-drawer-lock {
+            overflow: hidden !important;
+        }
+        .nacoc-mobile-menu-btn {
+            display: inline-flex;
+        }
+        aside.w-64 {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            width: 16.5rem !important;
+            min-width: 16.5rem !important;
+            max-width: 82vw !important;
+            z-index: 90 !important;
+            transform: translateX(-108%) !important;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+        aside.w-64.nacoc-mobile-sidebar-open {
+            transform: translateX(0) !important;
+        }
+        header.h-16 {
+            height: auto !important;
+            min-height: 3.75rem;
+            padding-top: 0.5rem !important;
+            padding-bottom: 0.5rem !important;
+            flex-wrap: wrap;
+        }
+        .overflow-x-auto {
+            max-width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+    }
+
+    @media (max-width: 767px) {
+        table.nacoc-mobile-cards {
+            display: block !important;
+            width: 100% !important;
+            border-collapse: separate !important;
+        }
+        table.nacoc-mobile-cards > thead {
+            display: none !important;
+        }
+        table.nacoc-mobile-cards > tbody {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.9rem !important;
+            padding: 0.75rem !important;
+            background: #f1f5f9 !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr {
+            display: block !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 1rem !important;
+            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            padding: 0 0.95rem 0.35rem 0.95rem !important;
+            overflow: hidden !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            justify-content: flex-start !important;
+            gap: 0.3rem !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 0.65rem 0 !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            text-align: left !important;
+            white-space: normal !important;
+            box-sizing: border-box !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td:first-child {
+            background: #f8fafc !important;
+            margin: 0 -0.95rem 0.15rem -0.95rem !important;
+            padding: 0.7rem 0.95rem !important;
+            width: calc(100% + 1.9rem) !important;
+            max-width: calc(100% + 1.9rem) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td:last-child {
+            border-bottom: 0 !important;
+            padding-top: 0.75rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td::before {
+            content: attr(data-label);
+            display: block !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            text-align: left;
+            line-height: 1.2;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td[data-label=""]::before {
+            display: none !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td:empty {
+            display: none !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td > * {
+            max-width: 100% !important;
+            min-width: 0 !important;
+            text-align: left !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td > div {
+            width: 100%;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td .inline-flex,
+        table.nacoc-mobile-cards > tbody > tr > td .flex {
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            gap: 0.45rem !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td .truncate,
+        table.nacoc-mobile-cards > tbody > tr > td .whitespace-nowrap {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            max-width: 100% !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td[data-label*="Action" i] a,
+        table.nacoc-mobile-cards > tbody > tr > td[data-label*="Action" i] button,
+        table.nacoc-mobile-cards > tbody > tr > td:last-child a,
+        table.nacoc-mobile-cards > tbody > tr > td:last-child button {
+            min-height: 34px;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td .opacity-0 {
+            opacity: 1 !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td[colspan] {
+            display: block !important;
+            text-align: center !important;
+            border-bottom: 0 !important;
+            padding: 1.5rem 0.5rem !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            background: #ffffff !important;
+        }
+        table.nacoc-mobile-cards > tbody > tr > td[colspan]::before {
+            display: none !important;
+            content: none !important;
+        }
+    }
+
+    @media (max-width: 640px) {
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+            max-width: 100%;
+        }
+    }
+
+    @media print {
+        #nacocMobileSidebarBackdrop,
+        .nacoc-mobile-menu-btn {
+            display: none !important;
+        }
+    }
+</style>
+
+<div id="nacocMobileSidebarBackdrop" aria-hidden="true"></div>
+
+<script>
+(function() {
+    if (window.__nacocMobileShellInitialized) return;
+    window.__nacocMobileShellInitialized = true;
+
+    function getSidebar() {
+        return document.querySelector('aside.w-64');
+    }
+
+    function setSidebarOpen(open) {
+        const aside = getSidebar();
+        const backdrop = document.getElementById('nacocMobileSidebarBackdrop');
+        if (!aside) return;
+
+        if (open) {
+            aside.classList.add('nacoc-mobile-sidebar-open');
+            if (backdrop) backdrop.classList.add('is-open');
+            document.body.classList.add('nacoc-drawer-lock');
+        } else {
+            aside.classList.remove('nacoc-mobile-sidebar-open');
+            if (backdrop) backdrop.classList.remove('is-open');
+            document.body.classList.remove('nacoc-drawer-lock');
+        }
+    }
+
+    window.nacocToggleMobileSidebar = function(forceState) {
+        const aside = getSidebar();
+        if (!aside) return;
+        const isOpen = aside.classList.contains('nacoc-mobile-sidebar-open');
+        setSidebarOpen(typeof forceState === 'boolean' ? forceState : !isOpen);
+    };
+
+    function injectMobileMenuButton() {
+        const aside = getSidebar();
+        if (!aside || document.querySelector('.nacoc-mobile-menu-btn')) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nacoc-mobile-menu-btn';
+        btn.setAttribute('aria-label', 'Open navigation menu');
+        btn.setAttribute('title', 'Open Menu');
+        btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>';
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.nacocToggleMobileSidebar();
+        });
+
+        const mainHeader = document.querySelector('header:not(.topbar)');
+        if (mainHeader) {
+            const firstGroup = mainHeader.querySelector(':scope > div');
+            if (firstGroup) {
+                firstGroup.insertBefore(btn, firstGroup.firstChild);
+            } else {
+                mainHeader.insertBefore(btn, mainHeader.firstChild);
+            }
+        } else {
+            btn.classList.add('nacoc-mobile-menu-btn--floating');
+            document.body.appendChild(btn);
+        }
+
+        const backdrop = document.getElementById('nacocMobileSidebarBackdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', function() {
+                setSidebarOpen(false);
+            });
+        }
+
+        aside.querySelectorAll('a[href]').forEach(function(link) {
+            link.addEventListener('click', function() {
+                if (window.innerWidth < 1024) {
+                    setSidebarOpen(false);
+                }
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                setSidebarOpen(false);
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1024) {
+                setSidebarOpen(false);
+            }
+        });
+    }
+
+    function applyMobileTableCardLabels() {
+        const tables = document.querySelectorAll('table');
+        tables.forEach(function(table) {
+            if (table.classList.contains('expelling-table') || table.classList.contains('no-mobile-card')) {
+                return;
+            }
+            const thead = table.querySelector(':scope > thead');
+            const tbody = table.querySelector(':scope > tbody');
+            if (!thead || !tbody) return;
+
+            const headerRow = thead.querySelector('tr:last-child');
+            if (!headerRow) return;
+            const headers = Array.from(headerRow.children).map(function(th) {
+                return (th.innerText || th.textContent || '').replace(/\s+/g, ' ').trim();
+            });
+            if (headers.length < 2) return;
+
+            table.classList.add('nacoc-mobile-cards');
+
+            const rows = tbody.querySelectorAll(':scope > tr');
+            rows.forEach(function(tr) {
+                const cells = Array.from(tr.children).filter(function(el) {
+                    return el.tagName === 'TD' || el.tagName === 'TH';
+                });
+                cells.forEach(function(cell, idx) {
+                    if (cell.hasAttribute('colspan')) {
+                        cell.removeAttribute('data-label');
+                        return;
+                    }
+                    const label = headers[idx] || '';
+                    if (cell.getAttribute('data-label') !== label) {
+                        cell.setAttribute('data-label', label);
+                    }
+                });
+            });
+        });
+    }
+
+    let mobileCardRaf = null;
+    function scheduleMobileTableCardLabels() {
+        if (mobileCardRaf !== null) return;
+        mobileCardRaf = window.requestAnimationFrame(function() {
+            mobileCardRaf = null;
+            applyMobileTableCardLabels();
+        });
+    }
+
+    function initMobileResponsiveShell() {
+        injectMobileMenuButton();
+        applyMobileTableCardLabels();
+
+        if (typeof MutationObserver === 'function' && document.body) {
+            const observer = new MutationObserver(function() {
+                scheduleMobileTableCardLabels();
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMobileResponsiveShell);
+    } else {
+        initMobileResponsiveShell();
+    }
+})();
+</script>
+
         
         <!-- MAIN WORKSPACE -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
@@ -784,6 +1195,8 @@
 
                             <a  href="/cases/NACOC/2026/0500/edit?from=Evidence_Management"     data-staff-edit-btn="review"
     data-edit-url="/cases/NACOC/2026/0500/edit?from=Evidence_Management"
+    data-case-pending="false"
+    data-pending-tooltip="Locked: This case is currently awaiting review and approval from the Head of Unit"
     data-enabled-class="bg-amber-600 hover:bg-amber-500 text-white shadow-md cursor-pointer"
     data-disabled-class="bg-slate-200 text-slate-400 border border-slate-300 select-none"
     aria-disabled="false"
@@ -799,14 +1212,14 @@
     </svg>
 </a>
                             <a href="/cases/NACOC/2026/0500/pdf" target="_blank"
-                                class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition-all flex items-center gap-2 cursor-pointer no-underline">
-                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                                </svg>
-                                <span>Print Case PDF</span>
-                            </a>
+        class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition-all flex items-center gap-2 cursor-pointer no-underline ">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Case PDF</span>
+    </a>
+
                         </div>
                     </div>
                 </div>
@@ -1131,7 +1544,7 @@
                 
                                     
                     <!-- MUGSHOT (MULTI-ANGLE PHOTO CAPTURE FOR SUSPECT #1) -->
-                    <div class="dossier-card p-6 border border-slate-200" data-rollback-target="Biometric Mugshots">
+                    <div class="dossier-card p-6 border border-slate-200" data-field-group="mugshots" data-rollback-target="Biometric Mugshots">
                         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200">
                             <div class="flex items-center gap-3">
                                 <span
@@ -1279,39 +1692,39 @@
                                         PRIMARY SUSPECT
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="suspect_name" data-rollback-target="Suspect Name">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Suspect
                                         Full Name</div>
                                     <div class="font-extrabold text-slate-900 text-sm mt-0.5">Kwame Mensah
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="suspect_alias" data-rollback-target="Suspect Alias">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Alias /
                                         Street Name</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="ghana_card" data-rollback-target="Ghana Card">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Ghana
                                         Card #</div>
                                     <div class="font-bold font-mono-code text-sm mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="nationality" data-rollback-target="Nationality">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                                         Nationality</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">Ghanaian</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="pob" data-rollback-target="Place of Birth">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Hometown
                                         / POB</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="phone" data-rollback-target="Contact Phone">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase flex items-center justify-between">
                                         <span>Contact Phone(s)</span>
                                                                             </div>
                                                                             <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                                                     </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="address" data-rollback-target="Residential Address">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                                         Residential Address / GPS</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
@@ -1326,37 +1739,37 @@
                                 Physical Descriptors &amp; Arrest Details (Suspect #1)
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 text-xs">
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="gender" data-rollback-target="Gender">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Gender</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         Male
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="age" data-rollback-target="Age">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Age</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         35 yrs
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="dob" data-rollback-target="Date of Birth">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Date of Birth (DOB)</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         May 12, 1990
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="height" data-rollback-target="Height">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Height</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         N/A
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="eye_color" data-rollback-target="Eye Color">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Eye Color</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         N/A
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Arrest Date &amp; Time</div>
                                                                         <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         N/A
@@ -1373,19 +1786,19 @@
                                 Family &amp; Relationship Records (Suspect #1)
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="marital_status" data-rollback-target="Marital Status">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Marital
                                         / Relationship Status</div>
                                     <div class="font-bold text-slate-900 mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="spouse_name" data-rollback-target="Spouse / Partner Details">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Spouse /
                                         Partner Details</div>
                                     <div class="font-bold text-slate-900 mt-0.5">
                                                                                     <span class="text-slate-400 font-normal">N/A</span>
                                                                             </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="children" data-rollback-target="Children & Dependents">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Children
                                         &amp; Dependents</div>
                                     <div class="font-bold text-slate-900 mt-0.5">
@@ -1402,12 +1815,12 @@
                                 Offence Charges &amp; Custody Details (Suspect #1)
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="raid_location" data-rollback-target="Raid Scene Location">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Raid
                                         Scene / Offence Location</div>
                                     <div class="font-extrabold text-slate-900 text-sm">N/A</div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Arrest
                                         Date &amp; Time</div>
                                     <div class="font-bold text-slate-900 text-sm">
@@ -1415,13 +1828,13 @@
                                         
                                     </div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="holding_facility" data-rollback-target="Custody Holding Facility">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Assigned
                                         Custody Holding Facility</div>
                                     <div class="font-bold text-slate-900 text-sm">NACOC Custody &amp; Holding Facility</div>
                                 </div>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs" data-field-group="offense_description" data-rollback-target="Charge Description">
                                 <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Brief Facts/
                                     Charge Description</div>
                                 <p class="text-slate-800 leading-relaxed font-semibold">
@@ -1969,7 +2382,7 @@
                     </div>
                                     
                     <!-- MUGSHOT (MULTI-ANGLE PHOTO CAPTURE FOR SUSPECT #2) -->
-                    <div class="dossier-card p-6 border border-slate-200" data-rollback-target="Biometric Mugshots">
+                    <div class="dossier-card p-6 border border-slate-200" data-field-group="mugshots" data-rollback-target="Biometric Mugshots">
                         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200">
                             <div class="flex items-center gap-3">
                                 <span
@@ -2120,39 +2533,39 @@
                                         ASSOCIATE SUSPECT
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="suspect_name" data-rollback-target="Suspect Name">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Suspect
                                         Full Name</div>
                                     <div class="font-extrabold text-slate-900 text-sm mt-0.5">Abena Owusu
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="suspect_alias" data-rollback-target="Suspect Alias">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Alias /
                                         Street Name</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="ghana_card" data-rollback-target="Ghana Card">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Ghana
                                         Card #</div>
                                     <div class="font-bold font-mono-code text-sm mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="nationality" data-rollback-target="Nationality">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                                         Nationality</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">Ghanaian</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="pob" data-rollback-target="Place of Birth">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Hometown
                                         / POB</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="phone" data-rollback-target="Contact Phone">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase flex items-center justify-between">
                                         <span>Contact Phone(s)</span>
                                                                             </div>
                                                                             <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                                                     </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="address" data-rollback-target="Residential Address">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                                         Residential Address / GPS</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
@@ -2167,37 +2580,37 @@
                                 Physical Descriptors &amp; Arrest Details (Suspect #2)
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 text-xs">
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="gender" data-rollback-target="Gender">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Gender</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         Female
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="age" data-rollback-target="Age">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Age</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         31 yrs
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="dob" data-rollback-target="Date of Birth">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Date of Birth (DOB)</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         Aug 20, 1994
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="height" data-rollback-target="Height">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Height</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         N/A
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="eye_color" data-rollback-target="Eye Color">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Eye Color</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         N/A
                                     </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Arrest Date &amp; Time</div>
                                                                         <div class="font-bold text-slate-800 text-sm mt-0.5">
                                         N/A
@@ -2214,19 +2627,19 @@
                                 Family &amp; Relationship Records (Suspect #2)
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="marital_status" data-rollback-target="Marital Status">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Marital
                                         / Relationship Status</div>
                                     <div class="font-bold text-slate-900 mt-0.5">N/A</div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="spouse_name" data-rollback-target="Spouse / Partner Details">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Spouse /
                                         Partner Details</div>
                                     <div class="font-bold text-slate-900 mt-0.5">
                                                                                     <span class="text-slate-400 font-normal">N/A</span>
                                                                             </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="children" data-rollback-target="Children & Dependents">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Children
                                         &amp; Dependents</div>
                                     <div class="font-bold text-slate-900 mt-0.5">
@@ -2243,12 +2656,12 @@
                                 Offence Charges &amp; Custody Details (Suspect #2)
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="raid_location" data-rollback-target="Raid Scene Location">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Raid
                                         Scene / Offence Location</div>
                                     <div class="font-extrabold text-slate-900 text-sm">N/A</div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Arrest
                                         Date &amp; Time</div>
                                     <div class="font-bold text-slate-900 text-sm">
@@ -2256,13 +2669,13 @@
                                         
                                     </div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="holding_facility" data-rollback-target="Custody Holding Facility">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Assigned
                                         Custody Holding Facility</div>
                                     <div class="font-bold text-slate-900 text-sm">NACOC Custody &amp; Holding Facility</div>
                                 </div>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs" data-field-group="offense_description" data-rollback-target="Charge Description">
                                 <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Brief Facts/
                                     Charge Description</div>
                                 <p class="text-slate-800 leading-relaxed font-semibold">
@@ -2332,6 +2745,16 @@
                                             </div>
                                             
                                             
+                                                                                        
+                                                                                        <div class="p-3 rounded-xl bg-white border border-amber-200 shadow-2xs">
+                                                <div class="text-[10px] font-mono-code font-bold text-amber-800 uppercase">
+                                                    Source of Exhibits</div>
+                                                <div class="font-bold text-slate-900 text-xs mt-0.5">
+                                                    N/A
+                                                </div>
+                                            </div>
+
+                                            
                                                                                         <div class="p-3 rounded-xl bg-white border border-amber-200 shadow-2xs">
                                                 <div class="text-[10px] font-mono-code font-bold text-amber-800 uppercase">
                                                     Source/Requesting Unit</div>
@@ -2348,7 +2771,7 @@
                                                     N/A
                                                 </div>
                                             </div>
-
+                                            
                                             
                                                                                         <div class="p-3 rounded-xl bg-white border border-amber-200 shadow-2xs col-span-1 sm:col-span-2">
                                                 <div class="text-[10px] font-mono-code font-bold text-amber-800 uppercase">
@@ -2969,6 +3392,16 @@
                 </div>
 
                 
+                                
+                                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
+                        Source of Exhibits</div>
+                    <div class="font-bold text-slate-900 text-xs mt-0.5">
+                        N/A
+                    </div>
+                </div>
+
+                
                                 <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                         Source/Requesting Unit</div>
@@ -2985,9 +3418,9 @@
                         N/A
                     </div>
                 </div>
-
                 
-                                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs col-span-1 sm:col-span-2">
+                
+                                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs ">
                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                         Reason for Seizure</div>
                     <div class="font-bold text-slate-900 text-xs mt-0.5 leading-relaxed">
@@ -3068,6 +3501,16 @@
                 </div>
 
                 
+                                
+                                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
+                        Source of Exhibits</div>
+                    <div class="font-bold text-slate-900 text-xs mt-0.5">
+                        N/A
+                    </div>
+                </div>
+
+                
                                 <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                         Source/Requesting Unit</div>
@@ -3084,9 +3527,9 @@
                         N/A
                     </div>
                 </div>
-
                 
-                                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs col-span-1 sm:col-span-2">
+                
+                                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs ">
                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                         Reason for Seizure</div>
                     <div class="font-bold text-slate-900 text-xs mt-0.5 leading-relaxed">
@@ -3280,8 +3723,8 @@
                                                                                                 <div>Cocaine Hydrochloride</div>
                                                                                                                                                                                                                                                                                                                                             </td>
                                             <td class="py-2.5 px-4 font-mono-code text-slate-700">
-                                                <div>N/A</div>
-                                                                                                                                            </td>
+                                                                                                    <div>N/A</div>
+                                                                                                                                                                                                    </td>
                                             <td class="py-2.5 px-4 font-mono-code">
                                                                                                     5 parcels
                                                                                             </td>
@@ -3306,8 +3749,8 @@
                                                                                                 <div>Cannabis Sativa</div>
                                                                                                                                                                                                                                                                                                                                             </td>
                                             <td class="py-2.5 px-4 font-mono-code text-slate-700">
-                                                <div>N/A</div>
-                                                                                                                                            </td>
+                                                                                                    <div>N/A</div>
+                                                                                                                                                                                                    </td>
                                             <td class="py-2.5 px-4 font-mono-code">
                                                                                                     2 slabs
                                                                                             </td>
@@ -3447,25 +3890,7 @@
                                 </div>
                             </div>
 
-                            <!-- SHARED MANIFEST DESCRIPTION OF EXHIBIT(S) SECTION -->
-                            <div class="bg-white p-5 rounded-2xl border border-slate-300/80 shadow-2xs space-y-2 mb-6">
-                                <div class="flex items-center justify-between">
-                                    <label for="manifestDescriptionOfExhibits" class="block text-slate-800 font-extrabold text-[11px] tracking-wider uppercase flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h7" />
-                                        </svg>
-                                        <span>Description of Exhibit(s)</span>
-                                        <span class="text-red-600 font-bold">*</span>
-                                    </label>
-                                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-800 text-[10px] font-mono-code font-bold rounded-md border border-emerald-200 uppercase">
-                                        SHARED MANIFEST DESCRIPTION
-                                    </span>
-                                </div>
-                                <p class="text-[11px] text-slate-500 font-medium">Record the overall description, outer packaging, markings, and consignment details applicable to all seized items under this manifest.</p>
-                                <textarea id="manifestDescriptionOfExhibits" name="description_of_exhibits" rows="3"
-                                    placeholder="e.g. Inside the brown carton were multiple individually sealed exhibits, labelled sequentially as received under chain of custody..."
-                                    class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 text-xs focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 shadow-2xs resize-none placeholder:text-slate-400"></textarea>
-                            </div>
+
 
                         <div id="seizuresListContainer" class="space-y-6">
                             <!-- SEIZURE BLOCK #1 -->
@@ -8007,7 +8432,8 @@
     <div id="reviewMugshotLightboxModal"
         class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
         onclick="closeMugshotModal()">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 relative border border-slate-200"
+        <div class="bg-white rounded-2xl p-6 shadow-2xl space-y-4 relative border border-slate-200"
+            style="width: 95vw; max-width: 1400px;"
             onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h4 id="reviewMugshotModalTitle"
@@ -8019,9 +8445,11 @@
                 </button>
             </div>
             <div
-                class="flex items-center justify-center bg-slate-900 rounded-xl p-3 min-h-[350px] max-h-[70vh] overflow-hidden">
+                class="flex items-center justify-center bg-slate-900 rounded-xl p-3 overflow-hidden"
+                style="height: 78vh;">
                 <img id="reviewMugshotModalImage" src="" alt="Full Exhibit View"
-                    class="max-h-[65vh] max-w-full object-contain rounded-lg shadow-lg">
+                    class="rounded-lg shadow-lg"
+                    style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <div class="flex justify-end pt-2">
                 <button type="button" onclick="closeMugshotModal()"
@@ -8031,6 +8459,34 @@
             </div>
         </div>
     </div>
+    <script>
+        window.openMugshotModal = function(src, title) {
+            const modal = document.getElementById('reviewMugshotLightboxModal');
+            const img = document.getElementById('reviewMugshotModalImage');
+            const titleEl = document.getElementById('reviewMugshotModalTitle');
+            if (!modal || !img || !src) return;
+            img.src = src;
+            if (titleEl) titleEl.textContent = title || 'High-Resolution Visual Preview';
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeMugshotModal = function() {
+            const modal = document.getElementById('reviewMugshotLightboxModal');
+            const img = document.getElementById('reviewMugshotModalImage');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+            if (img) img.src = '';
+            document.body.style.overflow = '';
+        };
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('reviewMugshotLightboxModal');
+                if (modal && !modal.classList.contains('hidden')) window.closeMugshotModal();
+            }
+        });
+    </script>
 
     <!-- BOOTSTRAP-STYLE POPOVER SUCCESS MODAL -->
     <div id="saveSuccessPopoverModal"
@@ -8620,7 +9076,7 @@
             return document.querySelector('.seizure-block') || document;
         }
 
-        window._savedCaseExhibitsData = [{"id":1,"case_type":"multiple","single_suspect_case_id":null,"multiple_suspect_case_id":1,"suspect_id":1,"exhibit_number":"EXH\/2026\/0001","exhibit_category":"Drugs","commodity_name":"Cocaine Hydrochloride","seizure_quantity":"5 parcels","seizure_packaging":"Brown cello tape","seizure_weight":"500.00","seizure_unit":"g","seizure_value":null,"seizure_concealment":null,"seizure_date":null,"seizure_time":null,"seizure_location":"Airport Cargo Village","seizure_officer":null,"seizure_reason":null,"veh_make":null,"veh_model":null,"veh_type":null,"veh_year":null,"veh_colour":null,"veh_reg_no":null,"veh_vin":null,"veh_engine_no":null,"veh_country_reg":null,"veh_owner":null,"veh_driver":null,"wpn_model":null,"wpn_serial_no":null,"wpn_calibre":null,"wpn_colour":null,"wpn_size":null,"dev_model":null,"dev_serial_no":null,"dev_imei1":null,"dev_imei2":null,"dev_mac_address":null,"dev_storage":null,"dev_colour":null,"dev_marks":null,"evidence_photos":["exhibits\/cocaine_parcel.jpg"],"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","ammunition_details":null,"exhibit_type":"Drugs","drug_classification":"Narcotic","other_exhibit_description":null,"associated_person":"Kwame Mensah","source_of_exhibits":null,"exhibit_remark":null,"lab_remark":null,"veh_owner_contact":null,"veh_docs_available":null,"veh_doc_ref":null,"veh_condition":null,"veh_fuel":null,"veh_keys_recv":null,"veh_key_count":null,"veh_damage":null,"veh_mods":null,"veh_features":null,"wpn_marks":null,"wpn_location_found":null,"wpn_loaded_status":null,"wpn_condition":null,"tag_url":null,"property_id":null,"custodial_status":"Seized","qr_token":"fixed-qr-token-exh-0001","contents":null,"description_of_exhibits":null,"amount":null,"investigating_officer":null,"source_requesting_unit":null,"lab_exhibit_no":null,"chain_of_custody":null,"case_number":"NACOC\/2026\/0500","case_review_url":"http:\/\/127.0.0.1:8000\/cases\/NACOC%2F2026%2F0500\/review?from=Evidence_Management","associated_suspects":[{"id":1,"name":"Kwame Mensah","alias":null,"ghana_card":null,"gender":"Male","age":"35","nationality":"Ghanaian","mugshot":null,"role":"Primary Suspect","is_directly_linked":true,"case_type":"Multiple Suspect Case","case_number":"NACOC\/2026\/0500","suspect_disposition":"Active \u2014 Under Investigation"}],"tag_image":null,"qr_url":"http:\/\/127.0.0.1:8000\/exhibits\/tag\/fixed-qr-token-exh-0001","source_of_exhibit":null,"resolved_chain_of_custody":"Airport Cargo Village \u2794 Seized","suspect":{"id":1,"multiple_suspect_case_id":1,"suspect_number":1,"role":"Primary Suspect","associate_id":null,"suspect_name":"Kwame Mensah","suspect_alias":null,"ghana_card":null,"gender":"Male","dob":"1990-05-12","age":"35","height":null,"height_unit":"CM","eye_color":null,"nationality":"Ghanaian","pob":null,"phone":null,"address":null,"marital_status":null,"has_children":false,"children_count":"0","spouse_info":null,"spouse_name":null,"spouse_phone":null,"partner_name":null,"partner_phone":null,"partner_info":null,"dependents":null,"holding_facility":null,"raid_location":null,"offense_description":null,"arrest_date":null,"arrest_time":null,"mugshot_front":null,"mugshot_left":null,"mugshot_right":null,"extra_mugshots":null,"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","case_status":"Under Investigation","suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"phones":[],"single_suspect_case_id":null,"latitude":null,"longitude":null},"lab_result":{"id":1,"case_type":"multiple","single_suspect_case_id":null,"multiple_suspect_case_id":1,"suspect_id":1,"exhibit_id":3,"laboratory_number":"Lab No. 042\/2026","exam_reference":"NACOC\/FSD\/LAB\/2026\/0042","analyst":"Lab Analyst","date_received":"2026-03-11","date_started":"2026-03-12","date_completed":"2026-03-14","presumptive_result":"1. Parcel A | Marquis: Positive | Scott: Positive (Blue)","confirmatory_result":"GC-MS confirmed Cocaine Hydrochloride (88% purity)","sample_weight_description":"Off-white compressed powder","sample_weight_units":"g","sample_weight_gross":"500.00","sample_weight_taken":"5.00","sample_weight_reserved":"495.00","detected_substances":["Cocaine"],"test_methods":"Scott Test, GC-MS","specifications":"USP Reference Standard matched","findings":"The submitted exhibit tested positive for Cocaine Hydrochloride.","has_saved":true,"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","remark":"High purity sample.","gsa_lab_number":null,"purpose_of_examination":null,"preliminary_exam_procedure":null,"screening_method":null,"disposition_of_exhibit":null,"presumptive_presence":null,"presumptive_percentage":null,"detected_subtances_percentage":[]},"single_suspect_case":null,"multiple_suspect_case":{"id":1,"case_number":"NACOC\/2026\/0500","laboratory_number":"Lab No. 042\/2026","title":"Republic vs Kwame Mensah \u0026 Abena Owusu","unit_name":"Lab Analysis","unit_id":null,"user_id":1,"arresting_officer":null,"operation_code":null,"operation_code_name":null,"raid_location":null,"offense_description":null,"incident_date":"2026-03-15 10:30:00","docket_summary":null,"total_suspects_count":2,"total_exhibits_count":2,"priority":"HIGH","status":"Under Multi-Unit Processing","hash_log":"HASH-FIXED-VERIFIED","created_at":"2026-03-10T08:00:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","confirmatory_remark":"High purity sample.","case_status":"Under Investigation","controller_user_id":1,"suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"description_of_exhibits":null,"search_warrant_document":null,"latitude":null,"longitude":null},"category":"Drugs","seizure_name":"Cocaine Hydrochloride","owner_name":"Kwame Mensah","weapon_model":null,"weapon_serial_number":null,"weapon_calibre":null,"weapon_color":null,"weapon_size_length":null,"dev":{"model":null,"serial_no":null,"imei1":null,"imei2":null,"mac_address":null,"storage":null,"colour":null,"marks":null},"device_model":null,"device_serial":null,"resolved_owner":"Kwame Mensah","resolved_item_photos":["exhibits\/cocaine_parcel.jpg"],"formatted_item_photos":["http:\/\/127.0.0.1:8000\/storage\/exhibits\/cocaine_parcel.jpg"],"formatted_case_gallery_photos":["http:\/\/127.0.0.1:8000\/storage\/exhibits\/cocaine_parcel.jpg","http:\/\/127.0.0.1:8000\/storage\/exhibits\/cannabis_slab.jpg"]},{"id":1,"case_type":"multiple","single_suspect_case_id":null,"multiple_suspect_case_id":1,"suspect_id":1,"exhibit_number":"EXH\/2026\/0002","exhibit_category":"Drugs","commodity_name":"Cannabis Sativa","seizure_quantity":"2 slabs","seizure_packaging":null,"seizure_weight":"150.50","seizure_unit":"g","seizure_value":null,"seizure_concealment":null,"seizure_date":null,"seizure_time":null,"seizure_location":null,"seizure_officer":null,"seizure_reason":null,"veh_make":null,"veh_model":null,"veh_type":null,"veh_year":null,"veh_colour":null,"veh_reg_no":null,"veh_vin":null,"veh_engine_no":null,"veh_country_reg":null,"veh_owner":null,"veh_driver":null,"wpn_model":null,"wpn_serial_no":null,"wpn_calibre":null,"wpn_colour":null,"wpn_size":null,"dev_model":null,"dev_serial_no":null,"dev_imei1":null,"dev_imei2":null,"dev_mac_address":null,"dev_storage":null,"dev_colour":null,"dev_marks":null,"evidence_photos":["exhibits\/cannabis_slab.jpg"],"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","ammunition_details":null,"exhibit_type":"Drugs","drug_classification":"Narcotic","other_exhibit_description":null,"associated_person":"Abena Owusu","source_of_exhibits":null,"exhibit_remark":null,"lab_remark":null,"veh_owner_contact":null,"veh_docs_available":null,"veh_doc_ref":null,"veh_condition":null,"veh_fuel":null,"veh_keys_recv":null,"veh_key_count":null,"veh_damage":null,"veh_mods":null,"veh_features":null,"wpn_marks":null,"wpn_location_found":null,"wpn_loaded_status":null,"wpn_condition":null,"tag_url":null,"property_id":null,"custodial_status":"Seized","qr_token":"fixed-qr-token-exh-0002","contents":null,"description_of_exhibits":null,"amount":null,"investigating_officer":null,"source_requesting_unit":null,"lab_exhibit_no":null,"chain_of_custody":null,"case_number":"NACOC\/2026\/0500","case_review_url":"http:\/\/127.0.0.1:8000\/cases\/NACOC%2F2026%2F0500\/review?from=Evidence_Management","associated_suspects":[{"id":1,"name":"Abena Owusu","alias":null,"ghana_card":null,"gender":"Female","age":"31","nationality":"Ghanaian","mugshot":null,"role":"Associate Suspect","is_directly_linked":true,"case_type":"Multiple Suspect Case","case_number":"NACOC\/2026\/0500","suspect_disposition":"Active \u2014 Under Investigation"}],"tag_image":null,"qr_url":"http:\/\/127.0.0.1:8000\/exhibits\/tag\/fixed-qr-token-exh-0002","source_of_exhibit":null,"resolved_chain_of_custody":"Seizure Site \u2794 Seized","suspect":{"id":1,"multiple_suspect_case_id":1,"suspect_number":2,"role":"Associate Suspect","associate_id":null,"suspect_name":"Abena Owusu","suspect_alias":null,"ghana_card":null,"gender":"Female","dob":"1994-08-20","age":"31","height":null,"height_unit":"CM","eye_color":null,"nationality":"Ghanaian","pob":null,"phone":null,"address":null,"marital_status":null,"has_children":false,"children_count":"0","spouse_info":null,"spouse_name":null,"spouse_phone":null,"partner_name":null,"partner_phone":null,"partner_info":null,"dependents":null,"holding_facility":null,"raid_location":null,"offense_description":null,"arrest_date":null,"arrest_time":null,"mugshot_front":null,"mugshot_left":null,"mugshot_right":null,"extra_mugshots":null,"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","case_status":"Under Investigation","suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"phones":[],"single_suspect_case_id":null,"latitude":null,"longitude":null},"lab_result":null,"single_suspect_case":null,"multiple_suspect_case":{"id":1,"case_number":"NACOC\/2026\/0500","laboratory_number":"Lab No. 042\/2026","title":"Republic vs Kwame Mensah \u0026 Abena Owusu","unit_name":"Lab Analysis","unit_id":null,"user_id":1,"arresting_officer":null,"operation_code":null,"operation_code_name":null,"raid_location":null,"offense_description":null,"incident_date":"2026-03-15 10:30:00","docket_summary":null,"total_suspects_count":2,"total_exhibits_count":2,"priority":"HIGH","status":"Under Multi-Unit Processing","hash_log":"HASH-FIXED-VERIFIED","created_at":"2026-03-10T08:00:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","confirmatory_remark":"High purity sample.","case_status":"Under Investigation","controller_user_id":1,"suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"description_of_exhibits":null,"search_warrant_document":null,"latitude":null,"longitude":null},"category":"Drugs","seizure_name":"Cannabis Sativa","owner_name":"Abena Owusu","weapon_model":null,"weapon_serial_number":null,"weapon_calibre":null,"weapon_color":null,"weapon_size_length":null,"dev":{"model":null,"serial_no":null,"imei1":null,"imei2":null,"mac_address":null,"storage":null,"colour":null,"marks":null},"device_model":null,"device_serial":null,"resolved_owner":"Abena Owusu","resolved_item_photos":["exhibits\/cannabis_slab.jpg"],"formatted_item_photos":["http:\/\/127.0.0.1:8000\/storage\/exhibits\/cannabis_slab.jpg"]}];
+        window._savedCaseExhibitsData = [{"id":1,"case_type":"multiple","single_suspect_case_id":null,"multiple_suspect_case_id":1,"suspect_id":1,"exhibit_number":"EXH\/2026\/0001","exhibit_category":"Drugs","commodity_name":"Cocaine Hydrochloride","seizure_quantity":"5 parcels","seizure_packaging":"Brown cello tape","seizure_weight":"500.00","seizure_unit":"g","seizure_value":null,"seizure_concealment":null,"seizure_date":null,"seizure_time":null,"seizure_location":"Airport Cargo Village","seizure_officer":null,"seizure_reason":null,"veh_make":null,"veh_model":null,"veh_type":null,"veh_year":null,"veh_colour":null,"veh_reg_no":null,"veh_vin":null,"veh_engine_no":null,"veh_country_reg":null,"veh_owner":null,"veh_driver":null,"wpn_model":null,"wpn_serial_no":null,"wpn_calibre":null,"wpn_colour":null,"wpn_size":null,"dev_model":null,"dev_serial_no":null,"dev_imei1":null,"dev_imei2":null,"dev_mac_address":null,"dev_storage":null,"dev_colour":null,"dev_marks":null,"evidence_photos":["exhibits\/cocaine_parcel.jpg"],"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","ammunition_details":null,"exhibit_type":"Drugs","drug_classification":"Narcotic","other_exhibit_description":null,"associated_person":"Kwame Mensah","source_of_exhibits":null,"exhibit_remark":null,"lab_remark":null,"veh_owner_contact":null,"veh_docs_available":null,"veh_doc_ref":null,"veh_condition":null,"veh_fuel":null,"veh_keys_recv":null,"veh_key_count":null,"veh_damage":null,"veh_mods":null,"veh_features":null,"wpn_marks":null,"wpn_location_found":null,"wpn_loaded_status":null,"wpn_condition":null,"tag_url":null,"property_id":null,"custodial_status":"Seized","qr_token":"fixed-qr-token-exh-0001","contents":null,"description_of_exhibits":null,"amount":null,"investigating_officer":null,"source_requesting_unit":null,"lab_exhibit_no":null,"chain_of_custody":null,"case_number":"NACOC\/2026\/0500","case_review_url":"http:\/\/127.0.0.1:8000\/cases\/NACOC%2F2026%2F0500\/review?from=Evidence_Management","associated_suspects":[{"id":1,"name":"Kwame Mensah","alias":null,"ghana_card":null,"gender":"Male","age":"35","nationality":"Ghanaian","mugshot":null,"role":"Primary Suspect","is_directly_linked":true,"case_type":"Multiple Suspect Case","case_number":"NACOC\/2026\/0500","suspect_disposition":"Active \u2014 Under Investigation"}],"tag_image":null,"qr_url":"http:\/\/127.0.0.1:8000\/exhibits\/tag\/fixed-qr-token-exh-0001","source_of_exhibit":null,"resolved_chain_of_custody":"Airport Cargo Village \u2794 Seized","suspect":{"id":1,"multiple_suspect_case_id":1,"suspect_number":1,"role":"Primary Suspect","associate_id":null,"suspect_name":"Kwame Mensah","suspect_alias":null,"ghana_card":null,"gender":"Male","dob":"1990-05-12","age":"35","height":null,"height_unit":"CM","eye_color":null,"nationality":"Ghanaian","pob":null,"phone":null,"address":null,"marital_status":null,"has_children":false,"children_count":"0","spouse_info":null,"spouse_name":null,"spouse_phone":null,"partner_name":null,"partner_phone":null,"partner_info":null,"dependents":null,"holding_facility":null,"raid_location":null,"offense_description":null,"arrest_date":null,"arrest_time":null,"mugshot_front":null,"mugshot_left":null,"mugshot_right":null,"extra_mugshots":null,"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","case_status":"Under Investigation","suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"phones":[],"single_suspect_case_id":null,"latitude":null,"longitude":null,"passport_number":null,"flight_number":null,"destination":null,"substance_expelled":null,"airline":null},"lab_result":{"id":1,"case_type":"multiple","single_suspect_case_id":null,"multiple_suspect_case_id":1,"suspect_id":1,"exhibit_id":3,"laboratory_number":"Lab No. 042\/2026","exam_reference":"NACOC\/FSD\/LAB\/2026\/0042","analyst":"Lab Analyst","date_received":"2026-03-11","date_started":"2026-03-12","date_completed":"2026-03-14","presumptive_result":"1. Parcel A | Marquis: Positive | Scott: Positive (Blue)","confirmatory_result":"GC-MS confirmed Cocaine Hydrochloride (88% purity)","sample_weight_description":"Off-white compressed powder","sample_weight_units":"g","sample_weight_gross":"500.00","sample_weight_taken":"5.00","sample_weight_reserved":"495.00","detected_substances":["Cocaine"],"test_methods":"Scott Test, GC-MS","specifications":"USP Reference Standard matched","findings":"The submitted exhibit tested positive for Cocaine Hydrochloride.","has_saved":true,"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","remark":"High purity sample.","gsa_lab_number":null,"purpose_of_examination":null,"preliminary_exam_procedure":null,"screening_method":null,"disposition_of_exhibit":null,"presumptive_presence":null,"presumptive_percentage":null,"detected_subtances_percentage":[]},"single_suspect_case":null,"multiple_suspect_case":{"id":1,"case_number":"NACOC\/2026\/0500","laboratory_number":"Lab No. 042\/2026","title":"Republic vs Kwame Mensah \u0026 Abena Owusu","unit_name":"Lab Analysis","unit_id":null,"user_id":1,"arresting_officer":null,"operation_code":null,"operation_code_name":null,"raid_location":null,"offense_description":null,"incident_date":"2026-03-15 10:30:00","docket_summary":null,"total_suspects_count":2,"total_exhibits_count":2,"priority":"HIGH","status":"Under Multi-Unit Processing","hash_log":"HASH-FIXED-VERIFIED","created_at":"2026-03-10T08:00:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","confirmatory_remark":"High purity sample.","case_status":"Under Investigation","controller_user_id":1,"suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"description_of_exhibits":null,"search_warrant_document":null,"latitude":null,"longitude":null},"category":"Drugs","seizure_name":"Cocaine Hydrochloride","owner_name":"Kwame Mensah","weapon_model":null,"weapon_serial_number":null,"weapon_calibre":null,"weapon_color":null,"weapon_size_length":null,"dev":{"model":null,"serial_no":null,"imei1":null,"imei2":null,"mac_address":null,"storage":null,"colour":null,"marks":null},"device_model":null,"device_serial":null,"resolved_owner":"Kwame Mensah","resolved_item_photos":["exhibits\/cocaine_parcel.jpg"],"formatted_item_photos":["http:\/\/127.0.0.1:8000\/storage\/exhibits\/cocaine_parcel.jpg"],"formatted_case_gallery_photos":["http:\/\/127.0.0.1:8000\/storage\/exhibits\/cocaine_parcel.jpg","http:\/\/127.0.0.1:8000\/storage\/exhibits\/cannabis_slab.jpg"]},{"id":1,"case_type":"multiple","single_suspect_case_id":null,"multiple_suspect_case_id":1,"suspect_id":1,"exhibit_number":"EXH\/2026\/0002","exhibit_category":"Drugs","commodity_name":"Cannabis Sativa","seizure_quantity":"2 slabs","seizure_packaging":null,"seizure_weight":"150.50","seizure_unit":"g","seizure_value":null,"seizure_concealment":null,"seizure_date":null,"seizure_time":null,"seizure_location":null,"seizure_officer":null,"seizure_reason":null,"veh_make":null,"veh_model":null,"veh_type":null,"veh_year":null,"veh_colour":null,"veh_reg_no":null,"veh_vin":null,"veh_engine_no":null,"veh_country_reg":null,"veh_owner":null,"veh_driver":null,"wpn_model":null,"wpn_serial_no":null,"wpn_calibre":null,"wpn_colour":null,"wpn_size":null,"dev_model":null,"dev_serial_no":null,"dev_imei1":null,"dev_imei2":null,"dev_mac_address":null,"dev_storage":null,"dev_colour":null,"dev_marks":null,"evidence_photos":["exhibits\/cannabis_slab.jpg"],"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","ammunition_details":null,"exhibit_type":"Drugs","drug_classification":"Narcotic","other_exhibit_description":null,"associated_person":"Abena Owusu","source_of_exhibits":null,"exhibit_remark":null,"lab_remark":null,"veh_owner_contact":null,"veh_docs_available":null,"veh_doc_ref":null,"veh_condition":null,"veh_fuel":null,"veh_keys_recv":null,"veh_key_count":null,"veh_damage":null,"veh_mods":null,"veh_features":null,"wpn_marks":null,"wpn_location_found":null,"wpn_loaded_status":null,"wpn_condition":null,"tag_url":null,"property_id":null,"custodial_status":"Seized","qr_token":"fixed-qr-token-exh-0002","contents":null,"description_of_exhibits":null,"amount":null,"investigating_officer":null,"source_requesting_unit":null,"lab_exhibit_no":null,"chain_of_custody":null,"case_number":"NACOC\/2026\/0500","case_review_url":"http:\/\/127.0.0.1:8000\/cases\/NACOC%2F2026%2F0500\/review?from=Evidence_Management","associated_suspects":[{"id":1,"name":"Abena Owusu","alias":null,"ghana_card":null,"gender":"Female","age":"31","nationality":"Ghanaian","mugshot":null,"role":"Associate Suspect","is_directly_linked":true,"case_type":"Multiple Suspect Case","case_number":"NACOC\/2026\/0500","suspect_disposition":"Active \u2014 Under Investigation"}],"tag_image":null,"qr_url":"http:\/\/127.0.0.1:8000\/exhibits\/tag\/fixed-qr-token-exh-0002","source_of_exhibit":null,"resolved_chain_of_custody":"Seizure Site \u2794 Seized","suspect":{"id":1,"multiple_suspect_case_id":1,"suspect_number":2,"role":"Associate Suspect","associate_id":null,"suspect_name":"Abena Owusu","suspect_alias":null,"ghana_card":null,"gender":"Female","dob":"1994-08-20","age":"31","height":null,"height_unit":"CM","eye_color":null,"nationality":"Ghanaian","pob":null,"phone":null,"address":null,"marital_status":null,"has_children":false,"children_count":"0","spouse_info":null,"spouse_name":null,"spouse_phone":null,"partner_name":null,"partner_phone":null,"partner_info":null,"dependents":null,"holding_facility":null,"raid_location":null,"offense_description":null,"arrest_date":null,"arrest_time":null,"mugshot_front":null,"mugshot_left":null,"mugshot_right":null,"extra_mugshots":null,"created_at":"2026-03-15T10:30:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","case_status":"Under Investigation","suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"phones":[],"single_suspect_case_id":null,"latitude":null,"longitude":null,"passport_number":null,"flight_number":null,"destination":null,"substance_expelled":null,"airline":null},"lab_result":null,"single_suspect_case":null,"multiple_suspect_case":{"id":1,"case_number":"NACOC\/2026\/0500","laboratory_number":"Lab No. 042\/2026","title":"Republic vs Kwame Mensah \u0026 Abena Owusu","unit_name":"Lab Analysis","unit_id":null,"user_id":1,"arresting_officer":null,"operation_code":null,"operation_code_name":null,"raid_location":null,"offense_description":null,"incident_date":"2026-03-15 10:30:00","docket_summary":null,"total_suspects_count":2,"total_exhibits_count":2,"priority":"HIGH","status":"Under Multi-Unit Processing","hash_log":"HASH-FIXED-VERIFIED","created_at":"2026-03-10T08:00:00.000000Z","updated_at":"2026-03-15T10:30:00.000000Z","confirmatory_remark":"High purity sample.","case_status":"Under Investigation","controller_user_id":1,"suspect_disposition":"Active \u2014 Under Investigation","disposition_reason":null,"disposition_updated_at":null,"disposition_updated_by":null,"description_of_exhibits":null,"search_warrant_document":null,"latitude":null,"longitude":null},"category":"Drugs","seizure_name":"Cannabis Sativa","owner_name":"Abena Owusu","weapon_model":null,"weapon_serial_number":null,"weapon_calibre":null,"weapon_color":null,"weapon_size_length":null,"dev":{"model":null,"serial_no":null,"imei1":null,"imei2":null,"mac_address":null,"storage":null,"colour":null,"marks":null},"device_model":null,"device_serial":null,"resolved_owner":"Abena Owusu","resolved_item_photos":["exhibits\/cannabis_slab.jpg"],"formatted_item_photos":["http:\/\/127.0.0.1:8000\/storage\/exhibits\/cannabis_slab.jpg"]}];
 
         function getPristineSeizureBlockTemplate() {
             if (!window._seizureBlockTemplate) {
@@ -11281,7 +11737,7 @@ function setSeizureBlocksCount(val) {
 <script>
     (function () {
         const OVERLAY_ID = 'staffAccountRevokedOverlay';
-        const STATUS_ENDPOINT = 'http://127.0.0.1:8000/api/auth/account-status';
+        const STATUS_ENDPOINT = "/api/auth/account-status";
         let isCurrentlyRevoked = false;
         let isCheckingAccountStatus = false;
 
@@ -11344,6 +11800,7 @@ function setSeizureBlocksCount(val) {
                 const currentPath = window.location ? window.location.pathname : '';
                 const url = STATUS_ENDPOINT + (STATUS_ENDPOINT.indexOf('?') === -1 ? '?' : '&') + 'path=' + encodeURIComponent(currentPath);
                 const res = await fetch(url, {
+                    cache: 'no-store',
                     headers: {
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
@@ -11400,12 +11857,16 @@ function setSeizureBlocksCount(val) {
                 const enabledClasses = (btn.getAttribute('data-enabled-class') || '').split(/\s+/).filter(Boolean);
                 const disabledClasses = (btn.getAttribute('data-disabled-class') || '').split(/\s+/).filter(Boolean);
 
-                if (!config.allowed) {
+                const isCasePending = btn.getAttribute('data-case-pending') === 'true';
+                if (!config.allowed || isCasePending) {
+                    const effectiveLockedMsg = isCasePending
+                        ? (btn.getAttribute('data-pending-tooltip') || 'Locked: This case is currently awaiting review and approval from the Head of Unit')
+                        : config.lockedMsg;
                     btn.removeAttribute('href');
                     btn.setAttribute('aria-disabled', 'true');
                     btn.setAttribute('tabindex', '0');
-                    btn.setAttribute('title', config.lockedMsg);
-                    btn.setAttribute('data-locked-tooltip', config.lockedMsg);
+                    btn.setAttribute('title', effectiveLockedMsg);
+                    btn.setAttribute('data-locked-tooltip', effectiveLockedMsg);
                     if (config.preventClickWhenLocked) {
                         btn.setAttribute('onclick', 'event.preventDefault(); event.stopPropagation(); return false;');
                     }

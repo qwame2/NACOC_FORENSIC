@@ -274,6 +274,7 @@ class FieldOfficersPageAndApprovalTest extends TestCase
         $registerResp = $this->post('/register', [
             'fullname' => 'Staff Chemist Abena',
             'username' => 'abena.chemist',
+            'email' => 'abena.chemist@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '777',
             'service_id' => 'SD-777',
@@ -466,6 +467,7 @@ class FieldOfficersPageAndApprovalTest extends TestCase
             ->post('/register', [
                 'fullname' => 'Second Lab Head',
                 'username' => 'secondlabhead',
+                'email' => 'secondlabhead@nacoc.gov.gh',
                 'service_id' => 'SD-991',
                 'phone_number' => '0240000991',
                 'unit' => 'Lab Analysis',
@@ -484,6 +486,7 @@ class FieldOfficersPageAndApprovalTest extends TestCase
             ->post('/register', [
                 'fullname' => 'Second Digital Head',
                 'username' => 'seconddpfhead',
+                'email' => 'seconddpfhead@nacoc.gov.gh',
                 'service_id' => 'SD-992',
                 'phone_number' => '0240000992',
                 'unit' => 'Digital & Physical Forensic Unit',
@@ -501,6 +504,7 @@ class FieldOfficersPageAndApprovalTest extends TestCase
         $this->post('/register', [
             'fullname' => 'Capt. Afia CSS Head',
             'username' => 'afiacsshead',
+            'email' => 'afiacsshead@nacoc.gov.gh',
             'service_id' => 'SD-993',
             'phone_number' => '0240000993',
             'unit' => 'Crime Scene Support',
@@ -520,6 +524,7 @@ class FieldOfficersPageAndApprovalTest extends TestCase
         $this->post('/register', [
             'fullname' => 'Analyst Kofi Staff',
             'username' => 'kofistaff',
+            'email' => 'kofistaff@nacoc.gov.gh',
             'service_id' => 'SD-994',
             'phone_number' => '0240000994',
             'unit' => 'Lab Analysis',

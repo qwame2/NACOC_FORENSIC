@@ -529,7 +529,6 @@
                                                 @if($exhibit->property_id)
                                                     <span class="font-extrabold text-slate-900 block text-[11px]">{{ $exhibit->property_id }}</span>
                                                     <span class="inline-flex items-center gap-1 text-[9.5px] text-emerald-700 font-bold uppercase tracking-wider mt-0.5">
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                                         <span>QR Verified</span>
                                                     </span>
                                                 @else

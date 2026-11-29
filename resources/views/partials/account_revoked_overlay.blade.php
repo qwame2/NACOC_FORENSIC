@@ -85,7 +85,7 @@
 <script>
     (function () {
         const OVERLAY_ID = 'staffAccountRevokedOverlay';
-        const STATUS_ENDPOINT = @json(parse_url(url('/api/auth/account-status'), PHP_URL_PATH) ?: '/api/auth/account-status');
+        const STATUS_ENDPOINT = @json(parse_url(url('/api/auth/account-status'), PHP_URL_PATH) ?: '/api/auth/account-status', JSON_UNESCAPED_SLASHES);
         let isCurrentlyRevoked = {{ $isInitiallyRevoked ? 'true' : 'false' }};
         let isCheckingAccountStatus = false;
 

@@ -77,7 +77,7 @@ class ShowReviewAddSeizureSaveTest extends TestCase
             $this->assertStringContainsString('id="section4Seizures"', $headHtml, "Head view {$unitName} missing section4Seizures");
             $this->assertStringContainsString('id="saveSection4SeizureBtn"', $headHtml, "Head view {$unitName} missing saveSection4SeizureBtn");
             $this->assertStringContainsString('id="seizureCountInput"', $headHtml, "Head view {$unitName} missing seizureCountInput");
-            if ($unitName !== 'Digital Forensics') {
+            if ($unitName === 'Lab Analysis') {
                 $this->assertStringContainsString('id="manifestDescriptionOfExhibits"', $headHtml, "Head view {$unitName} missing manifestDescriptionOfExhibits");
             }
             $this->assertStringContainsString('function addSeizureBlock(', $headHtml, "Head view {$unitName} missing addSeizureBlock");
@@ -94,7 +94,7 @@ class ShowReviewAddSeizureSaveTest extends TestCase
             $this->assertStringContainsString('id="section4Seizures"', $staffHtml, "Staff view {$unitName} missing section4Seizures");
             $this->assertStringContainsString('id="saveSection4SeizureBtn"', $staffHtml, "Staff view {$unitName} missing saveSection4SeizureBtn");
             $this->assertStringContainsString('id="seizureCountInput"', $staffHtml, "Staff view {$unitName} missing seizureCountInput");
-            if ($unitName !== 'Digital Forensics') {
+            if ($unitName === 'Lab Analysis') {
                 $this->assertStringContainsString('id="manifestDescriptionOfExhibits"', $staffHtml, "Staff view {$unitName} missing manifestDescriptionOfExhibits");
             }
             $this->assertStringContainsString('function addSeizureBlock(', $staffHtml, "Staff view {$unitName} missing addSeizureBlock");

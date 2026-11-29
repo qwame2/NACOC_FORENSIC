@@ -1227,6 +1227,56 @@ class DigitalForensicStatusMultiFileUploadTest extends TestCase
         $this->assertStringContainsString('id="statusDevicesRetrieved" name="devices_retrieved" value="2 Apple iPhone 15 Pro Max" readonly', $content);
         $this->assertStringContainsString('id="statusQty" name="quantity" value="2" readonly', $content);
     }
+
+    public function test_chunked_upload_reassembles_and_attaches_large_pdf_to_dpf_report(): void
+    {
+        $user = User::factory()->create([
+            'is_approved' => true,
+            'unit' => 'Digital Forensics',
+        ]);
+
+        $report = DpfReport::create([
+            'dpf_code' => 'DF-STATUS-CHUNK-01',
+            'case_number' => 'CSS-2026-CHUNK-01',
+            'user_id' => $user->id,
+            'status' => 'active',
+        ]);
+
+        $uploadId = 'chunk_' . uniqid();
+        $chunk1 = UploadedFile::fake()->create('court_order.pdf.part0', 400);
+        $chunk2 = UploadedFile::fake()->create('court_order.pdf.part1', 400);
+
+        $res1 = $this->actingAs($user)->postJson('/Digital_Forensics/forensic-status/upload-file', [
+            'report_id'     => $report->id,
+            'file_type'     => 'court_order',
+            'upload_id'     => $uploadId,
+            'chunk_index'   => 0,
+            'total_chunks'  => 2,
+            'original_name' => 'large_court_order.pdf',
+            'file'          => $chunk1,
+        ]);
+
+        $res1->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('chunk_received', 0);
+
+        $res2 = $this->actingAs($user)->postJson('/Digital_Forensics/forensic-status/upload-file', [
+            'report_id'     => $report->id,
+            'file_type'     => 'court_order',
+            'upload_id'     => $uploadId,
+            'chunk_index'   => 1,
+            'total_chunks'  => 2,
+            'original_name' => 'large_court_order.pdf',
+            'file'          => $chunk2,
+        ]);
+
+        $res2->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $report->refresh();
+        $this->assertNotEmpty($report->court_order_files);
+        $this->assertStringContainsString('large_court_order.pdf', $report->court_order_files[0]);
+    }
 }
 
 

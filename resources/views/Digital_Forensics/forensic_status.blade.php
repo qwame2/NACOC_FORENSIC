@@ -2595,30 +2595,76 @@
 
             const uploadSingleAttachment = async (reportId, fileType, rawFile) => {
                 const preparedFile = await compressImageIfLarge(rawFile);
-                const fd = new FormData();
-                fd.append('report_id', String(reportId));
-                fd.append('file_type', fileType);
-                fd.append('file', preparedFile, preparedFile.name);
-                const upRes = await fetch('/Digital_Forensics/forensic-status/upload-file', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
-                    },
-                    body: fd
-                });
-                if (upRes.status === 413) {
-                    throw new Error('File "' + rawFile.name + '" exceeds the server upload size limit (HTTP 413). Status was saved, but this file could not be uploaded.');
+                const chunkSize = 512 * 1024; // 512 KB chunks keep every request under 1MB Nginx/PHP limits
+
+                if (preparedFile.size <= 700 * 1024) {
+                    const fd = new FormData();
+                    fd.append('report_id', String(reportId));
+                    fd.append('file_type', fileType);
+                    fd.append('file', preparedFile, preparedFile.name);
+                    const upRes = await fetch('/Digital_Forensics/forensic-status/upload-file', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json'
+                        },
+                        body: fd
+                    });
+                    if (upRes.status === 413) {
+                        throw new Error('File "' + rawFile.name + '" exceeds the server upload size limit (HTTP 413).');
+                    }
+                    const upText = await upRes.text();
+                    let upJson = null;
+                    try { upJson = upText ? JSON.parse(upText) : {}; } catch (e) {
+                        throw new Error('File upload failed for "' + rawFile.name + '" (HTTP ' + upRes.status + ').');
+                    }
+                    if (!upRes.ok || (upJson && upJson.success === false)) {
+                        throw new Error((upJson && upJson.message) || ('File upload failed for "' + rawFile.name + '" (HTTP ' + upRes.status + ').'));
+                    }
+                    return upJson;
                 }
-                const upText = await upRes.text();
-                let upJson = null;
-                try { upJson = upText ? JSON.parse(upText) : {}; } catch (e) {
-                    throw new Error('File upload failed for "' + rawFile.name + '" (HTTP ' + upRes.status + ').');
+
+                const totalChunks = Math.ceil(preparedFile.size / chunkSize);
+                const uploadId = Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+                let finalJson = null;
+
+                for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+                    const start = chunkIndex * chunkSize;
+                    const end = Math.min(start + chunkSize, preparedFile.size);
+                    const chunkBlob = preparedFile.slice(start, end);
+
+                    const fd = new FormData();
+                    fd.append('report_id', String(reportId));
+                    fd.append('file_type', fileType);
+                    fd.append('upload_id', uploadId);
+                    fd.append('chunk_index', String(chunkIndex));
+                    fd.append('total_chunks', String(totalChunks));
+                    fd.append('original_name', preparedFile.name);
+                    fd.append('file', chunkBlob, preparedFile.name + '.part' + chunkIndex);
+
+                    const upRes = await fetch('/Digital_Forensics/forensic-status/upload-file', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json'
+                        },
+                        body: fd
+                    });
+                    if (upRes.status === 413) {
+                        throw new Error('Chunk upload for "' + rawFile.name + '" exceeded server limit (HTTP 413).');
+                    }
+                    const upText = await upRes.text();
+                    let upJson = null;
+                    try { upJson = upText ? JSON.parse(upText) : {}; } catch (e) {
+                        throw new Error('Chunk upload failed for "' + rawFile.name + '" (HTTP ' + upRes.status + ').');
+                    }
+                    if (!upRes.ok || (upJson && upJson.success === false)) {
+                        throw new Error((upJson && upJson.message) || ('Chunk upload failed for "' + rawFile.name + '" (HTTP ' + upRes.status + ').'));
+                    }
+                    finalJson = upJson;
                 }
-                if (!upRes.ok || (upJson && upJson.success === false)) {
-                    throw new Error((upJson && upJson.message) || ('File upload failed for "' + rawFile.name + '" (HTTP ' + upRes.status + ').'));
-                }
-                return upJson;
+
+                return finalJson;
             };
 
             fetch('/Digital_Forensics/forensic-status', {

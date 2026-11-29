@@ -110,8 +110,8 @@ class ChainOfCustodyPersistenceAndDisplayTest extends TestCase
         $response->assertSee('inspectSaveChainOfCustodyBtn', false);
         $response->assertSee('saveInspectChainOfCustody()', false);
         $response->assertSee('updateInspectChainOfCustodyValue', false);
-        $response->assertSee('flex items-center gap-2 sm:gap-2.5 w-full', false);
-        $response->assertSee('Custody Transfer / Exchange', false);
+        $response->assertSee('flex items-center gap-2 w-full', false);
+        $response->assertSee('Custody Transfer', false);
     }
 
     #[Test]

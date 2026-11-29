@@ -24,6 +24,7 @@ class HeadOfForensicRegistrationDropdownTest extends TestCase
         $response = $this->post('/register', [
             'fullname' => 'Director General',
             'username' => 'directorhof',
+            'email' => 'directorhof@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '101',
             'phone_number' => '0240000101',

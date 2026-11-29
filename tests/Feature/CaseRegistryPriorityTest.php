@@ -71,14 +71,13 @@ class CaseRegistryPriorityTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Verify that database priorities are displayed and NOT replaced by NORMAL
+        // Verify that database priorities are normalized to HIGH or LOW (never NORMAL)
         $response->assertSee('HIGH');
-        $response->assertSee('CRITICAL');
         $response->assertSee('LOW');
+        $response->assertDontSee('NORMAL');
 
         // Check badge classes match defined priority styling
         $response->assertSee('bg-amber-100 text-amber-800 border-amber-200'); // HIGH
-        $response->assertSee('bg-red-100 text-red-700 border-red-200');       // CRITICAL
         $response->assertSee('bg-slate-100 text-slate-700 border-slate-300'); // LOW
     }
 

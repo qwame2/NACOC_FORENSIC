@@ -241,8 +241,8 @@ class LabSitrepPdfTest extends TestCase
 
         $response = $this->actingAs($user)->get('/Report');
         $response->assertStatus(200);
-        $this->assertStringContainsString('LABORATORY ANALYSIS UNIT', $response->getContent());
-        $this->assertStringContainsString('Preliminary Forensic Examination &amp; Drug Testing Log', $response->getContent());
+        $this->assertStringContainsString('Laboratory Analysis Unit', $response->getContent());
+        $this->assertStringContainsString('Forensic Drug &amp; Suspect Register Report', $response->getContent());
     }
 
     public function test_filtering_by_search_query(): void

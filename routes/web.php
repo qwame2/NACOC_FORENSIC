@@ -2321,10 +2321,15 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::post('/Digital_Forensics/forensic-status/upload-file', function (\Illuminate\Http\Request $request) {
+        $isChunked = $request->has('chunk_index') && $request->has('total_chunks');
         $validated = $request->validate([
-            'report_id'   => 'required|integer|exists:dpf_report,id',
-            'file_type'   => 'required|in:court_order,report_witness',
-            'file'        => 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:20480',
+            'report_id'     => 'required|integer|exists:dpf_report,id',
+            'file_type'     => 'required|in:court_order,report_witness',
+            'upload_id'     => $isChunked ? 'required|string|regex:/^[a-zA-Z0-9_-]{6,64}$/' : 'nullable|string',
+            'chunk_index'   => $isChunked ? 'required|integer|min:0|max:200' : 'nullable',
+            'total_chunks'  => $isChunked ? 'required|integer|min:1|max:200' : 'nullable',
+            'original_name' => $isChunked ? 'required|string|max:255' : 'nullable|string|max:255',
+            'file'          => $isChunked ? 'required|file|max:2048' : 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:20480',
         ]);
 
         $report = \App\Models\DpfReport::findOrFail((int) $validated['report_id']);
@@ -2340,9 +2345,62 @@ Route::middleware(['auth'])->group(function () {
         }
 
         $prefix = $validated['file_type'] === 'court_order' ? '_court_order_' : '_report_witness_';
-        $filename = time() . '_' . uniqid() . $prefix . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName());
-        if (!$isTesting) {
-            $file->move($destinationPath, $filename);
+
+        if ($isChunked) {
+            $chunkIndex = (int) $validated['chunk_index'];
+            $totalChunks = (int) $validated['total_chunks'];
+            $origName = basename((string) $validated['original_name']);
+            $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+            if (!in_array($ext, ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'], true)) {
+                return response()->json(['success' => false, 'message' => 'Unsupported file type.'], 422);
+            }
+
+            $chunkDir = storage_path('app/tmp_forensic_chunks/' . $validated['upload_id']);
+            if (!is_dir($chunkDir)) {
+                @mkdir($chunkDir, 0775, true);
+            }
+            $file->move($chunkDir, 'chunk_' . $chunkIndex);
+
+            if ($chunkIndex + 1 < $totalChunks) {
+                return response()->json([
+                    'success' => true,
+                    'chunk_received' => $chunkIndex,
+                    'total_chunks' => $totalChunks,
+                ]);
+            }
+
+            $filename = time() . '_' . uniqid() . $prefix . preg_replace('/[^a-zA-Z0-9._-]/', '_', $origName);
+            if (!$isTesting) {
+                $finalPath = $destinationPath . DIRECTORY_SEPARATOR . $filename;
+                $out = fopen($finalPath, 'wb');
+                if ($out === false) {
+                    return response()->json(['success' => false, 'message' => 'Could not write assembled file.'], 500);
+                }
+                for ($i = 0; $i < $totalChunks; $i++) {
+                    $partPath = $chunkDir . DIRECTORY_SEPARATOR . 'chunk_' . $i;
+                    if (!file_exists($partPath)) {
+                        fclose($out);
+                        return response()->json(['success' => false, 'message' => "Missing chunk {$i}."], 422);
+                    }
+                    $in = fopen($partPath, 'rb');
+                    if ($in !== false) {
+                        stream_copy_to_stream($in, $out);
+                        fclose($in);
+                    }
+                    @unlink($partPath);
+                }
+                fclose($out);
+            } else {
+                for ($i = 0; $i < $totalChunks; $i++) {
+                    @unlink($chunkDir . DIRECTORY_SEPARATOR . 'chunk_' . $i);
+                }
+            }
+            @rmdir($chunkDir);
+        } else {
+            $filename = time() . '_' . uniqid() . $prefix . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName());
+            if (!$isTesting) {
+                $file->move($destinationPath, $filename);
+            }
         }
         $relPath = 'uploads/forensic_documents/' . $filename;
 

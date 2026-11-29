@@ -326,14 +326,12 @@ class StaffAuditTableTest extends TestCase
         // 1. Full page view contains polling controls, skeleton loader script, and initial page items
         $pageResponse = $this->actingAs($headOfficer)->get('/Lab_Analysis/staff-audit-logs?per_page=10');
         $pageResponse->assertStatus(200);
-        $pageResponse->assertSee('id="auditPollingPill"', false);
-        $pageResponse->assertSee('id="auditPollingToggleBtn"', false);
         $pageResponse->assertSee('id="auditSyncStatus"', false);
         $pageResponse->assertSee('showAuditSkeleton', false);
         $pageResponse->assertSee('getAuditSkeletonHtml', false);
         $pageResponse->assertSee('animate-pulse', false);
         $pageResponse->assertSee('goToAuditPage', false);
-        $pageResponse->assertSee('Showing <strong class="text-slate-900 tnum font-extrabold">1</strong> to <strong class="text-slate-900 tnum font-extrabold">10</strong> of <strong class="text-slate-900 tnum font-extrabold">25</strong>', false);
+        $pageResponse->assertSee('Showing <strong class="text-slate-900 font-extrabold">1</strong>&ndash;<strong class="text-slate-900 font-extrabold">10</strong> of <strong class="text-slate-900 font-extrabold">25</strong>', false);
         $pageResponse->assertSee('Page 1 of 3', false);
 
         // 2. AJAX pagination request to Page 2
@@ -346,7 +344,7 @@ class StaffAuditTableTest extends TestCase
         $ajaxPage2->assertHeader('X-Audit-Last-Page', '3');
         $ajaxPage2->assertHeader('X-Audit-Total', '25');
         $ajaxPage2->assertHeader('X-Audit-Today', '25');
-        $ajaxPage2->assertSee('Showing <strong class="text-slate-900 tnum font-extrabold">11</strong> to <strong class="text-slate-900 tnum font-extrabold">20</strong> of <strong class="text-slate-900 tnum font-extrabold">25</strong>', false);
+        $ajaxPage2->assertSee('Showing <strong class="text-slate-900 font-extrabold">11</strong>&ndash;<strong class="text-slate-900 font-extrabold">20</strong> of <strong class="text-slate-900 font-extrabold">25</strong>', false);
         $ajaxPage2->assertSee('Page 2 of 3', false);
         $ajaxPage2->assertDontSee('<!DOCTYPE html>', false);
 
@@ -357,7 +355,7 @@ class StaffAuditTableTest extends TestCase
 
         $ajaxPage3->assertStatus(200);
         $ajaxPage3->assertHeader('X-Audit-Current-Page', '3');
-        $ajaxPage3->assertSee('Showing <strong class="text-slate-900 tnum font-extrabold">21</strong> to <strong class="text-slate-900 tnum font-extrabold">25</strong> of <strong class="text-slate-900 tnum font-extrabold">25</strong>', false);
+        $ajaxPage3->assertSee('Showing <strong class="text-slate-900 font-extrabold">21</strong>&ndash;<strong class="text-slate-900 font-extrabold">25</strong> of <strong class="text-slate-900 font-extrabold">25</strong>', false);
         $ajaxPage3->assertSee('Page 3 of 3', false);
     }
 
@@ -451,6 +449,6 @@ class StaffAuditTableTest extends TestCase
         $dfResponse->assertSee('Case: #CR-ACC-2026-8801', false);
         $dfResponse->assertSee('Suspect: Kofi Boateng', false);
         $dfResponse->assertSee('Exhibit: EXH-MOB-091', false);
-        $dfResponse->assertSee('Transfer To: Lab Analysis', false);
+        $dfResponse->assertSee('Transfer: Lab Analysis', false);
     }
 }

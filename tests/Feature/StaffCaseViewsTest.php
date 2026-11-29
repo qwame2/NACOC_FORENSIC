@@ -625,7 +625,7 @@ class StaffCaseViewsTest extends TestCase
             $response->assertStatus(200);
             $response->assertSee('STAFF WORKSTATION');
             $response->assertSee('Digital Staff Examiner');
-            $response->assertSee('Update Forensic Investigation Status');
+            $response->assertSee('Forensic Extraction &amp; Warrant Workbench', false);
             $response->assertSee('Digital Forensic &amp; Investigation Directory', false);
             $response->assertSee('/Digital_Forensics/staff/forensic-status', false);
             $response->assertDontSee('Unit Sitrep &amp; Reports', false);

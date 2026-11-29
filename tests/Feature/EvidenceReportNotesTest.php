@@ -37,7 +37,7 @@ class EvidenceReportNotesTest extends TestCase
 
         // Modal container exists
         $response->assertSee('id="reportNotesModal"', false);
-        $response->assertSee('Report Table Notes');
+        $response->assertSee('Report Ledger Table Notes');
 
         // Required table note sections
         $response->assertSee('Physical Assets &amp; Non-Drug Seized Property Log', false);
@@ -47,7 +47,7 @@ class EvidenceReportNotesTest extends TestCase
 
         // Add Note button for newly generated tables
         $response->assertSee('id="addNewTableNoteBtn"', false);
-        $response->assertSee('Add Note');
+        $response->assertSee('Add Table Note');
         $response->assertSee('id="dynamicNotesContainer"', false);
 
         // Target Table automatically picks system-assigned table names

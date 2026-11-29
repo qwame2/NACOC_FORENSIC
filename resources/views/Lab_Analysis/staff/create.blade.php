@@ -13359,11 +13359,8 @@
             const idx = selectEl.value || '1';
             const paddedIdx = idx.padStart(3, '0');
 
-            const currentYear = new Date().getFullYear();
-            const defaultExhNo = `EXH-${currentYear}-${paddedIdx}-NFC`;
             const cardExhNoInput = document.getElementById(`labCardExhibitNo_${idx}`);
-            if (exhNumInput) exhNumInput.value = (cardExhNoInput && cardExhNoInput.value) ? cardExhNoInput.value : defaultExhNo;
-            if (cardExhNoInput && !cardExhNoInput.value) cardExhNoInput.value = defaultExhNo;
+            if (exhNumInput) exhNumInput.value = (cardExhNoInput && cardExhNoInput.value) ? cardExhNoInput.value : '';
             if (examRefInput) {
                 if (!examRefInput.value || examRefInput.value.startsWith('EXAM-') || examRefInput.value.includes('T28')) {
                     const randNum = Math.floor(1000 + Math.random() * 9000);

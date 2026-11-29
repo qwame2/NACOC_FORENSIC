@@ -38,6 +38,7 @@ class BlackBoxWorkflowTest extends TestCase
         $invalidRegistrationData = [
             'fullname' => 'John Officer',
             'username' => 'johndoe',
+            'email' => 'johndoe@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '999',
             'phone_number' => '0200000000',
@@ -62,6 +63,7 @@ class BlackBoxWorkflowTest extends TestCase
         $validRegistrationData = [
             'fullname' => 'Inspector Kwame Mensah',
             'username' => 'kwamemensah',
+            'email' => 'kwamemensah@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '888',
             'service_id' => 'SD-888',

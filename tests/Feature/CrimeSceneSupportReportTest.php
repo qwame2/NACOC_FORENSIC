@@ -33,13 +33,13 @@ class CrimeSceneSupportReportTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Crime Scene Support');
-        $response->assertSee('Field Operations &amp; Case Report', false);
+        $response->assertSee('Field Operations &amp; Case Audit Report', false);
         $response->assertSee('Field Cases Logged');
         $response->assertSee('Active Investigations');
         $response->assertSee('Suspects Apprehended');
         $response->assertSee('Exhibits &amp; Seizures', false);
-        $response->assertSee('Critical / High Priority');
-        $response->assertSee('Crime Scene Cases Audit Filter Parameters');
+        $response->assertSee('High Priority');
+        $response->assertSee('Audit Query &amp; Timeframe Parameters', false);
     }
 
     public function test_crime_scene_support_report_displays_css_cases(): void
@@ -222,7 +222,7 @@ class CrimeSceneSupportReportTest extends TestCase
         $response->assertSee('id="printExportPdfBtn"', false);
         $response->assertSee('openReportNotesModal()', false);
         $response->assertSee('id="reportNotesModal"', false);
-        $response->assertSee('Crime Scene Report Notes');
+        $response->assertSee('Official SITREP Briefing Notes');
 
         // Check the 3 textarea inputs and labels
         $response->assertSee('STATUS');

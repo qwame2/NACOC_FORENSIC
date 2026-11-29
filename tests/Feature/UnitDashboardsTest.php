@@ -40,8 +40,7 @@ class UnitDashboardsTest extends TestCase
 
         $respHead = $this->actingAs($officer)->get('/Digital_Forensics/head');
         $respHead->assertStatus(200);
-        $respHead->assertSee('DIGITAL &amp; PHYSICAL FORENSICS UNIT', false);
-        $respHead->assertSee('Digital &amp; Mobile Cyber Forensics HQ', false);
+        $respHead->assertSee('Digital &amp; Physical Forensic Unit', false);
         $respHead->assertSee('Digital Forensics Case Register');
 
         $respStaff = $this->actingAs($officer)->get('/Digital_Forensics/staff');

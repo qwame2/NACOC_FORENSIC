@@ -29,14 +29,14 @@ class EvidenceManagementReportFiltersTest extends TestCase
     {
         $response = $this->actingAs($this->user)->get('/Evidence_Management/report');
         $response->assertStatus(200);
-        $response->assertSee('Audit Report Filter Parameters');
+        $response->assertSee('Custodial Audit Filter Parameters');
         $response->assertSee('Search Exhibit / Case / Suspect');
         $response->assertSee('Category');
         $response->assertSee('Vault Status');
-        $response->assertSee('From:');
-        $response->assertSee('To:');
-        $response->assertSee('Sort:');
-        $response->assertSee('Show:');
+        $response->assertSee('From Date');
+        $response->assertSee('To Date');
+        $response->assertSee('Sort');
+        $response->assertSee('Rows');
     }
 
     public function test_search_filter_finds_exhibit_without_sql_error(): void

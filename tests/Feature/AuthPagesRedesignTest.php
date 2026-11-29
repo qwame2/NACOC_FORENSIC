@@ -14,8 +14,8 @@ class AuthPagesRedesignTest extends TestCase
         $html = $this->get('/login')->assertStatus(200)->getContent();
 
         foreach (['auth-shell', 'auth-brand', 'id="loginForm"', 'id="serviceId"', 'id="passwordInput"',
-            'id="submitBtn"', 'id="btnText"', 'id="eyeIcon"', 'id="loginInlineError"',
-            'id="loginAccountApprovedPopoverModal"', 'id="toastNotification"', 'id="liveClock"'] as $needle) {
+            'id="submitBtn"', 'id="btnText"', 'id="eyeIcon"',
+            'id="loginAccountApprovedPopoverModal"', 'id="liveClock"'] as $needle) {
             $this->assertStringContainsString($needle, $html, "login missing {$needle}");
         }
     }

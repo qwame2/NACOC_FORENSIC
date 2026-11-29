@@ -25,6 +25,7 @@ class DirectorGeneralRegistrationTest extends TestCase
         $response = $this->post('/register', [
             'fullname' => 'Director General Justice Samuel Addo',
             'username' => 'directorgeneral',
+            'email' => 'directorgeneral@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '001',
             'phone_number' => '0240000001',

@@ -37,6 +37,7 @@ class UnitHeadAutoVerificationTest extends TestCase
         $response = $this->post('/register', [
             'fullname' => 'Unit Head John Doe',
             'username' => 'unithead_john',
+            'email' => 'unithead_john@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '201',
             'phone_number' => '0241234567',
@@ -65,6 +66,7 @@ class UnitHeadAutoVerificationTest extends TestCase
         $this->post('/register', [
             'fullname' => 'Unit Head Jane Smith',
             'username' => 'unithead_jane',
+            'email' => 'unithead_jane@nacoc.gov.gh',
             'service_prefix' => 'SD',
             'service_number' => '202',
             'phone_number' => '0241234568',

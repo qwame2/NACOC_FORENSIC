@@ -104,7 +104,7 @@ class DigitalForensicDirectoryTest extends TestCase
         $response->assertStatus(200);
 
         // Verify Suspect column header is present
-        $response->assertSee('<th class="p-3">Suspect</th>', false);
+        $response->assertSee('<th class="p-3.5">Suspect</th>', false);
 
         // Verify search input placeholder includes Suspect
         $response->assertSee('placeholder="Filter by Suspect, Case Ref, Location, or Status..."', false);
@@ -168,7 +168,7 @@ class DigitalForensicDirectoryTest extends TestCase
         $response->assertStatus(200);
 
         // Verify Title column header is present and separate Suspect and Status columns are removed
-        $response->assertSee('<th class="py-3.5 px-5">Title</th>', false);
+        $response->assertSee('<th class="py-3.5 px-4">Case Dossier &amp; Subject</th>', false);
         $response->assertDontSee('<th class="py-3.5 px-5">Suspect</th>', false);
         $response->assertDontSee('<th class="py-3.5 px-5">Status</th>', false);
 
@@ -185,7 +185,7 @@ class DigitalForensicDirectoryTest extends TestCase
         $response->assertSee('Custodial Front Portrait');
 
         // Verify Digital & Mobile Cyber Forensics HQ is visible in the table
-        $response->assertSee('Digital &amp; Mobile Cyber Forensics HQ', false);
+        $response->assertSee('Digital &amp; Physical Forensic Unit', false);
     }
 
     #[Test]
@@ -279,14 +279,14 @@ class DigitalForensicDirectoryTest extends TestCase
         $response->assertStatus(200);
 
         // Header check: User Disposition header is displayed
-        $response->assertSee('User Disposition');
+        $response->assertSee('Subject Disposition');
 
         // Multi-suspect case is visible
         $response->assertSee('NACOC-DF-MULTI-001');
 
         // STRICTLY DISPLAY USER ASSOCIATED TO ELECTRONIC DEVICES:
         // Kofi Beta (TechUser) owns the iPhone: MUST be visible as User
-        $response->assertSee('User:');
+        $response->assertSee('Custodian:');
         $response->assertSee('Kofi Beta');
         $response->assertSee('TechUser');
         $response->assertSee('beta_front.jpg');

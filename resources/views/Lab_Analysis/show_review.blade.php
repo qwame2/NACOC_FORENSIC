@@ -2998,7 +2998,10 @@
             let grossWeightText = (weightVal && unitVal) ? `${weightVal} ${unitVal}`.trim() : (weightVal || unitVal ||
                 unitsText || '');
 
-            if (exhNoInput && exhVal) exhNoInput.value = opt.getAttribute('data-exhibit-number') || ('EXH-0' + exhVal);
+            if (exhNoInput && exhVal) {
+                const cardExhNoInp = document.getElementById(`labCardExhibitNo_${exhVal}`);
+                exhNoInput.value = (cardExhNoInp && cardExhNoInp.value) ? cardExhNoInp.value : (opt.getAttribute('data-lab-exhibit-no') || '');
+            }
             if (descInput) descInput.value = nameVal;
             if (purposeInput) purposeInput.value = savedPurpose;
             if (subIdInput) subIdInput.value = savedSubstanceId || nameVal;

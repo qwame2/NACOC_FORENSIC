@@ -22,6 +22,7 @@ class LabAssociateWorkflowTest extends TestCase
     {
         $labUser = User::factory()->create([
             'unit' => 'Lab Analysis',
+            'is_head' => true,
         ]);
 
         $case = SingleSuspectCase::create([
@@ -60,6 +61,7 @@ class LabAssociateWorkflowTest extends TestCase
 
         $labUser = User::factory()->create([
             'unit' => 'Lab Analysis',
+            'is_head' => true,
         ]);
 
         $case = SingleSuspectCase::create([
@@ -143,6 +145,7 @@ class LabAssociateWorkflowTest extends TestCase
     {
         $labUser = User::factory()->create([
             'unit' => 'Lab Analysis',
+            'is_head' => true,
         ]);
 
         $case = SingleSuspectCase::create([

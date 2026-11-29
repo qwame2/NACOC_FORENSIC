@@ -46,7 +46,6 @@
         @foreach($rollbackCorrections as $corr)
             <div class="p-2.5 rounded-xl bg-white border-none shadow-2xs text-xs">
                 <div class="font-bold text-green-950 font-mono-code text-[11px] flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>
                     {{ $corr['field'] ?? 'Field Correction' }}
                 </div>
                 <div class="text-slate-700 mt-1 font-sans text-xs">{{ $corr['note'] ?? 'Please update requested corrections.' }}</div>

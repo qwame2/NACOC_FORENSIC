@@ -18,6 +18,17 @@
     --shadow-tactical-glow: 0 0 50px rgba(16, 185, 129, 0.35);
 }
 
+/* Restore thin light-grey default border/divider color (Tailwind v4 defaults to currentColor) */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-slate-200, #e2e8f0);
+    }
+}
+
 /* Cross-browser input normalization for date, time, and form grids across Chrome, Firefox, Safari, Edge */
 input[type="date"],
 input[type="time"] {

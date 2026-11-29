@@ -386,7 +386,6 @@
                                 </p>
                             </div>
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/70 text-[10px] font-mono-code font-bold text-emerald-800 self-start sm:self-auto">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                 <span>Chain-of-Custody Synced</span>
                             </span>
                         </div>
