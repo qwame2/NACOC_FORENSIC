@@ -648,25 +648,7 @@
                                 </div>
                             </div>
 
-                            <!-- SHARED MANIFEST DESCRIPTION OF EXHIBIT(S) SECTION -->
-                            <div class="bg-white p-5 rounded-2xl border border-slate-300/80 shadow-2xs space-y-2 mb-6">
-                                <div class="flex items-center justify-between">
-                                    <label for="manifestDescriptionOfExhibits" class="block text-slate-800 font-extrabold text-[11px] tracking-wider uppercase flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h7" />
-                                        </svg>
-                                        <span>Description of Exhibit(s)</span>
-                                        <span class="text-red-600 font-bold">*</span>
-                                    </label>
-                                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-800 text-[10px] font-mono-code font-bold rounded-md border border-emerald-200 uppercase">
-                                        SHARED MANIFEST DESCRIPTION
-                                    </span>
-                                </div>
-                                <p class="text-[11px] text-slate-500 font-medium">Record the overall description, outer packaging, markings, and consignment details applicable to all seized items under this manifest.</p>
-                                <textarea id="manifestDescriptionOfExhibits" name="description_of_exhibits" rows="3"
-                                    placeholder="e.g. Inside the brown carton were multiple individually sealed exhibits, labelled sequentially as received under chain of custody..."
-                                    class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 text-xs focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 shadow-2xs resize-none placeholder:text-slate-400">{{ old('description_of_exhibits', $case->description_of_exhibits ?? '') }}</textarea>
-                            </div>
+
 
                         <div id="seizuresListContainer" class="space-y-6">
                             <!-- SEIZURE BLOCK #1 -->
@@ -5189,7 +5171,8 @@
     <div id="reviewMugshotLightboxModal"
         class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
         onclick="closeMugshotModal()">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 relative border border-slate-200"
+        <div class="bg-white rounded-2xl p-6 shadow-2xl space-y-4 relative border border-slate-200"
+            style="width: 95vw; max-width: 1400px;"
             onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h4 id="reviewMugshotModalTitle"
@@ -5201,9 +5184,11 @@
                 </button>
             </div>
             <div
-                class="flex items-center justify-center bg-slate-900 rounded-xl p-3 min-h-[350px] max-h-[70vh] overflow-hidden">
+                class="flex items-center justify-center bg-slate-900 rounded-xl p-3 overflow-hidden"
+                style="height: 78vh;">
                 <img id="reviewMugshotModalImage" src="" alt="Full Exhibit View"
-                    class="max-h-[65vh] max-w-full object-contain rounded-lg shadow-lg">
+                    class="rounded-lg shadow-lg"
+                    style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <div class="flex justify-end pt-2">
                 <button type="button" onclick="closeMugshotModal()"
@@ -5213,6 +5198,34 @@
             </div>
         </div>
     </div>
+    <script>
+        window.openMugshotModal = function(src, title) {
+            const modal = document.getElementById('reviewMugshotLightboxModal');
+            const img = document.getElementById('reviewMugshotModalImage');
+            const titleEl = document.getElementById('reviewMugshotModalTitle');
+            if (!modal || !img || !src) return;
+            img.src = src;
+            if (titleEl) titleEl.textContent = title || 'High-Resolution Visual Preview';
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeMugshotModal = function() {
+            const modal = document.getElementById('reviewMugshotLightboxModal');
+            const img = document.getElementById('reviewMugshotModalImage');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+            if (img) img.src = '';
+            document.body.style.overflow = '';
+        };
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('reviewMugshotLightboxModal');
+                if (modal && !modal.classList.contains('hidden')) window.closeMugshotModal();
+            }
+        });
+    </script>
 
     <!-- BOOTSTRAP-STYLE POPOVER SUCCESS MODAL -->
     <div id="saveSuccessPopoverModal"

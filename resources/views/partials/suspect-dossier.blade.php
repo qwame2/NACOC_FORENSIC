@@ -952,18 +952,6 @@
                                                             <span
                                                                 class="text-xs font-black text-slate-200">{{ $aEx['resolved_assoc_view']['wModel'] }}</span>
                                                         </div>
-                                                        <div class="flex flex-wrap items-center gap-2">
-                                                            @if (!empty($aEx['resolved_assoc_view']['wSerial']))
-                                                                <span
-                                                                    class="text-[10px] font-mono-code bg-slate-800 px-2.5 py-1 rounded text-amber-400 font-extrabold border border-amber-500/30">SERIAL
-                                                                    #: {{ $aEx['resolved_assoc_view']['wSerial'] }}</span>
-                                                            @endif
-                                                            @if (!empty($aEx['resolved_assoc_view']['wLoaded']))
-                                                                <span
-                                                                    class="text-[10px] font-mono-code bg-slate-800 px-2.5 py-1 rounded text-red-400 font-extrabold border border-red-500/30">STATUS:
-                                                                    {{ strtoupper($aEx['resolved_assoc_view']['wLoaded']) }}</span>
-                                                            @endif
-                                                        </div>
                                                     </div>
 
                                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
@@ -975,6 +963,16 @@
                                                                     MODEL / TYPE</div>
                                                                 <div class="font-bold text-white text-xs mt-0.5">
                                                                     {{ $aEx['resolved_assoc_view']['wModel'] }}</div>
+                                                            </div>
+                                                        @endif
+                                                        @if (!empty($aEx['resolved_assoc_view']['wSerial']))
+                                                            <div
+                                                                class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+                                                                <div
+                                                                    class="text-[9px] font-mono-code font-extrabold text-slate-400 uppercase">
+                                                                    SERIAL NUMBER</div>
+                                                                <div class="font-extrabold text-amber-400 font-mono-code text-xs mt-0.5">
+                                                                    {{ $aEx['resolved_assoc_view']['wSerial'] }}</div>
                                                             </div>
                                                         @endif
                                                         @if (!empty($aEx['resolved_assoc_view']['wCalibre']))
@@ -1032,7 +1030,7 @@
                                                         @endif
                                                         @if (!empty($aEx['resolved_assoc_view']['wLocation']))
                                                             <div
-                                                                class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 col-span-2">
+                                                                class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
                                                                 <div
                                                                     class="text-[9px] font-mono-code font-extrabold text-slate-400 uppercase">
                                                                     EXACT LOCATION FOUND</div>

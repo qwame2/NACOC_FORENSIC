@@ -503,6 +503,7 @@
                                 </div>
                             </div>
 
+                            @if(str_contains(strtolower((string) ($case->unit_name ?? '')), 'lab') || (is_object($case) && method_exists($case, 'isDrugCase') && $case->isDrugCase()))
                             <!-- SHARED MANIFEST DESCRIPTION OF EXHIBIT(S) -->
                             <div class="mb-5 bg-white p-4 rounded-xl border border-emerald-200/90 shadow-2xs">
                                 <label for="manifestDescriptionOfExhibits" class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
@@ -512,6 +513,7 @@
                                     class="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all resize-y placeholder:text-slate-400 font-normal"
                                     placeholder="Comprehensive description of the seized exhibit(s), markings, condition, or collective manifest notes...">{{ old('description_of_exhibits', $case->description_of_exhibits ?? '') }}</textarea>
                             </div>
+                            @endif
 
                         <div id="seizuresListContainer" class="space-y-6">
                             <!-- SEIZURE BLOCK #1 -->
@@ -5009,7 +5011,8 @@
     <div id="reviewMugshotLightboxModal"
         class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
         onclick="closeMugshotModal()">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 relative border border-slate-200"
+        <div class="bg-white rounded-2xl p-6 shadow-2xl space-y-4 relative border border-slate-200"
+            style="width: 95vw; max-width: 1400px;"
             onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h4 id="reviewMugshotModalTitle"
@@ -5021,9 +5024,11 @@
                 </button>
             </div>
             <div
-                class="flex items-center justify-center bg-slate-900 rounded-xl p-3 min-h-[350px] max-h-[70vh] overflow-hidden">
+                class="flex items-center justify-center bg-slate-900 rounded-xl p-3 overflow-hidden"
+                style="height: 78vh;">
                 <img id="reviewMugshotModalImage" src="" alt="Full Exhibit View"
-                    class="max-h-[65vh] max-w-full object-contain rounded-lg shadow-lg">
+                    class="rounded-lg shadow-lg"
+                    style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <div class="flex justify-end pt-2">
                 <button type="button" onclick="closeMugshotModal()"
@@ -5033,6 +5038,34 @@
             </div>
         </div>
     </div>
+    <script>
+        window.openMugshotModal = function(src, title) {
+            const modal = document.getElementById('reviewMugshotLightboxModal');
+            const img = document.getElementById('reviewMugshotModalImage');
+            const titleEl = document.getElementById('reviewMugshotModalTitle');
+            if (!modal || !img || !src) return;
+            img.src = src;
+            if (titleEl) titleEl.textContent = title || 'High-Resolution Visual Preview';
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeMugshotModal = function() {
+            const modal = document.getElementById('reviewMugshotLightboxModal');
+            const img = document.getElementById('reviewMugshotModalImage');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+            if (img) img.src = '';
+            document.body.style.overflow = '';
+        };
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('reviewMugshotLightboxModal');
+                if (modal && !modal.classList.contains('hidden')) window.closeMugshotModal();
+            }
+        });
+    </script>
 
     <!-- BOOTSTRAP-STYLE POPOVER SUCCESS MODAL -->
     <div id="saveSuccessPopoverModal"

@@ -269,7 +269,7 @@
                 @php
                     $exLocSeized = $pEx['seizure_location'] ?? ($pEx['location_seized'] ?? ($pEx['location'] ?? ($case->raid_location ?? null)));
                 @endphp
-                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs col-span-1 sm:col-span-2">
                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                         Location Seized</div>
                     <div class="font-bold text-slate-900 text-xs mt-0.5">
@@ -282,7 +282,7 @@
                 @php
                     $seizureReason = $pEx['reason_for_seizure'] ?? ($pEx['seizure_reason'] ?? ($pEx['reason'] ?? ($case->reason_for_seizure ?? ($case->seizure_reason ?? null))));
                 @endphp
-                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs col-span-1 sm:col-span-2">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs {{ $isLabAnalysisCase ? '' : 'col-span-1 sm:col-span-2' }}">
                     <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">
                         Reason for Seizure</div>
                     <div class="font-bold text-slate-900 text-xs mt-0.5 leading-relaxed">
@@ -1041,19 +1041,6 @@
                                 <span
                                     class="text-sm font-black text-slate-900 font-mono-code tracking-tight">{{ $wModel }}</span>
                             </div>
-                            <div class="flex items-center flex-wrap gap-2">
-                                @if (!empty($wCondition))
-                                    <span class="text-[10px] font-mono-code bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-md font-extrabold">{{ $wCondition }}</span>
-                                @endif
-                                @if (!empty($wLoaded))
-                                    <span class="text-[10px] font-mono-code bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-md font-extrabold">{{ $wLoaded }}</span>
-                                @endif
-                                @if (!empty($wSerial))
-                                    <span
-                                        class="text-[10px] font-mono-code bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-md font-extrabold">SERIAL
-                                        #: {{ $wSerial }}</span>
-                                @endif
-                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -1063,6 +1050,14 @@
                                         MODEL / TYPE</div>
                                     <div class="font-extrabold text-slate-900 text-xs mt-1">
                                         {{ $wModel }}</div>
+                                </div>
+                            @endif
+                            @if (!empty($wSerial))
+                                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/90 hover:bg-slate-50 transition-colors">
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-600 uppercase tracking-wider">
+                                        SERIAL NUMBER</div>
+                                    <div class="font-extrabold text-amber-800 font-mono-code text-xs mt-1">
+                                        {{ $wSerial }}</div>
                                 </div>
                             @endif
                             @if (!empty($wCalibre))
@@ -1106,7 +1101,7 @@
                                 </div>
                             @endif
                             @if (!empty($wLoc))
-                                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/90 hover:bg-slate-50 transition-colors col-span-2">
+                                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/90 hover:bg-slate-50 transition-colors">
                                     <div class="text-[10px] font-mono-code font-bold text-slate-600 uppercase tracking-wider">
                                         EXACT LOCATION FOUND</div>
                                     <div class="font-bold text-slate-900 text-xs mt-1">

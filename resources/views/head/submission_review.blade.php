@@ -921,15 +921,15 @@
 
     <!-- ENLARGED PHOTO LIGHTBOX MODAL -->
     <div id="imageLightboxModal" class="fixed inset-0 z-[99999] bg-slate-900/85 backdrop-blur-md hidden flex items-center justify-center p-4" onclick="closeImageLightbox()">
-        <div class="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+        <div class="relative bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200" style="width: 95vw; max-width: 1400px;" onclick="event.stopPropagation()">
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <span id="imageLightboxTitle" class="font-extrabold text-xs uppercase tracking-wider font-mono-code">Biometric Inspection</span>
                 <button type="button" onclick="closeImageLightbox()" class="text-slate-400 hover:text-white p-1 rounded-lg transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div class="p-6 bg-slate-950 flex items-center justify-center min-h-[350px] max-h-[75vh]">
-                <img id="imageLightboxImg" src="" alt="Enlarged photo" class="max-w-full max-h-[70vh] object-contain rounded-xl shadow-2xl">
+            <div class="p-6 bg-slate-950 flex items-center justify-center" style="height: 78vh;">
+                <img id="imageLightboxImg" src="" alt="Enlarged photo" class="rounded-xl shadow-2xl" style="width: 100%; height: 100%; object-fit: contain;">
             </div>
         </div>
     </div>

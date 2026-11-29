@@ -1928,15 +1928,9 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="block text-slate-900 font-extrabold text-[11px] text-black uppercase mb-1">Residential Address / GPS</label>
-                        <input type="text" name="associated_persons[${personCounter}][residential_address]" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800" placeholder="e.g. Hse No. 14 Ring Road, Accra / Digital Address: GA-123-4567">
-                    </div>
-                    <div>
-                        <label class="block text-slate-900 font-extrabold text-[11px] text-black uppercase mb-1">Allocated Holding Facility</label>
-                        <input type="text" name="associated_persons[${personCounter}][holding_facility]" value="" placeholder="e.g. NACOC Holding Cell A-01" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-extrabold text-emerald-700">
-                    </div>
+                <div>
+                    <label class="block text-slate-900 font-extrabold text-[11px] text-black uppercase mb-1">Residential Address / GPS</label>
+                    <input type="text" name="associated_persons[${personCounter}][residential_address]" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800" placeholder="e.g. Hse No. 14 Ring Road, Accra / Digital Address: GA-123-4567">
                 </div>
 
                 <!-- 3. FAMILY & RELATIONSHIP RECORDS -->
