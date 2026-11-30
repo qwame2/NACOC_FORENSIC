@@ -40,8 +40,7 @@
                     <img src="{{ asset('NACOC_LOGO.PNG') }}" alt="NACOC crest" width="175" height="175"
                         class="auth-logo">
                     <h1 class="auth-title">Create your officer account</h1>
-                    <p class="auth-sub">Register your service credentials. A Head of Unit approves each account before it
-                        can sign in.</p>
+                    <p class="auth-sub">Register your service credentials.</p>
                 </div>
 
                 <div class="mt-7 space-y-4">
