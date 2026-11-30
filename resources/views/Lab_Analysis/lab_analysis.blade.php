@@ -13,7 +13,8 @@
         'casesUrl'         => url('/cases?from=Lab+Analysis'),
         'createUrl'        => url('/Lab_Analysis/create'),
         'createLabel'      => 'Chemical Assay Intake',
-        'reportUrl'        => url('/history?unit=Lab+Analysis'),
+        'reportUrl'        => null,
+        'drugScreenUrl'    => url('/Lab_Analysis/drug-screening'),
         'notificationsUrl' => url('/Lab_Analysis/notifications'),
         'defaultUnitFilter'=> 'all',
         'tabs' => [

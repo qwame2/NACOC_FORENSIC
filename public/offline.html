@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#059669">
+    <link rel="icon" type="image/png" href="/NACOC_LOGO.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <title>Offline | NACOC Forensic</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f3f5f8;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            padding: 2.25rem 2rem;
+            max-width: 28rem;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 20px 36px -16px rgba(15, 23, 42, 0.10);
+        }
+        .logo {
+            width: 4.5rem;
+            height: 4.5rem;
+            object-fit: contain;
+            margin: 0 auto 1.25rem;
+            display: block;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #047857;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 999px;
+            padding: 0.25rem 0.75rem;
+            margin-bottom: 0.875rem;
+        }
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+        p {
+            font-size: 0.875rem;
+            line-height: 1.55;
+            color: #475569;
+            margin-bottom: 1.5rem;
+        }
+        button {
+            background: #059669;
+            color: #ffffff;
+            border: 1px solid #047857;
+            border-radius: 0.75rem;
+            padding: 0.6875rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        button:hover { background: #047857; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img src="/NACOC_LOGO.png" alt="NACOC Logo" class="logo">
+        <span class="badge">Network Unavailable</span>
+        <h1>You are currently offline</h1>
+        <p>
+            Unable to reach the NACOC Forensic server. Check your network or intranet connection and try again.
+        </p>
+        <button type="button" onclick="window.location.reload()">Retry Connection</button>
+    </main>
+</body>
+</html>
+

@@ -15,7 +15,8 @@
         'reviewBaseUrl'    => url('/Lab_Analysis/staff/cases'),
         'createUrl'        => url('/Lab_Analysis/staff/create'),
         'createLabel'      => 'Create New Case',
-        'reportUrl'        => url('/Lab_Analysis/staff/report'),
+        'reportUrl'        => null,
+        'drugScreenUrl'    => url('/Lab_Analysis/staff/drug-screening'),
         'notificationsUrl' => null,
         'defaultUnitFilter'=> 'all',
         'tabs' => [

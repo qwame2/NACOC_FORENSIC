@@ -139,6 +139,15 @@
             overflow: hidden;
         }
     </style>
+
+    <link rel="icon" type="image/png" sizes="192x192" href="http://127.0.0.1:8000/icons/icon-192x192.png">
+    <link rel="shortcut icon" href="http://127.0.0.1:8000/favicon.ico">
+    <link rel="apple-touch-icon" sizes="512x512" href="http://127.0.0.1:8000/icons/icon-512x512.png">
+    <link rel="manifest" href="http://127.0.0.1:8000/manifest.webmanifest">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="NACOC Forensic">
 </head>
 
 <body class="min-h-screen flex flex-col antialiased">
@@ -6797,7 +6806,10 @@
             let grossWeightText = (weightVal && unitVal) ? `${weightVal} ${unitVal}`.trim() : (weightVal || unitVal ||
                 unitsText || '');
 
-            if (exhNoInput && exhVal) exhNoInput.value = opt.getAttribute('data-exhibit-number') || ('EXH-0' + exhVal);
+            if (exhNoInput && exhVal) {
+                const cardExhNoInp = document.getElementById(`labCardExhibitNo_${exhVal}`);
+                exhNoInput.value = (cardExhNoInp && cardExhNoInp.value) ? cardExhNoInp.value : (opt.getAttribute('data-lab-exhibit-no') || '');
+            }
             if (descInput) descInput.value = nameVal;
             if (purposeInput) purposeInput.value = savedPurpose;
             if (subIdInput) subIdInput.value = savedSubstanceId || nameVal;
@@ -14637,6 +14649,14 @@ function setSeizureBlocksCount(val) {
         });
     </script>
 
+
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('http://127.0.0.1:8000/sw.js', { scope: '/' }).catch(function () {});
+    });
+}
+</script>
 
 <!-- ACCOUNT REVOKED FULL-SCREEN BLURRED BACKDROP POPOVER OVERLAY -->
 <div id="staffAccountRevokedOverlay"

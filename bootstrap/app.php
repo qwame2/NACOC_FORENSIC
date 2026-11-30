@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\EnforceStaffAccountStatus::class,
             \App\Http\Middleware\LogStaffActivity::class,
+            \App\Http\Middleware\InjectFaviconMiddleware::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             'api/*',
