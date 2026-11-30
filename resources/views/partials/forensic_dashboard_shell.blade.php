@@ -599,6 +599,19 @@
       box-shadow: 0 0 0 3px rgba(11,143,111,.12);
     }
     .cmd-search .si { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-400); pointer-events: none; }
+    .cmd-search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 340px; max-width: 92vw;
+      background: #ffffff; border: 1px solid var(--hairline-strong); border-radius: var(--r-lg);
+      box-shadow: 0 16px 36px -12px rgba(15, 23, 42, .18), 0 4px 12px -4px rgba(15, 23, 42, .08);
+      max-height: 360px; overflow-y: auto; z-index: 90; padding: 6px;
+    }
+    .cmd-search-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: var(--r-md); text-decoration: none; color: var(--ink-800);
+      transition: background .12s;
+    }
+    .cmd-search-item:hover { background: var(--paper); }
+    .cmd-search-empty { padding: 10px 12px; font-size: 12px; color: var(--ink-500); text-align: center; }
     @media (max-width: 640px) { .cmd-search { display: none; } }
 
     .icon-btn {
@@ -1548,20 +1561,14 @@
             @endif
           </a>
         @endif
-        @if(!$isStaffShell && !$isDG && !$isForensicHead && $notificationsUrl)
-        <a href="{{ $notificationsUrl }}" class="nav-link">
-          <i data-lucide="bell" style="width:15px;height:15px;"></i>
-          <span>Notifications</span>
-          @if($vaultPendingBadge > 0)<span class="nb">{{ $vaultPendingBadge }}</span>@endif
-        </a>
-        @endif
       </nav>
 
       <div class="topbar-spacer"></div>
 
-      <div class="cmd-search">
+      <div class="cmd-search" id="cmdSearchWrapper">
         <i data-lucide="search" class="si" style="width:14px;height:14px;"></i>
-        <input type="search" id="globalSearch" placeholder="Search cases, suspects, case IDs…" aria-label="Global search" oninput="applyDashboardFilters()">
+        <input type="search" id="globalSearch" placeholder="Search cases, suspects, case IDs…" aria-label="Global search" autocomplete="off" oninput="handleGlobalNavbarSearch(this.value)" onfocus="handleGlobalNavbarSearch(this.value)" onkeydown="handleGlobalNavbarSearchKey(event, this.value)">
+        <div id="globalSearchResults" class="cmd-search-results" role="listbox" aria-label="Search results" style="display:none;"></div>
       </div>
 
       <button type="button" class="icon-btn" onclick="refreshRealtimeData()" title="Sync telemetry" aria-label="Sync telemetry">
@@ -1685,17 +1692,10 @@
             @endif
           </a>
         @endif
-        @if(!$isStaffShell && !$isDG && !$isForensicHead && $notificationsUrl)
-        <a href="{{ $notificationsUrl }}" class="mobile-nav-link">
-          <i data-lucide="bell" style="width:16px;height:16px;"></i>
-          <span>Notifications</span>
-          @if($vaultPendingBadge > 0)<span class="nb">{{ $vaultPendingBadge }}</span>@endif
-        </a>
-        @endif
       </nav>
       <div class="mobile-search-wrap">
         <i data-lucide="search" style="width:14px;height:14px;color:var(--ink-400);"></i>
-        <input type="search" placeholder="Search cases, suspects, case IDs…" aria-label="Mobile search" oninput="const s=document.getElementById('globalSearch'); if(s){ s.value=this.value; applyDashboardFilters(); }">
+        <input type="search" placeholder="Search cases, suspects, case IDs…" aria-label="Mobile search" oninput="const s=document.getElementById('globalSearch'); if(s){ s.value=this.value; applyDashboardFilters(); }" onkeydown="if(event.key==='Enter'){ const s=document.getElementById('globalSearch'); if(s){ s.value=this.value; } handleGlobalNavbarSearchKey(event, this.value); }">
       </div>
     </div>
   </header>
@@ -1968,6 +1968,7 @@
   (function () {
     const REALTIME_ENDPOINT = @json(url('/api/dashboard/realtime'));
     const REVIEW_BASE_URL = @json($reviewBaseUrl);
+    const CASES_DIR_URL = @json($casesUrl);
     const DEFAULT_UNIT_FILTER = @json($defaultUnitFilter);
 
     let telemetryPayload = null;
@@ -2813,7 +2814,7 @@
       renderStats();
       renderIncidentScoreboard(filteredCases);
 
-      const mappedCases = all.filter((c) => (
+      const mappedCases = filteredCases.filter((c) => (
         c.latitude !== null && c.latitude !== undefined && c.latitude !== '' &&
         c.longitude !== null && c.longitude !== undefined && c.longitude !== ''
       ));
@@ -2850,12 +2851,107 @@
       if (el) { el.value = s; window.applyDashboardFilters(); }
     };
 
+    window.handleGlobalNavbarSearch = function (val) {
+      window.applyDashboardFilters();
+      const box = document.getElementById('globalSearchResults');
+      if (!box) return;
+      const q = String(val || '').trim().toLowerCase();
+      if (!q) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      const all = Array.isArray(telemetryPayload?.cases) ? telemetryPayload.cases : [];
+      const matches = all.filter((c) => {
+        const hay = [c.case_number, c.suspect_name, c.title, c.raid_location, c.region, c.unit_name, c.status_badge, c.submitting_officer]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 8);
+
+      if (matches.length === 0) {
+        const dirLink = CASES_DIR_URL
+          ? `<a href="${CASES_DIR_URL}${CASES_DIR_URL.includes('?') ? '&' : '?'}search=${encodeURIComponent(val.trim())}" class="cmd-search-item" style="justify-content:center;color:var(--signal);font-weight:700;font-size:12px;">Search Case Directory for &ldquo;${esc(val.trim())}&rdquo; &rarr;</a>`
+          : '';
+        box.innerHTML = `<div class="cmd-search-empty">No matching cases on dashboard</div>${dirLink}`;
+        box.style.display = 'block';
+        return;
+      }
+
+      box.innerHTML = matches.map((c) => {
+        const href = REVIEW_BASE_URL + '/' + encodeURIComponent(c.case_number || c.id) + '/review';
+        const sCls = statusClass(c.status_badge);
+        return `
+          <a href="${href}" class="cmd-search-item">
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:700;color:var(--ink-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.suspect_name || c.title || 'N/A')}</div>
+              <div class="mono" style="font-size:10.5px;color:var(--ink-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.case_number || '')} · ${esc(c.unit_name || 'Directorate')}</div>
+            </div>
+            <span class="chip-status ${sCls}" style="flex-shrink:0;">${esc(c.status_badge || 'Active')}</span>
+          </a>
+        `;
+      }).join('');
+      box.style.display = 'block';
+    };
+
+    window.handleGlobalNavbarSearchKey = function (e, val) {
+      if (e.key === 'Escape') {
+        const box = document.getElementById('globalSearchResults');
+        if (box) box.style.display = 'none';
+        return;
+      }
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const q = String(val || '').trim();
+      if (!q) return;
+
+      const all = Array.isArray(telemetryPayload?.cases) ? telemetryPayload.cases : [];
+      const qLower = q.toLowerCase();
+      const matches = all.filter((c) => {
+        const hay = [c.case_number, c.suspect_name, c.title, c.raid_location, c.region, c.unit_name, c.status_badge, c.submitting_officer]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(qLower);
+      });
+
+      const exact = matches.find((c) => String(c.case_number || '').toLowerCase() === qLower);
+      const target = exact || (matches.length > 0 ? matches[0] : null);
+      if (target) {
+        window.location.href = REVIEW_BASE_URL + '/' + encodeURIComponent(target.case_number || target.id) + '/review';
+        return;
+      }
+      if (CASES_DIR_URL) {
+        window.location.href = CASES_DIR_URL + (CASES_DIR_URL.includes('?') ? '&' : '?') + 'search=' + encodeURIComponent(q);
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('cmdSearchWrapper');
+      const box = document.getElementById('globalSearchResults');
+      if (wrap && box && !wrap.contains(e.target)) {
+        box.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        const input = document.getElementById('globalSearch');
+        if (input) {
+          e.preventDefault();
+          input.focus();
+          input.select();
+        }
+      }
+    });
+
     window.resetDashboardFilters = function () {
       ['filterPeriod','filterRegion','filterStatus','filterPriority'].forEach((id) => {
         const el = document.getElementById(id); if (el) el.value = 'all';
       });
       const u = document.getElementById('filterUnit'); if (u) u.value = DEFAULT_UNIT_FILTER || 'all';
       const s = document.getElementById('globalSearch'); if (s) s.value = '';
+      const sr = document.getElementById('globalSearchResults'); if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
       const sb = document.getElementById('filterStatusBar'); if (sb) sb.value = 'all';
       const pb = document.getElementById('filterPriorityBar'); if (pb) pb.value = 'all';
       showAllRows = false;

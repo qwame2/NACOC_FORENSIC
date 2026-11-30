@@ -24,26 +24,22 @@ class UnitNotificationsPageTest extends TestCase
         $this->actingAs($labHead)
             ->get('/Lab_Analysis')
             ->assertOk()
-            ->assertSee('/Lab_Analysis/notifications', false)
-            ->assertSee('Notifications');
+            ->assertDontSee('/Lab_Analysis/notifications', false);
 
         $this->actingAs($digitalHead)
             ->get('/Digital_Forensics')
             ->assertOk()
-            ->assertSee('/Digital_Forensics/notifications', false)
-            ->assertSee('Notifications');
+            ->assertDontSee('/Digital_Forensics/notifications', false);
 
         $this->actingAs($evidenceHead)
             ->get('/Evidence_Management')
             ->assertOk()
-            ->assertSee('/Evidence_Management/notifications', false)
-            ->assertSee('Notifications');
+            ->assertDontSee('/Evidence_Management/notifications', false);
 
         $this->actingAs($cssHead)
             ->get('/Crime_Scene_Support/head')
             ->assertOk()
-            ->assertSee('/Crime_Scene_Support/notifications', false)
-            ->assertSee('Notifications');
+            ->assertDontSee('/Crime_Scene_Support/notifications', false);
 
         $this->actingAs($forensicHead)
             ->get('/Forensic_Head')

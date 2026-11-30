@@ -57,7 +57,9 @@ class InjectFaviconMiddleware
             }
         }
 
-        if (stripos($content, '</body>') !== false && stripos($content, 'serviceWorker.register') === false) {
+        $isPdfOrPrintRoute = str_contains(strtolower($request->path()), 'pdf');
+
+        if (!$isPdfOrPrintRoute && stripos($content, '</body>') !== false && stripos($content, 'serviceWorker.register') === false) {
             $swUrl = e(asset('sw.js'));
             $swScript = "\n<script>\n"
                       . "if ('serviceWorker' in navigator) {\n"
@@ -73,7 +75,11 @@ class InjectFaviconMiddleware
             }
         }
 
+        $original = property_exists($response, 'original') ? $response->original : null;
         $response->setContent($content);
+        if ($original !== null && property_exists($response, 'original')) {
+            $response->original = $original;
+        }
 
         return $response;
     }
