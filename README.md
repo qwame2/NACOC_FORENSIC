@@ -1,3 +1,3 @@
 # NACOC_FORENSIC
 
-Narcotics Control Commission • Forensic Directorate System
+Narcotics Control Commission • Forensic Department System
