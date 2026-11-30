@@ -1806,8 +1806,8 @@
         </div>
       </div>
 
-      <!-- CardView: Incident Hotspots Scoreboard & Chart -->
-      <div class="card incident-scoreboard-card" aria-label="Incident hotspots scoreboard">
+      <!-- CardView: Incident Geographic Analysis & Chart -->
+      <div class="card incident-scoreboard-card" aria-label="Incident geographic analysis">
         <div class="card-head" style="padding:14px 18px 12px;">
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="scoreboard-trophy-icon">
@@ -1815,7 +1815,7 @@
             </div>
             <div>
               <div style="display:flex;align-items:center;gap:6px;">
-                <h2 style="font-size:15px;font-weight:700;letter-spacing:-0.01em;">Incident Hotspots Scoreboard</h2>
+                <h2 style="font-size:15px;font-weight:700;letter-spacing:-0.01em;">Incident Geographic Analysis</h2>
               </div>
             </div>
           </div>

@@ -265,7 +265,7 @@ class IncidentLocationGeocodingAndMapTest extends TestCase
         $response->assertStatus(200);
 
         // Verify Scoreboard card and chart elements
-        $response->assertSee('Incident Hotspots Scoreboard');
+        $response->assertSee('Incident Geographic Analysis');
         $response->assertSee('incident-scoreboard-card');
         $response->assertSee('incidentLocationScoreboardChart');
         $response->assertDontSee('Case Concentration by Location');
