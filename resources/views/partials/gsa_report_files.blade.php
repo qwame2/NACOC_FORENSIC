@@ -36,6 +36,8 @@
                         || str_contains(strtoupper($gsaF->original_filename ?? ''), 'STATUS LOG')
                         || str_contains(strtoupper($gsaF->original_filename ?? ''), 'DPF')
                         || str_contains(strtoupper($gsaF->file_path ?? ''), 'DPF-REPORT-PDF');
+                    $isExpellingReport = str_contains(strtoupper($gsaF->original_filename ?? ''), 'EXPELLING')
+                        || str_contains(strtoupper($gsaF->file_path ?? ''), 'EXPELLING-REPORT');
                     $fileOwner = $isPrelimOrNlr
                         ? null
                         : ($gsaF->suspect?->suspect_name ?? ($gsaF->associated_person ?? null));
@@ -47,8 +49,8 @@
                                 <img src="{{ $gsaF->url }}" alt="{{ $gsaF->original_filename }}" class="w-full h-full object-cover">
                             </a>
                         @else
-                            <div class="w-9 h-9 {{ $isPrelimOrNlr ? 'bg-emerald-600' : ($isDpfReport ? 'bg-indigo-600' : 'bg-blue-600') }} text-white rounded-lg flex items-center justify-center font-mono-code text-[9px] font-bold shrink-0 text-center" title="{{ $isPrelimOrNlr ? 'Preliminary Report' : ($isDpfReport ? 'Extraction & Investigation Status Log Report' : 'PDF Report') }}">
-                                {{ $isPrelimOrNlr ? 'PRELIM' : ($isDpfReport ? 'DPF' : strtoupper(substr($gsaF->file_extension ?? 'PDF', 0, 4))) }}
+                            <div class="w-9 h-9 {{ $isPrelimOrNlr ? 'bg-emerald-600' : ($isDpfReport ? 'bg-indigo-600' : ($isExpellingReport ? 'bg-amber-600' : 'bg-blue-600')) }} text-white rounded-lg flex items-center justify-center font-mono-code text-[9px] font-bold shrink-0 text-center" title="{{ $isPrelimOrNlr ? 'Preliminary Report' : ($isDpfReport ? 'Extraction & Investigation Status Log Report' : ($isExpellingReport ? 'Suspect Expelling Report' : 'PDF Report')) }}">
+                                {{ $isPrelimOrNlr ? 'PRELIM' : ($isDpfReport ? 'DPF' : ($isExpellingReport ? 'EXPEL' : strtoupper(substr($gsaF->file_extension ?? 'PDF', 0, 4)))) }}
                             </div>
                         @endif
                         <div class="min-w-0">
@@ -84,9 +86,11 @@
                             || str_contains(strtoupper($gsaF->original_filename ?? ''), 'STATUS LOG')
                             || str_contains(strtoupper($gsaF->original_filename ?? ''), 'DPF')
                             || str_contains(strtoupper($gsaF->file_path ?? ''), 'DPF-REPORT-PDF');
+                        $isExpellingBtn = str_contains(strtoupper($gsaF->original_filename ?? ''), 'EXPELLING')
+                            || str_contains(strtoupper($gsaF->file_path ?? ''), 'EXPELLING-REPORT');
                     @endphp
                     <a href="{{ $gsaF->url }}" target="_blank"
-                        class="no-print px-2.5 py-1 {{ $isPrelimBtn ? 'bg-emerald-600 hover:bg-emerald-700' : ($isDpfBtn ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-blue-600 hover:bg-blue-700') }} text-white text-[10px] font-extrabold font-mono-code rounded-lg transition-colors shrink-0">
+                        class="no-print px-2.5 py-1 {{ $isPrelimBtn ? 'bg-emerald-600 hover:bg-emerald-700' : ($isDpfBtn ? 'bg-indigo-600 hover:bg-indigo-700' : ($isExpellingBtn ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700')) }} text-white text-[10px] font-extrabold font-mono-code rounded-lg transition-colors shrink-0">
                         Open
                     </a>
                 </div>

@@ -113,6 +113,97 @@ class DigitalForensicsStatusLogReportAttachmentTest extends TestCase
 
         $this->assertStringContainsString('Attached Report Files', $reviewHtmlDpf);
         $this->assertStringContainsString('Extraction &amp; Investigation Status Log Report', $reviewHtmlDpf);
+        $this->assertStringContainsString('id="unitCard-digitalphysicalforensics"', $reviewHtmlDpf);
+        $this->assertStringContainsString('Extraction &amp; Investigation Status Log Report generated', $reviewHtmlDpf);
+        $this->assertStringNotContainsString('id="unitCard-labanalysis"', $reviewHtmlDpf);
+    }
+
+    #[Test]
+    public function dpf_report_completes_digital_forensics_unit_progress_without_adding_lab_analysis_card()
+    {
+        $cssOfficer = User::factory()->create([
+            'unit' => 'Crime Scene Support',
+            'is_approved' => true,
+            'is_head' => true,
+        ]);
+
+        $dpfOfficer = User::factory()->create([
+            'fullname' => 'Inspector Digital Analyst',
+            'unit' => 'Digital & Physical Forensics',
+            'is_approved' => true,
+            'is_head' => true,
+        ]);
+
+        $singleCase = SingleSuspectCase::create([
+            'case_number' => 'CSS-DF-2026-881',
+            'title' => 'Electronic Device Seizure Case',
+            'suspect_name' => 'Ama Serwaa',
+            'unit_name' => 'Crime Scene Support',
+            'status' => 'Approved',
+            'case_status' => 'Under Investigation',
+            'priority' => 'HIGH',
+            'user_id' => $cssOfficer->id,
+            'docket_data' => [
+                'seizures' => [
+                    [
+                        'category' => 'Electronic Evidence',
+                        'seizure_name' => 'Samsung Galaxy S24',
+                        'dev_model' => 'Samsung Galaxy S24',
+                        'associated_person' => 'Ama Serwaa',
+                    ],
+                ],
+            ],
+        ]);
+
+        $suspect = CaseSuspect::create([
+            'single_suspect_case_id' => $singleCase->id,
+            'suspect_number' => 1,
+            'role' => 'Primary Suspect',
+            'suspect_name' => 'Ama Serwaa',
+        ]);
+
+        Exhibit::create([
+            'single_suspect_case_id' => $singleCase->id,
+            'case_suspect_id' => $suspect->id,
+            'associated_person' => 'Ama Serwaa',
+            'exhibit_category' => 'Electronic Evidence',
+            'commodity_name' => 'Samsung Galaxy S24',
+            'dev_model' => 'Samsung Galaxy S24',
+            'seizure_quantity' => 1,
+        ]);
+
+        // Generate DPF report on the suspect
+        $resp = $this->actingAs($dpfOfficer)->postJson('/Digital_Forensics/forensic-status', [
+            'case_number' => $singleCase->case_number . '|' . $suspect->id,
+            'suspect_id' => $suspect->id,
+            'location_post' => 'Accra HQ',
+            'investigation_date' => '2026-04-01',
+            'devices_retrieved' => 'Samsung Galaxy S24',
+            'quantity' => '1',
+            'brief_case_description' => 'Full forensic extraction completed.',
+            'court_order_requested' => 'YES',
+            'court_order_granted' => 'YES',
+            'extraction_analysis_conducted' => 'YES - Full extraction completed',
+            'report_witness_statement_sent' => 'YES',
+            'report_witness_statement_status' => 'YES',
+            'intel_shared' => 'YES',
+        ]);
+        $resp->assertStatus(200)->assertJson(['success' => true]);
+
+        // View show_review and verify Unit Directorate Progress
+        $reviewResp = $this->actingAs($dpfOfficer)->get("/Digital_Forensics/cases/{$singleCase->case_number}/review");
+        $reviewResp->assertStatus(200);
+        $html = $reviewResp->getContent();
+
+        // Digital & Physical Forensics must be COMPLETED (green card, not awaiting extraction)
+        $this->assertStringContainsString('id="unitCard-digitalphysicalforensics"', $html);
+        $this->assertStringContainsString('Extraction &amp; Investigation Status Log Report generated', $html);
+        $this->assertStringNotContainsString('Electronic device registered; awaiting digital forensic extraction', $html);
+
+        // Lab Analysis must NOT be falsely added or rendered as a unit progress card
+        $this->assertStringNotContainsString('id="unitCard-labanalysis"', $html);
+        $this->assertStringContainsString('3-Unit Directorate Progress &amp; Inter-Unit Workflow', $html);
+        $this->assertStringNotContainsString('4-Unit Directorate Progress &amp; Inter-Unit Workflow', $html);
     }
 
     #[Test]

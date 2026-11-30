@@ -150,6 +150,15 @@ class SuspectExpellingReportTest extends TestCase
             ->assertSee('AUTHORIZED BY')
             ->assertSee('Rank/Designation');
 
+        $caseNumber = SingleSuspectCase::where('suspect_name', 'Kwame Mensah')->value('case_number');
+        $this->assertNotEmpty($caseNumber);
+        $reviewResp = $this->actingAs($head)->get('/cases/' . urlencode($caseNumber) . '/review?from=Lab_Analysis');
+        $reviewResp->assertStatus(200)
+            ->assertSee('Attached Report Files')
+            ->assertSee('Suspect Expelling Report (Kwame Mensah).pdf')
+            ->assertSee('/Lab_Analysis/expelling-report/' . urlencode($caseNumber) . '/pdf')
+            ->assertDontSee('id="unitBadge-labanalysis"' . "\n" . 'COMPLETED', false);
+
         $noExpelResp = $this->actingAs($head)->postJson('/cases', [
             'title' => 'Regular Lab Case',
             'unit_name' => 'Lab Analysis',
@@ -160,6 +169,12 @@ class SuspectExpellingReportTest extends TestCase
         ]);
         $noExpelResp->assertStatus(200)
             ->assertJsonPath('expelling_report', null);
+
+        $noExpelCaseNo = SingleSuspectCase::where('suspect_name', 'Yaw Boateng')->value('case_number');
+        $this->assertNotEmpty($noExpelCaseNo);
+        $noExpelReview = $this->actingAs($head)->get('/cases/' . urlencode($noExpelCaseNo) . '/review?from=Lab_Analysis');
+        $noExpelReview->assertStatus(200)
+            ->assertDontSee('Suspect Expelling Report (Yaw Boateng).pdf');
     }
 }
 

@@ -433,6 +433,7 @@ class CaseShowReviewPresenter
         $allNlrForReview = $allPreliminaryForReview->merge($allNlrForReview)->unique('id')->values();
         $hasGsaReports = $allGsaForReview->contains(fn ($r) => !$r->isDpfReportAttachment());
         $this->mergeDpfReportAttachments($case, $allGsaForReview);
+        $this->mergeExpellingReportAttachments($case, $allGsaForReview);
 
         $savedLabFlags = $this->labExamResolver->resolveSuspectLabExamSaved(
             $case,
@@ -549,6 +550,7 @@ class CaseShowReviewPresenter
         $allNlrForReview = SuspectNlrReport::forCase($reportCaseNo, $reportCaseId, $reportExtraId);
         $allNlrForReview = $allPreliminaryForReview->merge($allNlrForReview)->unique('id')->values();
         $this->mergeDpfReportAttachments($case, $allGsaForReview);
+        $this->mergeExpellingReportAttachments($case, $allGsaForReview);
 
         $suspectsList = $ownershipData['suspectsList'];
         $capturedJointExhibits = [];
@@ -1478,6 +1480,109 @@ class CaseShowReviewPresenter
                         $allGsaForReview->push($syntheticGsa);
                     }
                 }
+            }
+        } catch (\Throwable $e) {
+            // Fail safely without interrupting presenter
+        }
+    }
+
+    /**
+     * Merge generated Suspect Expelling Report PDFs into Attached Report Files for the case/suspects.
+     */
+    protected function mergeExpellingReportAttachments(mixed $case, mixed &$allGsaForReview): void
+    {
+        try {
+            if (!class_exists(\App\Models\SuspectExpellingReport::class)) {
+                return;
+            }
+
+            $caseNo = trim((string) ($case->case_number ?? ''));
+            $caseId = (!empty($case->is_staff_submission) || empty($case->id)) ? null : (int) $case->id;
+            $underlying = $case->underlyingRecord ?? null;
+            $isSingle = ($case instanceof \App\Models\SingleSuspectCase) || ($underlying instanceof \App\Models\SingleSuspectCase);
+            $isMulti = ($case instanceof \App\Models\MultipleSuspectCase) || ($underlying instanceof \App\Models\MultipleSuspectCase);
+
+            if ($caseNo === '' && $caseId === null) {
+                return;
+            }
+
+            $expellingReports = \App\Models\SuspectExpellingReport::with('suspect')
+                ->where(function ($q) use ($caseNo, $caseId, $isSingle, $isMulti) {
+                    if ($caseNo !== '') {
+                        $q->where('case_number', $caseNo);
+                    }
+                    if ($caseId !== null) {
+                        $method = $caseNo !== '' ? 'orWhere' : 'where';
+                        if ($isSingle) {
+                            $q->{$method}('single_suspect_case_id', $caseId);
+                        } elseif ($isMulti) {
+                            $q->{$method}('multiple_suspect_case_id', $caseId);
+                        } else {
+                            $q->{$method}(function ($sub) use ($caseId) {
+                                $sub->where('single_suspect_case_id', $caseId)
+                                    ->orWhere('multiple_suspect_case_id', $caseId);
+                            });
+                        }
+                    }
+                })
+                ->where(function ($q) {
+                    $q->whereNull('status')
+                      ->orWhereNotIn('status', ['deleted', 'cancelled']);
+                })
+                ->orderByDesc('generated_at')
+                ->orderByDesc('id')
+                ->get();
+
+            if ($expellingReports->isEmpty()) {
+                return;
+            }
+
+            $isStaffRoute = request()->is('*/staff*') || request()->is('staff*');
+            $basePath = $isStaffRoute ? '/Lab_Analysis/staff/expelling-report/' : '/Lab_Analysis/expelling-report/';
+
+            foreach ($expellingReports as $expRep) {
+                $expCaseRef = trim((string) ($expRep->case_number ?: ($caseNo ?: ($caseId ?: $expRep->id))));
+                $expPath = $basePath . rawurlencode($expCaseRef) . '/pdf'
+                    . (!empty($expRep->case_suspect_id) ? ('?suspect_id=' . (int) $expRep->case_suspect_id) : '');
+                $storedKey = 'expelling_report_' . $expRep->id . '.pdf';
+
+                $alreadyAttached = $allGsaForReview->contains(function ($item) use ($expPath, $storedKey) {
+                    return ($item->stored_filename ?? '') === $storedKey
+                        || ($item->file_path ?? '') === $expPath;
+                });
+
+                if ($alreadyAttached) {
+                    continue;
+                }
+
+                $suspectDisplay = trim((string) ($expRep->suspect?->suspect_name ?? $expRep->suspect_name ?? ''));
+                $labelSuffix = $suspectDisplay !== '' ? $suspectDisplay : $expCaseRef;
+
+                $syntheticExpelling = new \App\Models\SuspectGsaReport([
+                    'case_suspect_id'          => $expRep->case_suspect_id,
+                    'single_suspect_case_id'   => $expRep->single_suspect_case_id ?: ($isSingle ? $caseId : null),
+                    'multiple_suspect_case_id' => $expRep->multiple_suspect_case_id ?: ($isMulti ? $caseId : null),
+                    'original_filename'        => 'Suspect Expelling Report (' . $labelSuffix . ').pdf',
+                    'stored_filename'          => $storedKey,
+                    'file_path'                => $expPath,
+                    'file_type'                => 'application/pdf',
+                    'file_extension'           => 'pdf',
+                    'file_size'                => 0,
+                    'exhibit_type'             => null,
+                    'case_number'              => $expRep->case_number ?: ($caseNo ?: null),
+                    'notes'                    => 'Generated Suspect Expelling Report' . (!empty($expRep->substance_expelled) ? (' (' . $expRep->substance_expelled . ')') : ''),
+                    'status'                   => 'active',
+                ]);
+                $syntheticExpelling->id = 888000 + (int) $expRep->id;
+                $syntheticExpelling->created_at = $expRep->generated_at ?? $expRep->created_at ?? now();
+
+                if ($expRep->suspect) {
+                    $syntheticExpelling->setRelation('suspect', $expRep->suspect);
+                } elseif ($suspectDisplay !== '') {
+                    $syntheticExpelling->setRelation('suspect', new \App\Models\CaseSuspect(['suspect_name' => $suspectDisplay]));
+                }
+
+                $allGsaForReview->push($syntheticExpelling);
             }
         } catch (\Throwable $e) {
             // Fail safely without interrupting presenter
