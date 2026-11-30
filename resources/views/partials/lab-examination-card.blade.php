@@ -229,8 +229,18 @@
                             <div class="p-2 bg-slate-50 border border-slate-200 rounded">
                                 <span
                                     class="font-mono-code font-bold text-slate-500 uppercase text-[9px]">Taken:</span>
+                                @php
+                                    $formattedCardTaken = \App\Services\CaseLabExamResolver::formatSampleTakenWithUnit(
+                                        $labExam['sample_weight']['sample_taken'] ?? null,
+                                        $labExam['sample_weight']['gross_weight'] ?? null,
+                                        $labExam['sample_weight']['reserved_samples'] ?? null,
+                                        $labExam['sample_weight']['unit'] ?? ($labExam['sample_weight']['measurement_unit'] ?? null),
+                                        $labExam['seizure_unit'] ?? null,
+                                        $case->seizure_unit ?? null
+                                    );
+                                @endphp
                                 <span
-                                    class="font-bold text-emerald-900 ml-1">{{ $labExam['sample_weight']['sample_taken'] ?? '—' }}</span>
+                                    class="font-bold text-emerald-900 ml-1">{{ $formattedCardTaken }}</span>
                             </div>
                             <div class="p-2 bg-slate-50 border border-slate-200 rounded">
                                 <span

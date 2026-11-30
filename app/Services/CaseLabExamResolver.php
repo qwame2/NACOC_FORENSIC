@@ -2180,6 +2180,15 @@ class CaseLabExamResolver
                             ? $assocLabExam['sample_weight']['reserved_samples']
                             : 'N/A')));
 
+            $assocTaken = self::formatSampleTakenWithUnit(
+                $assocTaken,
+                $assocGross,
+                $assocReserved,
+                $firstAssocEx['seizure_unit'] ?? null,
+                $assocLabExam['sample_weight']['unit'] ?? null,
+                $case->seizure_unit ?? null
+            );
+
             $assocPresumptiveText = $dbAssocExam
                 ? $dbAssocExam->presumptive_result
                 : (!empty($docketAssocExam['presumptive_result'])
@@ -2526,9 +2535,25 @@ class CaseLabExamResolver
                 ?? ($caseDocket['laboratory_number'] ?? 'N/A'));
         }
 
+        $resolvedSampleWeight = is_array($sDossierLabExam['sample_weight'] ?? null)
+            ? $sDossierLabExam['sample_weight']
+            : [];
+        if (array_key_exists('sample_taken', $resolvedSampleWeight)) {
+            $resolvedSampleWeight['sample_taken'] = self::formatSampleTakenWithUnit(
+                $resolvedSampleWeight['sample_taken'],
+                $resolvedSampleWeight['gross_weight'] ?? null,
+                $resolvedSampleWeight['reserved_samples'] ?? null,
+                $resolvedSampleWeight['unit'] ?? ($resolvedSampleWeight['measurement_unit'] ?? null),
+                $sDossierLabExam['seizure_unit'] ?? ($sDossierLabExam['measurement_unit'] ?? null),
+                $case->seizure_unit ?? null,
+                $caseDocket['seizures'][0]['seizure_unit'] ?? null
+            );
+        }
+
         return array_merge($sDossierLabExam, [
             'exhibit_number' => $resolvedExhNumber,
             'laboratory_number' => $resolvedLabNumber,
+            'sample_weight' => $resolvedSampleWeight,
             'card_has_lab_data' => $hasLabData,
             'card_slug' => strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $headingName)),
             'card_exam_reference' => $resolvedExamRef,
@@ -2540,5 +2565,72 @@ class CaseLabExamResolver
             'card_confirmatory_rows' => $cRowsDos,
             'card_detected_substances' => $normalizedDetSubs,
         ]);
+    }
+
+    /**
+     * Format a numeric Sample Taken value with its detected weight/volume unit (e.g. "5" -> "5 g" or "5 kg").
+     */
+    public static function formatSampleTakenWithUnit(mixed $rawTaken, mixed ...$unitCandidates): string
+    {
+        $val = trim((string) ($rawTaken ?? ''));
+        if ($val === '' || $val === '—' || $val === '-' || strtoupper($val) === 'N/A') {
+            return $val !== '' ? $val : '—';
+        }
+        if (preg_match('/[a-zA-Z]/', $val)) {
+            return $val;
+        }
+
+        $unit = '';
+        foreach ($unitCandidates as $cand) {
+            if (!is_string($cand) && !is_numeric($cand)) {
+                continue;
+            }
+            $c = trim((string) $cand);
+            if ($c === '' || $c === '—' || $c === '-' || strtoupper($c) === 'N/A') {
+                continue;
+            }
+            if (preg_match('/\b(kg|kgs|kilogram|kilograms)\b/i', $c)) {
+                $unit = 'kg';
+                break;
+            }
+            if (preg_match('/\b(mg|mgs|milligram|milligrams)\b/i', $c)) {
+                $unit = 'mg';
+                break;
+            }
+            if (preg_match('/\b(g|gm|gms|gram|grams)\b/i', $c)) {
+                $unit = 'g';
+                break;
+            }
+            if (preg_match('/\b(lb|lbs|pound|pounds)\b/i', $c)) {
+                $unit = 'lbs';
+                break;
+            }
+            if (preg_match('/\b(oz|ounce|ounces)\b/i', $c)) {
+                $unit = 'oz';
+                break;
+            }
+            if (preg_match('/\b(ml|millilitre|milliliter|millilitres|milliliters)\b/i', $c)) {
+                $unit = 'ml';
+                break;
+            }
+            if (preg_match('/\b(l|litre|liter|litres|liters)\b/i', $c)) {
+                $unit = 'L';
+                break;
+            }
+            if (preg_match('/\(([a-zA-Z]{1,6})\)/', $c, $m)) {
+                $unit = $m[1];
+                break;
+            }
+            if (preg_match('/^\d+(?:\.\d+)?\s+([a-zA-Z][a-zA-Z0-9\/\-]{0,14})\b/', $c, $m)) {
+                $unit = $m[1];
+                break;
+            }
+            if (preg_match('/^[a-zA-Z]{1,15}$/', $c)) {
+                $unit = $c;
+                break;
+            }
+        }
+
+        return $unit !== '' ? ($val . ' ' . $unit) : $val;
     }
 }
