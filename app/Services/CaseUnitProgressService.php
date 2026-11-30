@@ -108,7 +108,8 @@ class CaseUnitProgressService
             } else {
                 try {
                     if (class_exists(\App\Models\SuspectGsaReport::class) && !empty($case->id)) {
-                        $hasGsaReports = \App\Models\SuspectGsaReport::forCase($case->case_number ?? $case->id, $case->id)->count() > 0;
+                        $hasGsaReports = \App\Models\SuspectGsaReport::forCase($case->case_number ?? $case->id, $case->id)
+                            ->contains(fn ($r) => !method_exists($r, 'isDpfReportAttachment') || !$r->isDpfReportAttachment());
                     }
                 } catch (\Throwable $e) {
                     $hasGsaReports = false;
@@ -162,6 +163,26 @@ class CaseUnitProgressService
         }
         if (!$suspectHasDigitalRecord && $isActiveSuspectPrimary && (!empty($docketData['digital_court_orders']) || !empty($docketData['digital_reports']))) {
             $suspectHasDigitalRecord = true;
+        }
+
+        $dpfReportRecord = null;
+        $dpfReportCompleted = false;
+        if (class_exists(\App\Models\DpfReport::class) && (!empty($case->id) || !empty($case->case_number))) {
+            try {
+                $dpfReportRecord = \App\Models\DpfReport::forCase($case->id ?? null, $case->case_number ?? null);
+                if ($dpfReportRecord && (empty($dpfReportRecord->status) || strtolower((string) $dpfReportRecord->status) === 'active')) {
+                    $suspectHasDigitalRecord = true;
+                    $rwSent = strtoupper(trim((string) ($dpfReportRecord->report_witness_statement_sent ?? '')));
+                    $rwStat = strtoupper(trim((string) ($dpfReportRecord->report_data['report_witness_statement_status'] ?? '')));
+                    $extRaw = strtoupper(trim((string) ($dpfReportRecord->extraction_analysis_conducted ?? ($dpfReportRecord->extraction_analysis_message ?? ''))));
+                    $dpfReportCompleted = str_starts_with($rwSent, 'YES')
+                        || $rwStat === 'YES'
+                        || str_starts_with($extRaw, 'YES')
+                        || str_contains($extRaw, 'COMPLET');
+                }
+            } catch (\Throwable $e) {
+                $dpfReportRecord = null;
+            }
         }
 
         $suspectHasDrugExhibit = (bool) ($suspectHasDrug || $activeSuspectHasDrugExhibit);
@@ -269,22 +290,26 @@ class CaseUnitProgressService
 
                 $isDigDone = (!empty($suspectDigitalSavedRecord) && !empty($suspectDigitalSavedRecord['has_saved']))
                     || $dpfCreatorOutputSaved
-                    || $dpfWorkflowCompleted;
+                    || $dpfWorkflowCompleted
+                    || $dpfReportCompleted;
 
                 $digitalOfficerResolved = $suspectDigitalSavedRecord['analyst'] ?? (
                     $docketData['digital_forensics'][$activeSuspectNameLower]['analyst'] ??
                     ($docketData['unit_progress']['Digital & Physical Forensics']['officer'] ??
-                        ($isCreatorDpf ? $case->submitting_officer ?? 'N/A' : 'N/A'))
+                        ($dpfReportRecord?->user?->fullname ??
+                            ($isCreatorDpf ? $case->submitting_officer ?? 'N/A' : 'N/A')))
                 );
 
                 $unitProgress[$uKey] = [
                     'status' => $isDigDone ? 'COMPLETED' : 'PENDING',
                     'officer' => $digitalOfficerResolved,
                     'updated_at' => $isDigDone
-                        ? (optional($case->updated_at)->toDateTimeString() ?? date('Y-m-d H:i:s'))
+                        ? (optional($dpfReportRecord?->updated_at ?? $case->updated_at)->toDateTimeString() ?? date('Y-m-d H:i:s'))
                         : null,
                     'notes' => $isDigDone
-                        ? 'Device extraction & digital forensic examination completed'
+                        ? ($dpfReportCompleted && empty($suspectDigitalSavedRecord)
+                            ? 'Extraction & Investigation Status Log Report generated' . (!empty($dpfReportRecord?->dpf_code) ? ' (' . $dpfReportRecord->dpf_code . ')' : '')
+                            : 'Device extraction & digital forensic examination completed')
                         : ($suspectHasElectronicExhibit
                             ? 'Electronic device registered; awaiting digital forensic extraction'
                             : 'Awaiting device extraction'),
@@ -391,7 +416,8 @@ class CaseUnitProgressService
                 } else {
                     try {
                         if (class_exists(\App\Models\SuspectGsaReport::class) && !empty($case->id)) {
-                            $hasGsaReports = \App\Models\SuspectGsaReport::forCase($case->case_number ?? $case->id, $case->id)->count() > 0;
+                            $hasGsaReports = \App\Models\SuspectGsaReport::forCase($case->case_number ?? $case->id, $case->id)
+                                ->contains(fn ($r) => !method_exists($r, 'isDpfReportAttachment') || !$r->isDpfReportAttachment());
                         }
                     } catch (\Throwable $e) {
                         $hasGsaReports = false;

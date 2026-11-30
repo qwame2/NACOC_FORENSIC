@@ -431,8 +431,8 @@ class CaseShowReviewPresenter
         $allPreliminaryForReview = SuspectPreliminaryReport::forCase($reportCaseNo, $reportCaseId, $reportExtraId);
         $allNlrForReview = SuspectNlrReport::forCase($reportCaseNo, $reportCaseId, $reportExtraId);
         $allNlrForReview = $allPreliminaryForReview->merge($allNlrForReview)->unique('id')->values();
+        $hasGsaReports = $allGsaForReview->contains(fn ($r) => !$r->isDpfReportAttachment());
         $this->mergeDpfReportAttachments($case, $allGsaForReview);
-        $hasGsaReports = $allGsaForReview->count() > 0;
 
         $savedLabFlags = $this->labExamResolver->resolveSuspectLabExamSaved(
             $case,

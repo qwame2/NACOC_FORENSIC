@@ -99,6 +99,22 @@ class SuspectGsaReport extends Model
         return in_array($this->file_extension, ['jpg', 'jpeg', 'png', 'webp']);
     }
 
+    /**
+     * Returns true when this record represents a Digital Forensics DPF Status Log Report
+     * attachment rather than a Lab Analysis GSA report.
+     */
+    public function isDpfReportAttachment(): bool
+    {
+        $type = strtolower(trim((string) ($this->exhibit_type ?? '')));
+        $path = strtolower(trim((string) ($this->file_path ?? '')));
+        $name = strtolower(trim((string) ($this->original_filename ?? '')));
+
+        return $type === 'digital forensics'
+            || str_contains($path, 'dpf-report-pdf')
+            || str_contains($name, 'extraction & investigation status log report')
+            || str_contains($name, 'status log report');
+    }
+
     // ── Scopes ────────────────────────────────────────────────────────────
 
     public function scopeActive($query)
