@@ -1539,30 +1539,56 @@ class CaseShowReviewPresenter
 
             $isStaffRoute = request()->is('*/staff*') || request()->is('staff*');
             $basePath = $isStaffRoute ? '/Lab_Analysis/staff/expelling-report/' : '/Lab_Analysis/expelling-report/';
+            $seenSuspectIds = [];
+            $seenSuspectNames = [];
 
-            foreach ($expellingReports as $expRep) {
-                $expCaseRef = trim((string) ($expRep->case_number ?: ($caseNo ?: ($caseId ?: $expRep->id))));
-                $expPath = $basePath . rawurlencode($expCaseRef) . '/pdf'
-                    . (!empty($expRep->case_suspect_id) ? ('?suspect_id=' . (int) $expRep->case_suspect_id) : '');
-                $storedKey = 'expelling_report_' . $expRep->id . '.pdf';
+            // Prefer records linked to a case_suspect_id, then newest generated_at / id
+            $sortedReports = $expellingReports->sortByDesc(function ($r) {
+                $hasSuspectId = !empty($r->case_suspect_id) ? 1 : 0;
+                $ts = $r->generated_at ? $r->generated_at->timestamp : ($r->created_at ? $r->created_at->timestamp : 0);
+                return ($hasSuspectId * 100000000000) + ($ts * 10000) + (int) $r->id;
+            })->values();
 
-                $alreadyAttached = $allGsaForReview->contains(function ($item) use ($expPath, $storedKey) {
-                    return ($item->stored_filename ?? '') === $storedKey
-                        || ($item->file_path ?? '') === $expPath;
-                });
+            foreach ($sortedReports as $expRep) {
+                $suspectIdKey = !empty($expRep->case_suspect_id) ? (int) $expRep->case_suspect_id : null;
+                $suspectDisplay = trim((string) ($expRep->suspect?->suspect_name ?? $expRep->suspect_name ?? ''));
+                $normSuspectName = strtolower(preg_replace('/\s+/', ' ', $suspectDisplay));
 
-                if ($alreadyAttached) {
+                if ($suspectIdKey !== null && isset($seenSuspectIds[$suspectIdKey])) {
+                    continue;
+                }
+                if ($normSuspectName !== '' && isset($seenSuspectNames[$normSuspectName])) {
                     continue;
                 }
 
-                $suspectDisplay = trim((string) ($expRep->suspect?->suspect_name ?? $expRep->suspect_name ?? ''));
+                $expCaseRef = trim((string) ($expRep->case_number ?: ($caseNo ?: ($caseId ?: $expRep->id))));
+                $expPath = $basePath . rawurlencode($expCaseRef) . '/pdf'
+                    . ($suspectIdKey !== null ? ('?suspect_id=' . $suspectIdKey) : '');
+                $storedKey = 'expelling_report_' . $expRep->id . '.pdf';
                 $labelSuffix = $suspectDisplay !== '' ? $suspectDisplay : $expCaseRef;
+                $origFilename = 'Suspect Expelling Report (' . $labelSuffix . ').pdf';
+
+                $alreadyAttached = $allGsaForReview->contains(function ($item) use ($expPath, $storedKey, $origFilename) {
+                    return ($item->stored_filename ?? '') === $storedKey
+                        || ($item->file_path ?? '') === $expPath
+                        || strcasecmp((string) ($item->original_filename ?? ''), $origFilename) === 0;
+                });
+
+                if ($alreadyAttached) {
+                    if ($suspectIdKey !== null) {
+                        $seenSuspectIds[$suspectIdKey] = true;
+                    }
+                    if ($normSuspectName !== '') {
+                        $seenSuspectNames[$normSuspectName] = true;
+                    }
+                    continue;
+                }
 
                 $syntheticExpelling = new \App\Models\SuspectGsaReport([
                     'case_suspect_id'          => $expRep->case_suspect_id,
                     'single_suspect_case_id'   => $expRep->single_suspect_case_id ?: ($isSingle ? $caseId : null),
                     'multiple_suspect_case_id' => $expRep->multiple_suspect_case_id ?: ($isMulti ? $caseId : null),
-                    'original_filename'        => 'Suspect Expelling Report (' . $labelSuffix . ').pdf',
+                    'original_filename'        => $origFilename,
                     'stored_filename'          => $storedKey,
                     'file_path'                => $expPath,
                     'file_type'                => 'application/pdf',
@@ -1583,6 +1609,13 @@ class CaseShowReviewPresenter
                 }
 
                 $allGsaForReview->push($syntheticExpelling);
+
+                if ($suspectIdKey !== null) {
+                    $seenSuspectIds[$suspectIdKey] = true;
+                }
+                if ($normSuspectName !== '') {
+                    $seenSuspectNames[$normSuspectName] = true;
+                }
             }
         } catch (\Throwable $e) {
             // Fail safely without interrupting presenter

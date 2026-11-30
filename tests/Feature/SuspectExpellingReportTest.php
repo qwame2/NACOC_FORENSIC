@@ -152,12 +152,29 @@ class SuspectExpellingReportTest extends TestCase
 
         $caseNumber = SingleSuspectCase::where('suspect_name', 'Kwame Mensah')->value('case_number');
         $this->assertNotEmpty($caseNumber);
+        $singleCase = SingleSuspectCase::where('case_number', $caseNumber)->firstOrFail();
+        \App\Models\SuspectExpellingReport::create([
+            'case_number'            => $caseNumber,
+            'single_suspect_case_id' => $singleCase->id,
+            'case_suspect_id'        => null,
+            'suspect_name'           => 'Kwame Mensah',
+            'passport_number'        => 'G9988776',
+            'status'                 => 'Generated',
+            'generated_at'           => now()->subMinute(),
+        ]);
+
         $reviewResp = $this->actingAs($head)->get('/cases/' . urlencode($caseNumber) . '/review?from=Lab_Analysis');
         $reviewResp->assertStatus(200)
             ->assertSee('Attached Report Files')
             ->assertSee('Suspect Expelling Report (Kwame Mensah).pdf')
             ->assertSee('/Lab_Analysis/expelling-report/' . urlencode($caseNumber) . '/pdf')
             ->assertDontSee('id="unitBadge-labanalysis"' . "\n" . 'COMPLETED', false);
+
+        $this->assertSame(
+            1,
+            substr_count($reviewResp->getContent(), '/Lab_Analysis/expelling-report/' . urlencode($caseNumber) . '/pdf'),
+            'Suspect Expelling Report must never appear more than once for a suspect in Attached Report Files'
+        );
 
         $noExpelResp = $this->actingAs($head)->postJson('/cases', [
             'title' => 'Regular Lab Case',
