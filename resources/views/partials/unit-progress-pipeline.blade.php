@@ -175,7 +175,7 @@
                                 </span>
                             </div>
                             <h2 class="text-base font-black text-slate-900 tracking-tight mt-1">
-                                {{ $totalUnitsCount }}-Unit Directorate Progress &amp; Inter-Unit Workflow
+                                {{ $totalUnitsCount }}-Unit Progress &amp; Inter-Unit Workflow
                             </h2>
                             <p class="text-[11px] text-slate-500 font-medium leading-snug">
                                 All {{ $totalUnitsCount }} units collaborate on this case. Real-time progress updates across specialized directorate units.

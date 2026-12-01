@@ -70,7 +70,7 @@ class ShowReviewUnitPipelineFilterTest extends TestCase
         $this->assertStringNotContainsString('id="unitCard-digitalphysicalforensics"', $html);
 
         // Header: 2 operational units count
-        $this->assertStringContainsString('2-Unit Directorate Progress', $html);
+        $this->assertStringContainsString('2-Unit Progress', $html);
     }
 
     #[Test]
@@ -117,7 +117,7 @@ class ShowReviewUnitPipelineFilterTest extends TestCase
         $this->assertStringNotContainsString('id="unitCard-labanalysis"', $html);
 
         // Header: 3 operational units count
-        $this->assertStringContainsString('3-Unit Directorate Progress', $html);
+        $this->assertStringContainsString('3-Unit Progress', $html);
     }
 
     #[Test]
@@ -177,7 +177,7 @@ class ShowReviewUnitPipelineFilterTest extends TestCase
         $this->assertStringNotContainsString('Head of Forensic Directorate', $html);
 
         // Header: 4 operational units count
-        $this->assertStringContainsString('4-Unit Directorate Progress', $html);
+        $this->assertStringContainsString('4-Unit Progress', $html);
     }
 
     #[Test]
@@ -215,6 +215,6 @@ class ShowReviewUnitPipelineFilterTest extends TestCase
         $this->assertStringNotContainsString('id="unitCard-digitalphysicalforensics"', $html);
 
         // Header: 2 operational units count
-        $this->assertStringContainsString('2-Unit Directorate Progress', $html);
+        $this->assertStringContainsString('2-Unit Progress', $html);
     }
 }

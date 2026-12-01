@@ -202,8 +202,8 @@ class DigitalForensicsStatusLogReportAttachmentTest extends TestCase
 
         // Lab Analysis must NOT be falsely added or rendered as a unit progress card
         $this->assertStringNotContainsString('id="unitCard-labanalysis"', $html);
-        $this->assertStringContainsString('3-Unit Directorate Progress &amp; Inter-Unit Workflow', $html);
-        $this->assertStringNotContainsString('4-Unit Directorate Progress &amp; Inter-Unit Workflow', $html);
+        $this->assertStringContainsString('3-Unit Progress &amp; Inter-Unit Workflow', $html);
+        $this->assertStringNotContainsString('4-Unit Progress &amp; Inter-Unit Workflow', $html);
     }
 
     #[Test]

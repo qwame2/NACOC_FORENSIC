@@ -343,7 +343,7 @@ class ForensicHeadApprovalAndCaseRegisterTest extends TestCase
         $resp->assertStatus(200);
 
         // Verify the tracker title exists
-        $resp->assertSee('Unit Directorate Progress &amp; Inter-Unit Workflow', false);
+        $resp->assertSee('Unit Progress &amp; Inter-Unit Workflow', false);
 
         // Verify Head of Forensic Directorate is NOT in the pipeline cards
         $resp->assertDontSee('FINAL STEP');

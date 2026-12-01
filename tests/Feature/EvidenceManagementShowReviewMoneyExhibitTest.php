@@ -101,7 +101,7 @@ class EvidenceManagementShowReviewMoneyExhibitTest extends TestCase
         $this->assertStringNotContainsString('id="unitCard-crimescenesupport"', $html);
         $this->assertStringNotContainsString('id="unitCard-labanalysis"', $html);
         $this->assertStringNotContainsString('id="unitCard-digitalphysicalforensics"', $html);
-        $this->assertStringContainsString('1-Unit Directorate Progress', $html);
+        $this->assertStringContainsString('1-Unit Progress', $html);
 
         // 4. Expected Behavior 2: Seizure / Commodity Name displays actual currency and does NOT fall back to "Exhibit"
         $this->assertStringContainsString('Ghana Cedi (GHS ₵)', $html);
