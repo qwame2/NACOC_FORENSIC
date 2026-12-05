@@ -12,7 +12,7 @@
     $watermarkSrc = file_exists($watermarkJfif) ? ('data:image/jpeg;base64,' . base64_encode(file_get_contents($watermarkJfif))) : url('nacoc.jfif', [], false);
 
     $printUnitLabel = $unitLabel ?? ($unitContext['label'] ?? ($sidebarUnit ?? 'Forensic Operations Unit'));
-    $printGeneratedAt = now()->format('d M Y \a\t H:i:s');
+    $printGeneratedAt = now()->format('d M Y \a\t g:i:s A');
     $printGeneratedBy = ($printAuthUser?->fullname) ? ($printAuthUser->fullname . ' (' . ($printAuthUser->service_id ?? 'Unit Head') . ')') : 'Authorized Forensic Unit Head';
     
     $printTotalLogs = number_format($stats['total'] ?? (isset($logs) ? $logs->total() : 0));

@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const LOCAL_REGIONS = @json($embeddedRegionCentroids);
 
         // Elements
-        const raidInput = document.getElementById('newArrestedRaidLocation');
+        const raidInput = document.getElementById('newArrestedRaidLocation') || document.getElementById('input_raid_location');
         const latInput  = document.getElementById('incidentLatitude');
         const lngInput  = document.getElementById('incidentLongitude');
         const gpsBadge  = document.getElementById('gpsBadge') || document.getElementById('incidentGpsBadge');

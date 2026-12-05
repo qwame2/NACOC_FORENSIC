@@ -333,7 +333,7 @@ class CaseDuplicateDetector
                     'location'         => $case->raid_location ?: ($case->location ?: 'N/A'),
                     'exhibit_category' => $case->exhibit_category ?? 'N/A',
                     'status'           => $case->status ?? 'Approved',
-                    'created_at'       => is_object($case->created_at) ? $case->created_at->format('Y-m-d H:i') : (string)$case->created_at,
+                    'created_at'       => format_datetime_dmy($case->created_at),
                 ];
             }
         }

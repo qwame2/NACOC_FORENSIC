@@ -115,7 +115,11 @@ class SuspectExpellingReportTest extends TestCase
             ->assertSee('BA 078')
             ->assertSee('British Airways')
             ->assertSee('London Heathrow (LHR)')
-            ->assertSee('38 Pellets Cocaine');
+            ->assertSee('38 Pellets Cocaine')
+            ->assertSee('27-11-2026')
+            ->assertDontSee('2026-11-27')
+            ->assertSee('View Case')
+            ->assertDontSee('View Docket');
 
         $blankResp = $this->actingAs($head)->get('/Lab_Analysis/expelling-report/blank-pdf');
         $blankResp->assertStatus(200)
@@ -142,6 +146,8 @@ class SuspectExpellingReportTest extends TestCase
             ->assertSee('Nationality:')
             ->assertSee('Time of Arrest:')
             ->assertSee('2:30 PM')
+            ->assertSee('27-11-2026')
+            ->assertDontSee('2026-11-27')
             ->assertSee('Place of Arrest:')
             ->assertSee('Arresting Officer(s):')
             ->assertSee('NAME OF SUPERVISING')
@@ -192,6 +198,153 @@ class SuspectExpellingReportTest extends TestCase
         $noExpelReview = $this->actingAs($head)->get('/cases/' . urlencode($noExpelCaseNo) . '/review?from=Lab_Analysis');
         $noExpelReview->assertStatus(200)
             ->assertDontSee('Suspect Expelling Report (Yaw Boateng).pdf');
+    }
+
+    #[Test]
+    public function expelling_report_table_supports_pagination_and_query_string(): void
+    {
+        $head = User::factory()->create([
+            'unit' => 'Forensic Laboratory',
+            'is_head' => true,
+            'is_approved' => true,
+        ]);
+
+        for ($i = 1; $i <= 5; $i++) {
+            $case = SingleSuspectCase::create([
+                'case_number' => "NCC-2026-EXP-{$i}",
+                'title' => "Expel Case {$i}",
+                'unit_name' => 'Lab Analysis',
+                'suspect_name' => "Expel Suspect {$i}",
+                'passport_number' => "G1000{$i}",
+                'flight_number' => "BA 0{$i}",
+                'destination' => 'London Heathrow',
+                'substance_expelled' => 'Cocaine Pellets',
+                'status' => 'Approved',
+                'user_id' => $head->id,
+            ]);
+            \App\Models\SuspectExpellingReport::create([
+                'case_number' => $case->case_number,
+                'single_suspect_case_id' => $case->id,
+                'suspect_name' => $case->suspect_name,
+                'passport_number' => $case->passport_number,
+                'flight_number' => $case->flight_number,
+                'destination' => $case->destination,
+                'substance_expelled' => $case->substance_expelled,
+                'status' => 'Generated',
+                'generated_at' => now()->subMinutes(10 - $i),
+            ]);
+        }
+
+        $page1 = $this->actingAs($head)->get('/Lab_Analysis/expelling-report?page=1&per_page=2&search=Cocaine');
+        $page1->assertStatus(200)
+            ->assertSee('Showing')
+            ->assertSee('results')
+            ->assertSee('per_page=2', false)
+            ->assertSee('search=Cocaine', false)
+            ->assertSee('View Case')
+            ->assertDontSee('View Docket');
+    }
+
+    #[Test]
+    public function expelling_report_search_filters_by_suspect_passport_flight_airline_destination_and_substance_via_get_and_ajax(): void
+    {
+        $head = User::factory()->create([
+            'unit' => 'Forensic Laboratory',
+            'is_head' => true,
+            'is_approved' => true,
+        ]);
+
+        $c1 = SingleSuspectCase::create([
+            'case_number' => 'NCC-2026-S1',
+            'title' => 'Search Case 1',
+            'unit_name' => 'Lab Analysis',
+            'suspect_name' => 'Mark Mensah',
+            'passport_number' => 'G634636',
+            'flight_number' => 'GA 345',
+            'airline' => 'Qatar Airways',
+            'destination' => 'Brazil',
+            'substance_expelled' => 'Cocaine',
+            'arrest_date' => '2026-11-29',
+            'status' => 'Approved',
+            'user_id' => $head->id,
+        ]);
+
+        $c2 = SingleSuspectCase::create([
+            'case_number' => 'NCC-2026-S2',
+            'title' => 'Search Case 2',
+            'unit_name' => 'Lab Analysis',
+            'suspect_name' => 'Joe Hanson',
+            'passport_number' => 'G534563',
+            'flight_number' => 'BA 074',
+            'airline' => 'British Airways',
+            'destination' => 'Berlin',
+            'substance_expelled' => '45 Pellets Heroin',
+            'arrest_date' => '2026-10-15',
+            'status' => 'Approved',
+            'user_id' => $head->id,
+        ]);
+
+        \App\Models\SuspectExpellingReport::create([
+            'case_number' => $c1->case_number,
+            'single_suspect_case_id' => $c1->id,
+            'suspect_name' => 'Mark Mensah',
+            'passport_number' => 'G634636',
+            'flight_number' => 'GA 345',
+            'airline' => 'Qatar Airways',
+            'destination' => 'Brazil',
+            'substance_expelled' => 'Cocaine',
+            'date_of_arrest' => '2026-11-29',
+            'status' => 'Generated',
+            'generated_at' => now(),
+        ]);
+
+        \App\Models\SuspectExpellingReport::create([
+            'case_number' => $c2->case_number,
+            'single_suspect_case_id' => $c2->id,
+            'suspect_name' => 'Joe Hanson',
+            'passport_number' => 'G534563',
+            'flight_number' => 'BA 074',
+            'airline' => 'British Airways',
+            'destination' => 'Berlin',
+            'substance_expelled' => '45 Pellets Heroin',
+            'date_of_arrest' => '2026-10-15',
+            'status' => 'Generated',
+            'generated_at' => now()->subMinute(),
+        ]);
+
+        // Full page loads ajax-table engine & live search bindings and formats dates as dd-mm-yyyy
+        $fullPage = $this->actingAs($head)->get('/Lab_Analysis/expelling-report');
+        $fullPage->assertOk()
+            ->assertSee('js/ajax-table.js', false)
+            ->assertSee('id="expellingFilterForm"', false)
+            ->assertSee('id="expellingTableContainer"', false)
+            ->assertSee('29-11-2026')
+            ->assertDontSee('2026-11-29');
+
+        foreach (['Mark Mensah', 'G634636', 'GA345', 'Qatar', 'Brazil', 'Cocaine', '29-11-2026'] as $query) {
+            $res = $this->actingAs($head)->get('/Lab_Analysis/expelling-report?search=' . urlencode($query));
+            $res->assertOk()
+                ->assertSee('Mark Mensah')
+                ->assertSee('29-11-2026')
+                ->assertDontSee('Joe Hanson');
+
+            $ajaxRes = $this->actingAs($head)->get('/Lab_Analysis/expelling-report?search=' . urlencode($query), [
+                'X-Requested-With' => 'XMLHttpRequest',
+            ]);
+            $ajaxRes->assertOk()
+                ->assertJsonPath('total', 1)
+                ->assertJsonPath('stats.total', 1);
+            $this->assertStringContainsString('Mark Mensah', $ajaxRes->json('html'));
+            $this->assertStringContainsString('29-11-2026', $ajaxRes->json('html'));
+            $this->assertStringNotContainsString('Joe Hanson', $ajaxRes->json('html'));
+        }
+
+        // Date range filter (YYYY-MM-DD from <input type="date">) continues to filter accurately
+        $rangeRes = $this->actingAs($head)->get('/Lab_Analysis/expelling-report?from=2026-11-29&to=2026-11-29');
+        $rangeRes->assertOk()
+            ->assertSee('Mark Mensah')
+            ->assertSee('29-11-2026')
+            ->assertDontSee('Joe Hanson');
     }
 }
 

@@ -391,7 +391,7 @@
                             </h2>
                             <p class="text-xs text-slate-500 mt-0.5">All mandatory clinical and suspect identifiers must be populated.</p>
                         </div>
-                        <div class="px-3 py-1 bg-teal-50 border border-teal-200 text-teal-800 rounded-xl text-[11px] font-mono-code font-bold">
+                        <div class="text-teal-800 text-[11px] font-mono-code font-bold">
                             {{ ($suspects ?? $eligibleSuspects)->count() }} Suspects Available
                         </div>
                     </div>
@@ -434,7 +434,7 @@
                                     1. Suspect Name &amp; Profile <span class="text-rose-500">*</span>
                                 </label>
                                 <div class="flex items-center gap-1.5 text-[11px]">
-                                    <span class="text-teal-700 font-mono-code font-bold bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-200 shadow-2xs flex items-center gap-1">
+                                    <span class="text-teal-700 font-mono-code font-bold flex items-center gap-1">
                                         <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         <span>Type name &amp; press <strong>Enter ↵</strong> to add Civilian</span>
                                     </span>
@@ -444,9 +444,12 @@
                             <input type="hidden" name="civilian_name" id="civilianNameInput" value="{{ old('civilian_name') }}">
 
                             <div class="relative">
+                                @php
+                                    $selectedSuspectId = old('suspect_id') ?: ($preselectedSuspectId ?? null);
+                                @endphp
                                 <select name="suspect_id" id="suspectSelect"
                                     class="w-full pl-4 pr-10 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 transition-all cursor-pointer">
-                                    <option value="" {{ (old('suspect_id') || old('civilian_name')) ? '' : 'selected' }}>
+                                    <option value="" {{ ($selectedSuspectId || old('civilian_name')) ? '' : 'selected' }}>
                                         -- Search Suspect Name or Type New Civilian Name --
                                     </option>
                                     @if(old('civilian_name'))
@@ -464,7 +467,7 @@
                                             );
                                     @endphp
                                     <option value="{{ $suspect->id }}"
-                                        {{ old('suspect_id') == $suspect->id ? 'selected' : '' }}
+                                        {{ (string)$selectedSuspectId === (string)$suspect->id ? 'selected' : '' }}
                                         data-name="{{ $suspect->suspect_name }}"
                                         data-alias="{{ $suspect->suspect_alias ?? 'N/A' }}"
                                         data-card="{{ $suspect->ghana_card ?? 'N/A' }}"
@@ -518,16 +521,16 @@
                                 </div>
 
                                 <!-- Toggle: No / Yes -->
-                                <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shrink-0">
+                                <div class="inline-flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200 shrink-0">
                                     <label id="medicationOptionNoLabel"
-                                        class="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all {{ old('on_medication') ? 'text-slate-600 hover:text-slate-900' : 'bg-white text-slate-900 shadow-2xs' }}">
+                                        class="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all border {{ old('on_medication') ? 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' : 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' }}">
                                         <input type="radio" name="on_medication" value="0" class="sr-only" {{ old('on_medication') ? '' : 'checked' }} onchange="toggleMedicationSection(false)">
                                         <span>No (Not on Meds)</span>
                                     </label>
                                     <label id="medicationOptionYesLabel"
-                                        class="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all {{ old('on_medication') ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                        class="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all border {{ old('on_medication') ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         <input type="radio" name="on_medication" value="1" class="sr-only" {{ old('on_medication') ? 'checked' : '' }} onchange="toggleMedicationSection(true)">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                                         <span>Yes (On Medication)</span>
                                     </label>
                                 </div>
@@ -564,11 +567,11 @@
                                 <!-- ADD ANOTHER MEDICATION BUTTON -->
                                 <div class="pt-2 flex justify-start">
                                     <button type="button" onclick="addMedicationRow()"
-                                        class="px-4 py-2.5 bg-white hover:bg-teal-50 text-teal-700 border-2 border-dashed border-teal-300 hover:border-teal-500 rounded-xl text-xs font-extrabold font-mono-code flex items-center space-x-2 transition-all cursor-pointer shadow-2xs">
-                                        <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        class="inline-flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                                         </svg>
-                                        <span>+ Add Another Medication</span>
+                                        <span>Add Another Medication</span>
                                     </button>
                                 </div>
                             </div>
@@ -581,31 +584,9 @@
                                 <label for="purposeInput" class="block text-xs font-extrabold text-slate-800 uppercase font-mono-code tracking-wider">
                                     3. Purpose of Screening <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" name="purpose" id="purposeInput" required
-                                    value=""
+                                <textarea name="purpose" id="purposeInput" rows="3" required
                                     placeholder="e.g. Pre-Trial Assessment, Rehabilitation Intake, Arrest Substance Check..."
-                                    class="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 transition-all">
-
-                                <!-- Quick Preset Chips -->
-                                <div class="flex flex-wrap gap-1.5 pt-1">
-                                    <span class="text-[10px] text-slate-400 font-mono-code font-bold mr-1 self-center">Presets:</span>
-                                    <button type="button" onclick="setPurpose('Pre-Trial Substance Toxicology Assessment')"
-                                        class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer">
-                                        Pre-Trial Assessment
-                                    </button>
-                                    <button type="button" onclick="setPurpose('Arrest Custody Drug Intake Screening')"
-                                        class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer">
-                                        Arrest Intake
-                                    </button>
-                                    <button type="button" onclick="setPurpose('Court-Ordered Toxicology Examination')"
-                                        class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer">
-                                        Court Order
-                                    </button>
-                                    <button type="button" onclick="setPurpose('Rehabilitation & Detox Intake Evaluation')"
-                                        class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer">
-                                        Rehab Intake
-                                    </button>
-                                </div>
+                                    class="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 transition-all leading-relaxed">{{ old('purpose') }}</textarea>
                             </div>
 
                             <!-- DATE OF SCREENING -->
@@ -698,38 +679,9 @@
                                         </span>
                                     </div>
                                     <div class="relative">
-                                        <input type="text" name="substances_found" id="substancesFoundInput"
-                                            value="{{ old('substances_found') }}"
+                                        <textarea name="substances_found" id="substancesFoundInput" rows="3"
                                             placeholder="Enter substance name(s) e.g. Cocaine, Heroin, Cannabis, Methamphetamine, Tramadol..."
-                                            class="w-full px-4 py-3 bg-white border border-rose-300 rounded-xl text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-600/20 transition-all">
-                                    </div>
-                                    <!-- Quick Preset Add Buttons -->
-                                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                                        <span class="text-[10px] text-rose-700 font-mono-code font-bold mr-1">Quick Select:</span>
-                                        <button type="button" onclick="addSubstanceTag('Cocaine')"
-                                            class="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-[10px] font-bold font-mono-code transition-colors cursor-pointer">
-                                            + Cocaine
-                                        </button>
-                                        <button type="button" onclick="addSubstanceTag('Heroin')"
-                                            class="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-[10px] font-bold font-mono-code transition-colors cursor-pointer">
-                                            + Heroin
-                                        </button>
-                                        <button type="button" onclick="addSubstanceTag('Cannabis (THC)')"
-                                            class="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-[10px] font-bold font-mono-code transition-colors cursor-pointer">
-                                            + Cannabis
-                                        </button>
-                                        <button type="button" onclick="addSubstanceTag('Methamphetamine')"
-                                            class="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-[10px] font-bold font-mono-code transition-colors cursor-pointer">
-                                            + Methamphetamine
-                                        </button>
-                                        <button type="button" onclick="addSubstanceTag('Tramadol')"
-                                            class="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-[10px] font-bold font-mono-code transition-colors cursor-pointer">
-                                            + Tramadol
-                                        </button>
-                                        <button type="button" onclick="addSubstanceTag('MDMA / Ecstasy')"
-                                            class="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-[10px] font-bold font-mono-code transition-colors cursor-pointer">
-                                            + MDMA
-                                        </button>
+                                            class="w-full px-4 py-3 bg-white border border-rose-300 rounded-xl text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-600/20 transition-all leading-relaxed">{{ old('substances_found') }}</textarea>
                                     </div>
                                     <p class="text-[11px] text-rose-600 font-medium">
                                         Type the specific drug(s) or substance(s) identified during biological screening.
@@ -902,25 +854,6 @@
         const screenedSuspects = @json($screenedMap ?? []);
         let currentScreenedRecord = null;
         let lastSelectedSuspectId = '{{ old('suspect_id', '') }}';
-
-        function setPurpose(val) {
-            document.getElementById('purposeInput').value = val;
-        }
-
-        function addSubstanceTag(tag) {
-            const input = document.getElementById('substancesFoundInput');
-            if (!input) return;
-            const current = input.value.trim();
-            if (!current || current === 'No drug(s) detected' || current === 'No substance(s) found') {
-                input.value = tag;
-            } else {
-                const parts = current.split(',').map(s => s.trim().toLowerCase());
-                if (!parts.includes(tag.toLowerCase())) {
-                    input.value = current + ', ' + tag;
-                }
-            }
-            input.focus();
-        }
 
         function highlightResultCard(val) {
             const cards = {
@@ -1340,6 +1273,7 @@
         // MEDICATION DYNAMIC ROWS & TOGGLE LOGIC
         // ==========================================
         let medicationCount = 0;
+        const customPrescriptionSources = @json($customPrescriptionSources ?? []);
 
         function toggleMedicationSection(isYes) {
             const radioNo = document.querySelector('input[name="on_medication"][value="0"]');
@@ -1348,14 +1282,13 @@
             const labelYes = document.getElementById('medicationOptionYesLabel');
             const section = document.getElementById('medicationInfoSection');
 
+            const activeCls = 'flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all border bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]';
+            const inactiveCls = 'flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80';
+
             if (isYes) {
                 if (radioYes) radioYes.checked = true;
-                if (labelYes) {
-                    labelYes.className = 'flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all bg-teal-600 text-white shadow-2xs';
-                }
-                if (labelNo) {
-                    labelNo.className = 'flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all text-slate-600 hover:text-slate-900';
-                }
+                if (labelYes) labelYes.className = activeCls;
+                if (labelNo) labelNo.className = inactiveCls;
                 if (section) section.classList.remove('hidden');
 
                 const container = document.getElementById('medicationsContainer');
@@ -1364,12 +1297,8 @@
                 }
             } else {
                 if (radioNo) radioNo.checked = true;
-                if (labelNo) {
-                    labelNo.className = 'flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all bg-white text-slate-900 shadow-2xs';
-                }
-                if (labelYes) {
-                    labelYes.className = 'flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all text-slate-600 hover:text-slate-900';
-                }
+                if (labelNo) labelNo.className = activeCls;
+                if (labelYes) labelYes.className = inactiveCls;
                 if (section) section.classList.add('hidden');
             }
         }
@@ -1390,6 +1319,10 @@
             const dateStarted = data.date_started || '';
             const duration = data.duration_ongoing || '';
             const lastDose = data.last_dose_taken || '';
+
+            const customSourceOptions = (Array.isArray(customPrescriptionSources) ? customPrescriptionSources : [])
+                .map(src => `<option value="${escapeHtml(src)}">${escapeHtml(src)}</option>`)
+                .join('');
 
             const card = document.createElement('div');
             card.id = rowId;
@@ -1485,17 +1418,17 @@
                         </select>
                     </div>
 
-                    <!-- Prescription Source -->
+                    <!-- Prescription Source (Select2 tags: true) -->
                     <div class="space-y-1">
                         <label class="block text-[10.5px] font-extrabold text-slate-700 uppercase font-mono-code">
                             Prescription Source
                         </label>
-                        <select name="medications[${idx}][prescription_source]"
-                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 transition-all cursor-pointer">
-                            <option value="">-- Select Source --</option>
-                            <option value="doctor" ${sourceVal === 'doctor' ? 'selected' : ''}>Doctor</option>
-                            <option value="otc" ${sourceVal === 'otc' ? 'selected' : ''}>Bought over the counter</option>
-                            <option value="self_administered" ${sourceVal === 'self_administered' ? 'selected' : ''}>Self-administered</option>
+                        <select name="medications[${idx}][prescription_source]" class="select2-medication-field select2-tag-field w-full" data-placeholder="Select or type source...">
+                            <option value=""></option>
+                            <option value="doctor">Doctor</option>
+                            <option value="otc">Bought over the counter</option>
+                            <option value="self_administered">Self-administered</option>
+                            ${customSourceOptions}
                         </select>
                     </div>
                 </div>
@@ -1544,9 +1477,13 @@
                 if (nameAttr.includes('[form]')) valToSet = formVal;
                 else if (nameAttr.includes('[frequency]')) valToSet = freqVal;
                 else if (nameAttr.includes('[route]')) valToSet = routeVal;
+                else if (nameAttr.includes('[prescription_source]')) valToSet = sourceVal;
 
                 if (valToSet) {
-                    if ($el.find('option[value="' + valToSet.replace(/"/g, '\\"') + '"]').length === 0) {
+                    const hasOption = $el.find('option').filter(function () {
+                        return this.value === valToSet;
+                    }).length > 0;
+                    if (!hasOption) {
                         $el.append(new Option(valToSet, valToSet, true, true));
                     } else {
                         $el.val(valToSet);
@@ -1557,7 +1494,68 @@
                     tags: true,
                     width: '100%',
                     placeholder: placeholder,
-                    allowClear: true
+                    allowClear: true,
+                    minimumResultsForSearch: 0,
+                    createTag: function (params) {
+                        const term = String(params.term || '').trim();
+                        if (term === '') {
+                            return null;
+                        }
+                        return {
+                            id: term,
+                            text: term,
+                            newTag: true
+                        };
+                    },
+                    templateResult: function (data) {
+                        if (!data.id) {
+                            return data.text;
+                        }
+                        if (data.newTag) {
+                            const $wrap = $('<span class="inline-flex items-center justify-between w-full gap-2"></span>');
+                            const $left = $('<span></span>');
+                            $left.append(document.createTextNode('+ Add "'));
+                            $left.append($('<strong></strong>').text(data.text));
+                            $left.append(document.createTextNode('"'));
+                            const $badge = $('<span class="text-[10px] font-mono-code font-bold uppercase opacity-80 shrink-0">Press Enter ↵</span>');
+                            $wrap.append($left, $badge);
+                            return $wrap;
+                        }
+                        return data.text;
+                    }
+                });
+
+                $el.on('select2:open', function () {
+                    const searchField = document.querySelector('.select2-container--open .select2-search__field');
+                    if (searchField) {
+                        searchField.placeholder = placeholder;
+                    }
+                });
+
+                $el.on('select2:closing', function (e) {
+                    const orig = e.params && e.params.originalSelect2Event;
+                    if (orig && (orig._type === 'select' || orig._type === 'unselect' || orig._type === 'clear')) {
+                        return;
+                    }
+                    const origEvt = e.params && e.params.originalEvent;
+                    if (origEvt && (origEvt.key === 'Escape' || origEvt.which === 27)) {
+                        return;
+                    }
+                    const searchField = document.querySelector('.select2-container--open .select2-search__field');
+                    const term = searchField ? String(searchField.value || '').trim() : '';
+                    if (term === '') {
+                        return;
+                    }
+                    const existingOpt = $el.find('option').filter(function () {
+                        if (this.value === '') return false;
+                        return this.value.toLowerCase() === term.toLowerCase() || $(this).text().trim().toLowerCase() === term.toLowerCase();
+                    }).first();
+                    if (existingOpt.length > 0) {
+                        existingOpt.removeAttr('data-select2-tag');
+                        $el.val(existingOpt.val()).trigger('change');
+                    } else {
+                        $el.append(new Option(term, term, true, true)).trigger('change');
+                    }
                 });
             });
 

@@ -240,7 +240,7 @@
                 <!-- TOPBAR ACTIONS & COMMANDER BADGE -->
                 <div class="flex items-center gap-2.5 shrink-0">
                     <div class="hidden lg:flex items-center px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/90 text-[11px] font-mono-code font-bold text-slate-700 tnum" id="liveClock">
-                        {{ gmdate('Y-m-d H:i:s') }} UTC
+                        {{ gmdate('d-m-Y g:i:s A') }} UTC
                     </div>
 
                     <a href="{{ $unitReportUrl }}"
@@ -274,11 +274,12 @@
             </header>
 
             <!-- SCROLLABLE WORKSPACE -->
-            <main class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
+            <main class="flex-1 overflow-y-auto px-4 sm:px-6 pb-5 space-y-4">
 
-                <!-- UNIT OVERVIEW & 4-COLUMN KPI STRIP -->
-                <section aria-label="{{ $unitOverviewLabel }}" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-                    <div class="px-5 py-4 sm:px-6 bg-slate-100/90 border-b border-slate-200/80 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- UNIT OVERVIEW & 4-COLUMN KPI STRIP (STATIC / STICKY ON SCROLL) -->
+                <div class="sticky top-0 z-40 bg-[#F4F6F8] pt-5 pb-2">
+                <section aria-label="{{ $unitOverviewLabel }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 sm:px-6 bg-slate-100 border-b border-slate-200 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <div class="text-[10.5px] font-mono-code font-bold uppercase tracking-widest text-emerald-700">
                                 {{ $unitOverviewLabel }}
@@ -350,6 +351,7 @@
                         </button>
                     </div>
                 </section>
+                </div>
 
                 <!-- CASE REGISTRY & DIRECTORY TABLE CARD -->
                 <section aria-label="Case Registry Table" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
@@ -362,11 +364,8 @@
                             <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Filter cases by workflow status">
                                 @php
                                     $stageTabs = [
-                                        'ALL'                  => ['label' => 'All Cases',            'count' => $kpiStats['total'],            'id' => 'tabRegTotal'],
-                                        'Active Investigation' => ['label' => 'Active Investigation', 'count' => $kpiStats['active_inv'],       'id' => 'tabRegActive'],
-                                        'Lab Analysis'         => ['label' => 'Lab Analysis',         'count' => $kpiStats['lab_analysis'],     'id' => 'tabRegLab'],
-                                        'Pending Approval'     => ['label' => 'Pending Approval',     'count' => $kpiStats['pending_approval'], 'id' => 'tabRegPending'],
-                                        'Court Ready'          => ['label' => 'Court Certified',      'count' => $kpiStats['court_certified'],  'id' => 'tabRegCourt'],
+                                        'ALL'              => ['label' => 'All Cases',        'count' => $kpiStats['total'],            'id' => 'tabRegTotal'],
+                                        'Pending Approval' => ['label' => 'Pending Approval', 'count' => $kpiStats['pending_approval'], 'id' => 'tabRegPending'],
                                     ];
                                 @endphp
                                 @foreach($stageTabs as $tabKey => $tabMeta)
@@ -608,7 +607,10 @@
 
         function updateClock() {
             const now = new Date();
-            const utcString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+            const d = String(now.getUTCDate()).padStart(2, '0');
+            const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+            const y = now.getUTCFullYear();
+            const utcString = `${d}-${m}-${y} ${now.toISOString().substring(11, 19)} UTC`;
             const clockEl = document.getElementById('liveClock');
             if (clockEl) clockEl.innerText = utcString;
         }

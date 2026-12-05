@@ -52,7 +52,7 @@ class ProfileController extends Controller
         $sessionInfo = [
             'ip_address' => $request->ip() ?? '127.0.0.1',
             'user_agent' => $request->header('User-Agent') ?? 'Secure Terminal',
-            'last_login' => now()->format('d M Y · H:i:s T'),
+            'last_login' => now()->format('d M Y · g:i:s A T'),
         ];
 
         return view('profile.settings', compact('user', 'isHead', 'isForensicHead', 'userUnit', 'roleLabel', 'badgeColor', 'sessionInfo', 'backUrl', 'totalCasesCount'));

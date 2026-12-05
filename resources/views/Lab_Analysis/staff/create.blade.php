@@ -234,6 +234,7 @@
             background-color: #FFFFFF !important;
         }
     </style>
+@include('partials.date_format_js')
 </head>
 
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased select-none">
@@ -9541,12 +9542,12 @@
                         newRow.innerHTML = `
                         <td class="py-4 px-5">
                             <div class="font-bold text-slate-900 font-mono-code">${finalRef}</div>
-                            <div class="text-[10px] text-slate-400 font-mono-code">${new Date().toISOString().slice(0, 10)}</div>
+                            <div class="text-[10px] text-slate-400 font-mono-code">${window.nacocTodayDmy()}</div>
                         </td>
                         <td class="py-4 px-5">
                             <div class="font-bold text-slate-900 text-sm">${name} ${alias ? `"${alias}"` : ''}</div>
                             <div class="text-[10px] text-slate-500 font-mono-code">Card: ${card} | ${gender} (${age})</div>
-                            <div class="text-[10px] text-slate-600 font-mono-code">DOB: ${dob} | Tel: ${phone}</div>
+                            <div class="text-[10px] text-slate-600 font-mono-code">DOB: ${window.nacocFormatDateDmy(dob, 'N/A')} | Tel: ${phone}</div>
                         </td>
                         <td class="py-4 px-5">
                             <div class="font-semibold text-slate-800">${address}</div>
@@ -12185,7 +12186,7 @@
             if (cTitle) cTitle.innerText = mCase.title || 'Republic Vs Suspect';
             if (sName) sName.innerText = mCase.suspect_name || mCase.docket_data?.full_name || 'N/A';
             if (gCard) gCard.innerText = mCase.ghana_card || mCase.docket_data?.id_card || 'N/A';
-            if (aDate) aDate.innerText = mCase.arrest_date || 'N/A';
+            if (aDate) aDate.innerText = window.nacocFormatDateDmy(mCase.arrest_date);
             if (rLoc) rLoc.innerText = mCase.raid_location || mCase.location || 'N/A';
             if (offDesc) offDesc.innerText = mCase.offense_description || mCase.description || 'N/A';
             if (scoreEl) scoreEl.innerText = `${data.score || 0}% Match`;
@@ -14144,7 +14145,6 @@
         </div>
     </div>
 
-    @include('partials.unit_exhibit_alert_popover', ['alertDomain' => 'lab'])
 </body>
 
 </html>

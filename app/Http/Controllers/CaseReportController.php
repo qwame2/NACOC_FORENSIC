@@ -12,6 +12,7 @@ use App\Models\SingleSuspectCase;
 use App\Models\SuspectExpellingReport;
 use App\Models\SuspectPreliminaryReport;
 use App\Services\CaseAnalyticsService;
+use App\Services\CasePhotoResolver;
 use App\Services\LaboratoryExamService;
 use App\Services\LabSitrepReportService;
 use Illuminate\Http\Request;
@@ -82,9 +83,15 @@ class CaseReportController extends Controller
         foreach ($storedReports as $rep) {
             $parentCase = $rep->multipleCase ?? $rep->singleCase;
             $caseNum = $rep->case_number ?: ($parentCase?->case_number ?? 'N/A');
-            $mugshot = $rep->suspect?->mugshot_front_url
-                ?? ($rep->singleCase?->mugshot_front ? \App\Services\CasePhotoResolver::resolveMugshotUrl($rep->singleCase->mugshot_front) : null);
+            $dupKeyStored = strtolower($caseNum . '|' . trim((string) ($rep->suspect_name ?? 'Unknown Suspect')));
+            if ($records->contains(fn ($r) => strtolower($r['case_number'] . '|' . trim((string) $r['suspect_name'])) === $dupKeyStored)) {
+                continue;
+            }
 
+            $mugshot = $rep->suspect?->mugshot_front_url
+                ?? ($rep->singleCase?->mugshot_front ? CasePhotoResolver::resolveMugshotUrl($rep->singleCase->mugshot_front) : null);
+
+            $arrestDate = $this->resolveDatePair($rep->date_of_arrest ?: ($rep->generated_at ?? $rep->created_at));
             $records->push([
                 'case_id'            => $parentCase?->id ?? $rep->id,
                 'case_number'        => $caseNum,
@@ -97,7 +104,8 @@ class CaseReportController extends Controller
                 'airline'            => $rep->airline ?: '—',
                 'destination'        => $rep->destination ?: '—',
                 'substance_expelled' => $rep->substance_expelled ?: '—',
-                'arrest_date'        => $rep->date_of_arrest ?: optional($rep->generated_at ?? $rep->created_at)->format('Y-m-d'),
+                'arrest_date'        => $arrestDate['display'],
+                'arrest_date_raw'    => $arrestDate['raw'],
                 'holding_facility'   => $rep->suspect?->holding_facility ?? ($rep->singleCase?->holding_facility ?? 'NACOC Custody'),
                 'mugshot_url'        => $mugshot,
                 'pdf_url'            => $isStaffExpellingReport
@@ -128,6 +136,7 @@ class CaseReportController extends Controller
             if ($records->contains(fn ($r) => strtolower($r['case_number'] . '|' . trim((string) $r['suspect_name'])) === $dupKeySc)) {
                 continue;
             }
+            $arrestDateSc = $this->resolveDatePair($sc->arrest_date ?: $sc->created_at);
             $records->push([
                 'case_id'            => $sc->id,
                 'case_number'        => $sc->case_number ?? 'N/A',
@@ -140,7 +149,8 @@ class CaseReportController extends Controller
                 'airline'            => $sc->airline ?: '—',
                 'destination'        => $sc->destination ?: '—',
                 'substance_expelled' => $sc->substance_expelled ?: '—',
-                'arrest_date'        => $sc->arrest_date ?: optional($sc->created_at)->format('Y-m-d'),
+                'arrest_date'        => $arrestDateSc['display'],
+                'arrest_date_raw'    => $arrestDateSc['raw'],
                 'holding_facility'   => $sc->holding_facility ?: 'NACOC Custody',
                 'mugshot_url'        => \App\Services\CasePhotoResolver::resolveMugshotUrl($sc->mugshot_front),
                 'pdf_url'            => $isStaffExpellingReport
@@ -171,6 +181,7 @@ class CaseReportController extends Controller
                 continue;
             }
 
+            $arrestDateCs = $this->resolveDatePair($cs->arrest_date ?: $cs->created_at);
             $records->push([
                 'case_id'            => $parentCase?->id ?? $cs->id,
                 'case_number'        => $caseNum,
@@ -183,7 +194,8 @@ class CaseReportController extends Controller
                 'airline'            => $cs->airline ?: '—',
                 'destination'        => $cs->destination ?: '—',
                 'substance_expelled' => $cs->substance_expelled ?: '—',
-                'arrest_date'        => $cs->arrest_date ?: optional($cs->created_at)->format('Y-m-d'),
+                'arrest_date'        => $arrestDateCs['display'],
+                'arrest_date_raw'    => $arrestDateCs['raw'],
                 'holding_facility'   => $cs->holding_facility ?: 'NACOC Custody',
                 'mugshot_url'        => $cs->mugshot_front_url,
                 'pdf_url'            => $isStaffExpellingReport
@@ -201,26 +213,29 @@ class CaseReportController extends Controller
         $records = $records->sortByDesc('sort_ts')->values();
 
         if ($search !== '') {
-            $needle = strtolower($search);
-            $records = $records->filter(function (array $row) use ($needle) {
-                $haystack = strtolower(implode(' ', [
-                    $row['case_number'],
-                    $row['suspect_name'],
-                    $row['suspect_alias'] ?? '',
-                    $row['passport_number'],
-                    $row['flight_number'],
-                    $row['destination'],
-                    $row['substance_expelled'],
-                ]));
-                return str_contains($haystack, $needle);
-            })->values();
+            $records = $records->filter(fn (array $row) => $this->matchesSearchTerms([
+                $row['case_number'],
+                $row['suspect_name'],
+                $row['suspect_alias'] ?? '',
+                $row['nationality'] ?? '',
+                $row['passport_number'],
+                $row['flight_number'],
+                $row['airline'] ?? '',
+                $row['destination'],
+                $row['substance_expelled'],
+                $row['holding_facility'] ?? '',
+                $row['arrest_date'] ?? '',
+                $row['arrest_date_raw'] ?? '',
+            ], $search))->values();
         }
 
         if ($fromDate !== '') {
-            $records = $records->filter(fn (array $r) => !empty($r['arrest_date']) && $r['arrest_date'] >= $fromDate)->values();
+            $fromRaw = $this->resolveDatePair($fromDate)['raw'] ?? $fromDate;
+            $records = $records->filter(fn (array $r) => !empty($r['arrest_date_raw']) && $r['arrest_date_raw'] >= $fromRaw)->values();
         }
         if ($toDate !== '') {
-            $records = $records->filter(fn (array $r) => !empty($r['arrest_date']) && $r['arrest_date'] <= $toDate)->values();
+            $toRaw = $this->resolveDatePair($toDate)['raw'] ?? $toDate;
+            $records = $records->filter(fn (array $r) => !empty($r['arrest_date_raw']) && $r['arrest_date_raw'] <= $toRaw)->values();
         }
 
         $stats = [
@@ -230,6 +245,16 @@ class CaseReportController extends Controller
             'destinations' => $records->pluck('destination')->filter(fn ($d) => $d !== '—')->unique()->count(),
         ];
 
+        $records = ForensicCase::paginateCases($records, 15);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html'  => view('Lab_Analysis.partials.expelling_table', compact('records', 'search', 'fromDate', 'toDate'))->render(),
+                'stats' => $stats,
+                'total' => $records->total(),
+            ]);
+        }
+
         return view('Lab_Analysis.expelling_report', compact(
             'records',
             'stats',
@@ -238,6 +263,444 @@ class CaseReportController extends Controller
             'fromDate',
             'toDate'
         ));
+    }
+
+    /**
+     * Display Suspect Preliminary Report listing all Preliminary Exhibit Analysis Reports associated with suspects.
+     */
+    public function labPreliminaryReport(Request $request)
+    {
+        $isStaffPreliminaryReport = $request->is('*/staff/preliminary-report*');
+        $search = trim((string) $request->input('search', ''));
+        $fromDate = trim((string) $request->input('from', ''));
+        $toDate = trim((string) $request->input('to', ''));
+
+        $labExamService = app(LaboratoryExamService::class);
+
+        $allLabResults = LaboratoryExaminationResult::with([
+            'suspect',
+            'exhibit',
+            'singleCase.suspects',
+            'singleCase.exhibits',
+            'multipleCase.suspects',
+            'multipleCase.exhibits',
+        ])
+            ->orderByDesc('has_saved')
+            ->orderByDesc('id')
+            ->get();
+
+        $labExamsByCaseKey = [];
+        foreach ($allLabResults as $exam) {
+            if ($exam->single_suspect_case_id) {
+                $labExamsByCaseKey['single:' . $exam->single_suspect_case_id][] = $exam;
+            }
+            if ($exam->multiple_suspect_case_id) {
+                $labExamsByCaseKey['multi:' . $exam->multiple_suspect_case_id][] = $exam;
+            }
+        }
+
+        $storedReports = SuspectPreliminaryReport::with([
+            'suspect',
+            'singleCase.suspects',
+            'singleCase.exhibits',
+            'multipleCase.suspects',
+            'multipleCase.exhibits',
+        ])
+            ->active()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $records = collect();
+        $seenReportKeys = [];
+        $seenCaseSuspectKeys = [];
+
+        foreach ($storedReports as $rep) {
+            $parentCase = $rep->multipleCase ?? $rep->singleCase;
+            if (!$parentCase && !empty($rep->case_number)) {
+                $parentCase = $this->findCase($rep->case_number);
+            }
+
+            $isMulti = (bool) $rep->multiple_suspect_case_id
+                || ($parentCase instanceof MultipleSuspectCase)
+                || (!empty($parentCase->is_multiple));
+
+            $caseExams = $this->resolveCaseExamsFromIndex($parentCase, $isMulti, $labExamsByCaseKey);
+            $matchedSuspects = $this->resolvePreliminarySuspects($rep, $parentCase, $isMulti, $labExamService);
+
+            foreach ($matchedSuspects as $suspect) {
+                $row = $this->buildPreliminaryReportRow(
+                    $rep,
+                    $parentCase,
+                    $suspect,
+                    $isMulti,
+                    $caseExams,
+                    $labExamService,
+                    $isStaffPreliminaryReport
+                );
+
+                $dedupKey = strtolower($row['case_number'] . '|' . trim((string) $row['suspect_name']) . '|' . $row['pdf_url']);
+                if (isset($seenReportKeys[$dedupKey])) {
+                    continue;
+                }
+                $seenReportKeys[$dedupKey] = true;
+                $seenCaseSuspectKeys[strtolower($row['case_number'] . '|' . trim((string) $row['suspect_name']))] = true;
+                $records->push($row);
+            }
+        }
+
+        foreach ($allLabResults->where('has_saved', true) as $exam) {
+            $parentCase = $exam->multipleCase ?? $exam->singleCase;
+            if (!$parentCase) {
+                continue;
+            }
+            $isMulti = (bool) $exam->multiple_suspect_case_id || ($parentCase instanceof MultipleSuspectCase);
+            $caseExams = $this->resolveCaseExamsFromIndex($parentCase, $isMulti, $labExamsByCaseKey);
+            $matchedSuspects = $this->resolvePreliminarySuspects($exam, $parentCase, $isMulti, $labExamService);
+
+            foreach ($matchedSuspects as $suspect) {
+                $caseNum = $parentCase->case_number ?? 'N/A';
+                $csKey = strtolower($caseNum . '|' . trim((string) ($suspect->suspect_name ?? '')));
+                if (isset($seenCaseSuspectKeys[$csKey])) {
+                    continue;
+                }
+
+                $row = $this->buildPreliminaryReportRow(
+                    null,
+                    $parentCase,
+                    $suspect,
+                    $isMulti,
+                    $caseExams,
+                    $labExamService,
+                    $isStaffPreliminaryReport,
+                    $exam
+                );
+                $seenCaseSuspectKeys[$csKey] = true;
+                $records->push($row);
+            }
+        }
+
+        $records = $records->sortByDesc('sort_ts')->values();
+
+        if ($search !== '') {
+            $records = $records->filter(fn (array $row) => $this->matchesSearchTerms([
+                $row['case_number'],
+                $row['suspect_name'],
+                $row['suspect_alias'] ?? '',
+                $row['nationality'] ?? '',
+                $row['lab_number'],
+                $row['report_ref'],
+                $row['raw_report_ref'] ?? '',
+                $row['commodities'],
+                $row['presumptive_result'],
+                $row['detected_substances'],
+                $row['notes'] ?? '',
+                $row['report_date'] ?? '',
+                $row['report_date_raw'] ?? '',
+            ], $search))->values();
+        }
+
+        if ($fromDate !== '') {
+            $fromRaw = $this->resolveDatePair($fromDate)['raw'] ?? $fromDate;
+            $records = $records->filter(fn (array $r) => !empty($r['report_date_raw']) && $r['report_date_raw'] >= $fromRaw)->values();
+        }
+        if ($toDate !== '') {
+            $toRaw = $this->resolveDatePair($toDate)['raw'] ?? $toDate;
+            $records = $records->filter(fn (array $r) => !empty($r['report_date_raw']) && $r['report_date_raw'] <= $toRaw)->values();
+        }
+
+        $stats = [
+            'total'    => $records->count(),
+            'suspects' => $records->map(fn ($r) => strtolower(trim((string) $r['suspect_name'])))->unique()->count(),
+            'cases'    => $records->pluck('case_number')->filter(fn ($c) => $c !== 'N/A')->unique()->count(),
+            'positive' => $records->filter(function ($r) {
+                $res = strtoupper(trim((string) ($r['presumptive_result'] ?? '')));
+                return in_array($res, ['POSITIVE', 'YES'], true);
+            })->count(),
+        ];
+
+        $records = ForensicCase::paginateCases($records, 15);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html'  => view('Lab_Analysis.partials.preliminary_table', compact('records', 'search', 'fromDate', 'toDate'))->render(),
+                'stats' => $stats,
+                'total' => $records->total(),
+            ]);
+        }
+
+        return view('Lab_Analysis.preliminary_report', compact(
+            'records',
+            'stats',
+            'isStaffPreliminaryReport',
+            'search',
+            'fromDate',
+            'toDate'
+        ));
+    }
+
+    /**
+     * Resolve a raw date value into both sortable ISO (Y-m-d) and display (d-m-Y) strings.
+     *
+     * @return array{raw: ?string, display: ?string}
+     */
+    private function resolveDatePair(mixed $rawDate): array
+    {
+        $display = format_date_dmy($rawDate, '');
+        if ($display === '') {
+            return ['raw' => null, 'display' => null];
+        }
+
+        return [
+            'raw'     => normalize_date_ymd($rawDate),
+            'display' => $display,
+        ];
+    }
+
+    /**
+     * Match a search query against non-placeholder field values (supporting space-normalized and compact tokens).
+     */
+    private function matchesSearchTerms(array $fields, string $search): bool
+    {
+        $needle = strtolower(preg_replace('/\s+/', ' ', trim($search)));
+        if ($needle === '') {
+            return true;
+        }
+
+        $cleanValues = array_filter(
+            array_map(fn ($v) => trim((string) $v), $fields),
+            fn ($v) => $v !== '' && $v !== '—'
+        );
+        $haystack = strtolower(preg_replace('/\s+/', ' ', implode(' ', $cleanValues)));
+
+        if (str_contains($haystack, $needle)) {
+            return true;
+        }
+
+        $compactNeedle = preg_replace('/\s+/', '', $needle);
+        $compactHaystack = preg_replace('/\s+/', '', $haystack);
+
+        return $compactNeedle !== '' && str_contains($compactHaystack, $compactNeedle);
+    }
+
+    /**
+     * Resolve indexed lab examination results for a parent case model.
+     */
+    private function resolveCaseExamsFromIndex($parentCase, bool $isMulti, array $labExamsByCaseKey): \Illuminate\Support\Collection
+    {
+        if (!$parentCase || empty($parentCase->id)) {
+            return collect();
+        }
+        $key = ($isMulti ? 'multi:' : 'single:') . $parentCase->id;
+        return collect($labExamsByCaseKey[$key] ?? []);
+    }
+
+    /**
+     * Resolve all named suspects associated with a preliminary report or lab exam record.
+     */
+    private function resolvePreliminarySuspects($source, $parentCase, bool $isMulti, LaboratoryExamService $labExamService): array
+    {
+        if (!empty($source->suspect) && !ForensicCase::isUnassignedSuspectName($source->suspect->suspect_name ?? '')) {
+            return [$source->suspect];
+        }
+
+        if (!$parentCase) {
+            return [];
+        }
+
+        $caseSuspects = ($parentCase->suspects ?? collect())
+            ->filter(fn ($s) => !ForensicCase::isUnassignedSuspectName($s->suspect_name ?? ''))
+            ->values();
+
+        if (!$isMulti) {
+            if ($caseSuspects->isNotEmpty()) {
+                return $caseSuspects->all();
+            }
+            if (!ForensicCase::isUnassignedSuspectName($parentCase->suspect_name ?? '')) {
+                return [(object) [
+                    'id'                => null,
+                    'suspect_name'      => trim((string) $parentCase->suspect_name),
+                    'suspect_alias'     => $parentCase->suspect_alias ?? null,
+                    'nationality'       => $parentCase->nationality ?? null,
+                    'mugshot_front_url' => CasePhotoResolver::resolveMugshotUrl($parentCase->mugshot_front ?? null),
+                    'holding_facility'  => $parentCase->holding_facility ?? 'NACOC Custody',
+                ]];
+            }
+            return [];
+        }
+
+        if ($caseSuspects->isEmpty()) {
+            return [];
+        }
+
+        $drugExhibits = ($parentCase->exhibits ?? collect())
+            ->filter(fn ($ex) => $labExamService->isDrugExhibit($ex))
+            ->values();
+
+        if ($drugExhibits->isNotEmpty()) {
+            $matched = $caseSuspects->filter(fn ($s) => $this->suspectMatchesAnyExhibit($s, $drugExhibits))->values();
+            if ($matched->isNotEmpty()) {
+                return $matched->all();
+            }
+        }
+
+        return $caseSuspects->all();
+    }
+
+    /**
+     * Check whether a suspect owns or shares at least one exhibit in the provided collection.
+     */
+    private function suspectMatchesAnyExhibit($suspect, \Illuminate\Support\Collection $exhibits): bool
+    {
+        $sId = $suspect->id ?? null;
+        $sName = strtolower(preg_replace('/\s+/', ' ', trim((string) ($suspect->suspect_name ?? ''))));
+
+        foreach ($exhibits as $ex) {
+            if ($sId && !empty($ex->case_suspect_id) && (int) $ex->case_suspect_id === (int) $sId) {
+                return true;
+            }
+            $rawOwner = trim((string) ($ex->associated_person ?? ($ex->owner_name ?? ($ex->suspect_name ?? ''))));
+            $owner = strtolower(preg_replace('/\s+/', ' ', $rawOwner));
+
+            if ($owner === ''
+                || ForensicCase::isUnassignedSuspectName($rawOwner)
+                || in_array($owner, ['all suspects', 'all', 'both', 'joint', 'all suspect'], true)
+                || str_contains($owner, 'all suspect')
+                || str_contains($owner, 'both')
+                || str_contains($owner, 'joint')) {
+                return true;
+            }
+
+            if ($sName !== '' && ($owner === $sName || str_contains($owner, $sName) || str_contains($sName, $owner))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Build a normalized view row for the Suspect Preliminary Report manifest table.
+     */
+    private function buildPreliminaryReportRow(
+        ?SuspectPreliminaryReport $rep,
+        $parentCase,
+        object $suspect,
+        bool $isMulti,
+        \Illuminate\Support\Collection $caseExams,
+        LaboratoryExamService $labExamService,
+        bool $isStaffPreliminaryReport,
+        ?LaboratoryExaminationResult $fallbackExam = null
+    ): array {
+        $caseNum = ($rep?->case_number ?: ($parentCase?->case_number ?? null)) ?: 'N/A';
+        $suspectName = trim((string) ($suspect->suspect_name ?? 'Unknown Suspect'));
+
+        $drugExhibits = ($parentCase?->exhibits ?? collect())
+            ->filter(fn ($ex) => $labExamService->isDrugExhibit($ex))
+            ->values();
+
+        $suspectExhibits = $isMulti
+            ? $drugExhibits->filter(fn ($ex) => $this->suspectMatchesAnyExhibit($suspect, collect([$ex])))->values()
+            : $drugExhibits;
+
+        if ($suspectExhibits->isEmpty()) {
+            $suspectExhibits = $drugExhibits;
+        }
+
+        $suspectExhibitIds = $suspectExhibits->pluck('id')->filter()->map(fn ($id) => (int) $id)->all();
+        $matchedExam = $fallbackExam
+            ?? ($suspect->id ? $caseExams->firstWhere('suspect_id', $suspect->id) : null)
+            ?? (!empty($suspectExhibitIds) ? $caseExams->first(fn ($e) => $e->exhibit_id && in_array((int) $e->exhibit_id, $suspectExhibitIds, true)) : null)
+            ?? $caseExams->first();
+
+        $commodities = $suspectExhibits
+            ->map(fn ($ex) => trim((string) ($ex->commodity_name ?: ($ex->seizure_name_drug ?: ($ex->seizure_name ?? '')))))
+            ->filter(fn ($v) => $this->isMeaningfulText($v))
+            ->unique()
+            ->values();
+
+        if ($commodities->isEmpty() && $parentCase) {
+            $fallbackCommodity = trim((string) ($parentCase->seizure_name_drug ?? ($parentCase->commodity_name ?? '')));
+            if ($this->isMeaningfulText($fallbackCommodity)) {
+                $commodities->push($fallbackCommodity);
+            }
+        }
+
+        $rawPresumptive = trim((string) ($matchedExam?->presumptive_result ?? ''));
+        $presumptiveLabel = match (strtoupper($rawPresumptive)) {
+            'YES', 'POSITIVE' => 'Positive',
+            'NO', 'NEGATIVE'  => 'Negative',
+            ''                => 'Pending',
+            default           => $rawPresumptive,
+        };
+
+        $detectedRaw = $matchedExam?->detected_substances ?? [];
+        $detectedList = is_array($detectedRaw)
+            ? array_values(array_filter(array_map('trim', $detectedRaw), fn ($v) => $v !== ''))
+            : (trim((string) $detectedRaw) !== '' ? [trim((string) $detectedRaw)] : []);
+
+        $rawReportRef = trim((string) ($matchedExam?->exam_reference ?? ''));
+        if ($rawReportRef === '' && $rep && preg_match('/\(([^)]+)\)\s*$/', (string) ($rep->notes ?? ''), $m)) {
+            $rawReportRef = trim($m[1]);
+        }
+        if ($rawReportRef === '' && $rep && !empty($rep->original_filename)) {
+            $rawReportRef = pathinfo($rep->original_filename, PATHINFO_FILENAME);
+        }
+
+        $labNumber = trim((string) ($rep?->lab_number ?: ($matchedExam?->laboratory_number ?: ($parentCase?->laboratory_number ?? ''))));
+        $reportRef = SuspectPreliminaryReport::formatReportReference(
+            $rawReportRef !== '' ? $rawReportRef : $labNumber,
+            $parentCase,
+            $rep?->created_at?->toDateTimeString()
+        );
+
+        $rawReportDate = $matchedExam?->date_completed
+            ?? $matchedExam?->date_started
+            ?? ($rep?->created_at ?? $parentCase?->created_at);
+        $reportDatePair = $this->resolveDatePair($rawReportDate);
+
+        $isCustomStoredFile = $rep
+            && !empty($rep->file_path)
+            && !str_contains($rep->file_path, 'preliminary-report-pdf')
+            && !str_contains($rep->file_path, 'nlr-report-pdf');
+
+        $pdfTargetId = $caseNum !== 'N/A' ? $caseNum : ($parentCase?->id ?? $rep?->id);
+        $pdfUrl = $isCustomStoredFile
+            ? $rep->url
+            : ($pdfTargetId ? route('lab.preliminary_report.pdf', ['id' => $pdfTargetId]) : null);
+
+        $reviewUrl = $parentCase
+            ? ($isStaffPreliminaryReport
+                ? url('/Lab_Analysis/staff/cases/' . ($caseNum !== 'N/A' ? $caseNum : $parentCase->id) . '/review')
+                : route('lab.cases.review', ['id' => $caseNum !== 'N/A' ? $caseNum : $parentCase->id]))
+            : null;
+
+        $mugshot = $suspect->mugshot_front_url
+            ?? ($parentCase instanceof SingleSuspectCase && !empty($parentCase->mugshot_front)
+                ? CasePhotoResolver::resolveMugshotUrl($parentCase->mugshot_front)
+                : null);
+
+        return [
+            'report_id'           => $rep?->id,
+            'case_id'             => $parentCase?->id ?? $rep?->id,
+            'case_number'         => $caseNum,
+            'suspect_name'        => $suspectName,
+            'suspect_alias'       => $suspect->suspect_alias ?? null,
+            'nationality'         => $suspect->nationality ?? null,
+            'lab_number'          => $labNumber !== '' ? $labNumber : '—',
+            'report_ref'          => $reportRef !== '' ? $reportRef : '—',
+            'raw_report_ref'      => $rawReportRef,
+            'commodities'         => $commodities->isNotEmpty() ? $commodities->implode(', ') : '—',
+            'presumptive_result'  => $presumptiveLabel,
+            'detected_substances' => implode(', ', $detectedList),
+            'notes'               => $rep?->notes ?? null,
+            'report_date'         => $reportDatePair['display'],
+            'report_date_raw'     => $reportDatePair['raw'],
+            'mugshot_url'         => $mugshot,
+            'pdf_url'             => $pdfUrl,
+            'review_url'          => $reviewUrl,
+            'sort_ts'             => optional($rep?->created_at ?? $matchedExam?->updated_at ?? $parentCase?->created_at)->timestamp ?? 0,
+        ];
     }
 
     /**

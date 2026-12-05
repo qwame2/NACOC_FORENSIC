@@ -91,7 +91,7 @@ class PreliminaryReportCardSuspectNameTest extends TestCase
 
         $this->assertStringContainsString('Preliminary_Report_NLA-FM-T3483-F.pdf', $partialHtml);
         $this->assertStringContainsString('System Generated', $partialHtml);
-        $this->assertStringContainsString('Nov 14, 2026 07:15', $partialHtml);
+        $this->assertStringContainsString('Nov 14, 2026 7:15 AM', $partialHtml);
         $this->assertSame(1, substr_count($partialHtml, 'title="Associated: LINDA BENS"'));
 
         $prelimOnlyHtml = view('partials.gsa_report_files', [
@@ -101,7 +101,7 @@ class PreliminaryReportCardSuspectNameTest extends TestCase
 
         $this->assertStringContainsString('Preliminary_Report_NLA-FM-T3483-F.pdf', $prelimOnlyHtml);
         $this->assertStringContainsString('System Generated', $prelimOnlyHtml);
-        $this->assertStringContainsString('Nov 14, 2026 07:15', $prelimOnlyHtml);
+        $this->assertStringContainsString('Nov 14, 2026 7:15 AM', $prelimOnlyHtml);
         $this->assertStringNotContainsString('LINDA BENS', $prelimOnlyHtml);
 
         // 2. Database relationship remains safely preserved.

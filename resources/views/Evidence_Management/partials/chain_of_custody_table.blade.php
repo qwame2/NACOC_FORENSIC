@@ -49,7 +49,7 @@
                     <!-- 1. DATE & TIME -->
                     <td class="py-3.5 px-4 whitespace-nowrap align-top">
                         <div class="font-bold text-slate-900 tnum">
-                            {{ $ex->created_at ? $ex->created_at->format('d M Y, H:i') : ($ex->seizure_date ?: 'N/A') }}
+                            {{ $ex->created_at ? $ex->created_at->format('d M Y, g:i A') : ($ex->seizure_date ?: 'N/A') }}
                         </div>
                         <div class="text-[10px] text-slate-500 font-mono-code mt-0.5">
                             {{ $ex->created_at ? $ex->created_at->diffForHumans() : 'Seizure Record' }}
@@ -204,7 +204,7 @@
                                         'source_of_exhibits' => $ex->source_of_exhibits,
                                         'source_requesting_unit' => $ex->source_requesting_unit,
                                         'seizure_location' => $ex->seizure_location,
-                                        'created_at' => $ex->created_at ? $ex->created_at->format('Y-m-d H:i:s') : 'N/A'
+                                        'created_at' => $ex->created_at ? $ex->created_at->format('d-m-Y H:i:s') : 'N/A'
                                     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                                 @endphp
 

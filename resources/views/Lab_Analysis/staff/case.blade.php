@@ -187,7 +187,8 @@
                     </div>
                 </div>
 
-                <!-- KPI STAT CARDS -->
+                <!-- KPI STAT CARDS (STATIC / STICKY ON SCROLL) -->
+                <div class="sticky top-0 z-40 bg-slate-50 pt-3 pb-2 -mt-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white p-4.5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
                         <div>
@@ -232,6 +233,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                     </div>
+                </div>
                 </div>
 
                 <!-- FILTER CONTROLS & TABLE CARD -->

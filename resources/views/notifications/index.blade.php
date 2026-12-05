@@ -162,7 +162,7 @@
                 <!-- TOPBAR ACTIONS & COMMANDER BADGE -->
                 <div class="flex items-center gap-2.5 shrink-0">
                     <div class="hidden lg:flex items-center px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/90 text-[11px] font-mono-code font-bold text-slate-700 tnum" id="liveClock">
-                        {{ gmdate('Y-m-d H:i:s') }} UTC
+                        {{ gmdate('d-m-Y g:i:s A') }} UTC
                     </div>
 
                     <button type="button"
@@ -301,7 +301,7 @@
 
                         <!-- ROW 1: CATEGORY TABS + MOBILE SEARCH + VISIBLE COUNTER -->
                         <div class="p-4 sm:px-5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                            <div class="flex flex-wrap items-center gap-1.5" id="categoryFilterTabs" role="tablist" aria-label="Filter notifications by category">
+                            <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200" id="categoryFilterTabs" role="tablist" aria-label="Filter notifications by category">
                                 @php
                                     $catTabs = [
                                         'all'            => ['label' => 'All',               'count' => $stats['total'],          'id' => 'tabCountAll'],
@@ -317,10 +317,10 @@
                                             role="tab"
                                             aria-selected="{{ $isCatActive ? 'true' : 'false' }}"
                                             data-category="{{ $catKey }}"
-                                            class="notif-cat-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all {{ $isCatActive ? 'bg-slate-200/95 text-slate-900 border-slate-300 shadow-2xs active-tab' : 'bg-slate-100/80 text-slate-600 border-transparent hover:bg-slate-200/60 hover:text-slate-900' }}">
+                                            class="notif-cat-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer {{ $isCatActive ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] active-tab' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         <span>{{ $catMeta['label'] }}</span>
                                         <span id="{{ $catMeta['id'] }}"
-                                              class="px-1.5 py-0.2 rounded-md text-[10px] font-mono-code font-extrabold tnum {{ $isCatActive ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-200/80' }}">
+                                              class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-extrabold tnum {{ $isCatActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-200/80 text-slate-700' }}">
                                             {{ $catMeta['count'] }}
                                         </span>
                                     </button>
@@ -439,7 +439,10 @@
 
             function updateClock() {
                 const now = new Date();
-                const utcString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+                const d = String(now.getUTCDate()).padStart(2, '0');
+                const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+                const y = now.getUTCFullYear();
+                const utcString = `${d}-${m}-${y} ${now.toISOString().substring(11, 19)} UTC`;
                 const clockEl = document.getElementById('liveClock');
                 if (clockEl) clockEl.textContent = utcString;
             }
@@ -458,17 +461,17 @@
                     const cat = btn.getAttribute('data-category') || 'all';
                     const isSelected = cat === selectedCat;
                     btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-                    btn.className = 'notif-cat-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ' + (
+                    btn.className = 'notif-cat-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ' + (
                         isSelected
-                            ? 'bg-slate-200/95 text-slate-900 border-slate-300 shadow-2xs active-tab'
-                            : 'bg-slate-100/80 text-slate-600 border-transparent hover:bg-slate-200/60 hover:text-slate-900'
+                            ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] active-tab'
+                            : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80'
                     );
                     const countSpan = btn.querySelector('span[id^="tabCount"]');
                     if (countSpan) {
-                        countSpan.className = 'px-1.5 py-0.2 rounded-md text-[10px] font-mono-code font-extrabold tnum ' + (
+                        countSpan.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-extrabold tnum ' + (
                             isSelected
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-white text-slate-700 border border-slate-200/80'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-slate-200/80 text-slate-700'
                         );
                     }
                 });

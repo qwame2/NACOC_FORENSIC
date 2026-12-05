@@ -198,11 +198,12 @@
             </header>
 
             <!-- SCROLLABLE WORKSPACE -->
-            <main class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
+            <main class="flex-1 overflow-y-auto px-4 sm:px-6 pb-5 space-y-4">
 
-                <!-- EXECUTIVE TELEMETRY LEDGER (CLICKABLE QUICK-FILTER CELLS) -->
-                <section aria-label="Digital Forensics Register Telemetry" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-                    <div class="px-5 py-4 sm:px-6 bg-slate-100/90 border-b border-slate-200/80 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- EXECUTIVE TELEMETRY LEDGER (STATIC / STICKY ON SCROLL) -->
+                <div class="sticky top-0 z-40 bg-[#F4F6F8] pt-5 pb-2">
+                <section aria-label="Digital Forensics Register Telemetry" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 sm:px-6 bg-slate-100 border-b border-slate-200 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <div class="text-[10.5px] font-mono-code font-bold uppercase tracking-widest text-emerald-700">
                                 Digital Forensics Case Overview
@@ -282,6 +283,7 @@
                         </button>
                     </div>
                 </section>
+                </div>
 
                 <!-- CASE REGISTER LEDGER CARD -->
                 <section aria-label="Digital Forensics Case Table" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">

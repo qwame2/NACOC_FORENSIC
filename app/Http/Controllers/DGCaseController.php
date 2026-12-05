@@ -679,7 +679,7 @@ class DGCaseController extends Controller
                     'disposition'       => !empty($sItem['suspect_disposition']) ? $sItem['suspect_disposition'] : (!empty($sItem['status']) ? $sItem['status'] : 'Active Custody'),
                     'facility'          => !empty($sItem['holding_facility']) ? $sItem['holding_facility'] : ($case->holding_facility ?? 'NACOC Custodial Facility'),
                     'location'          => !empty($sItem['raid_location']) ? $sItem['raid_location'] : ($case->raid_location ?? ($case->location ?? 'N/A')),
-                    'arrest_date'       => !empty($sItem['arrest_date']) ? $sItem['arrest_date'] : (!empty($sItem['date_of_arrest']) ? $sItem['date_of_arrest'] : ($case->arrest_date ?? ($case->incident_date ?? 'N/A'))),
+                    'arrest_date'       => format_date_dmy(!empty($sItem['arrest_date']) ? $sItem['arrest_date'] : (!empty($sItem['date_of_arrest']) ? $sItem['date_of_arrest'] : ($case->arrest_date ?? ($case->incident_date ?? null)))),
                     'mugshot_front'     => $frontPic,
                     'case_number'       => $case->case_number ?? 'N/A',
                     'case_title'        => $case->title ?? 'N/A',

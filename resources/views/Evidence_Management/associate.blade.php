@@ -648,7 +648,7 @@
                                                         <strong class="text-slate-800">
                                                             {{ $sGender ?: 'N/A' }}
                                                             {{ !empty($sAge) ? " ({$sAge} yrs)" : '' }}
-                                                            {{ !empty($sDOB) ? " • DOB: {$sDOB}" : '' }}
+                                                            {{ !empty($sDOB) ? ' • DOB: ' . format_date_dmy($sDOB) : '' }}
                                                         </strong>
                                                     </div>
                                                     <div>
@@ -724,7 +724,7 @@
                                                     <div>
                                                         <span class="text-slate-900 font-extrabold text-[11px] font-mono-code uppercase text-black block mb-0.5">Date &amp; Time of Arrest:</span>
                                                         <strong class="text-slate-800">
-                                                            {{ !empty($sArrestDate) ? $sArrestDate : 'N/A' }}
+                                                            {{ !empty($sArrestDate) ? format_date_dmy($sArrestDate) : 'N/A' }}
                                                             {{ !empty($sArrestTime) ? " @ {$sArrestTime}" : '' }}
                                                         </strong>
                                                     </div>

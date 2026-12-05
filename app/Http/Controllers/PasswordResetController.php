@@ -722,7 +722,7 @@ class PasswordResetController extends Controller
                 'unitName' => $account->unit ?? 'Forensic Division',
                 'otpCode' => $otpCode,
                 'expiryMinutes' => self::OTP_EXPIRY_MINUTES,
-                'requestedAtUtc' => now()->utc()->format('Y-m-d H:i:s \U\T\C'),
+                'requestedAtUtc' => now()->utc()->format('d-m-Y g:i:s A \U\T\C'),
                 'requestIp' => $ipAddress ?? request()->ip() ?? '127.0.0.1',
             ], function ($message) use ($recipientEmail, $account) {
                 $message->to($recipientEmail, $account->fullname ?? 'NACOC Officer')

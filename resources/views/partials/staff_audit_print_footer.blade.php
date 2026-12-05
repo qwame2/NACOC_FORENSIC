@@ -28,7 +28,7 @@
                 </div>
             </div>
             <div class="text-[7.5pt] text-slate-600 font-bold mt-1">
-                Generated: {{ now()->format('d/m/Y H:i:s') }}
+                Generated: {{ now()->format('d/m/Y g:i:s A') }}
             </div>
         </div>
     </div>

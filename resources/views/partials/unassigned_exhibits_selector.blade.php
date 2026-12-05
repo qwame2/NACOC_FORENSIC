@@ -202,7 +202,7 @@
                                 $ue->seizure_quantity ? 'Qty: ' . $ue->seizure_quantity : null,
                                 $ue->seizure_weight ? 'Wt: ' . $ue->seizure_weight . ' ' . ($ue->seizure_unit ?: '') : null,
                                 $ue->seizure_location ? 'Loc: ' . $ue->seizure_location : null,
-                                $ue->seizure_date ? 'Date: ' . $ue->seizure_date : null,
+                                $ue->seizure_date ? 'Date: ' . format_date_dmy($ue->seizure_date) : null,
                             ])->filter()->implode(' • ') ?: 'Awaiting suspect assignment' }}
                         </div>
                         @if($prelimReport)
@@ -253,6 +253,7 @@
     </div>
 </div>
 
+@include('partials.date_format_js')
 <script>
     (function() {
         const initialCatalogList = @json($unassignedManifestPayloads);
@@ -1503,7 +1504,7 @@
                 if (payload.seizure_quantity) detailParts.push(`Qty: ${payload.seizure_quantity}`);
                 if (payload.seizure_weight) detailParts.push(`Wt: ${payload.seizure_weight} ${payload.seizure_unit || ''}`.trim());
                 if (payload.seizure_location) detailParts.push(`Loc: ${payload.seizure_location}`);
-                if (payload.seizure_date) detailParts.push(`Date: ${payload.seizure_date}`);
+                if (payload.seizure_date) detailParts.push(`Date: ${window.nacocFormatDateDmy ? window.nacocFormatDateDmy(payload.seizure_date) : payload.seizure_date}`);
                 const detailStr = escHtml(detailParts.join(' • ') || 'Awaiting suspect assignment');
 
                 const prelim = payload.preliminary_report && typeof payload.preliminary_report === 'object' ? payload.preliminary_report : null;
@@ -1611,7 +1612,7 @@
                 if (qty) detailParts.push(`Qty: ${qty}`);
                 if (wt) detailParts.push(`Wt: ${wt} ${unit}`.trim());
                 if (loc) detailParts.push(`Loc: ${loc}`);
-                if (date) detailParts.push(`Date: ${date}`);
+                if (date) detailParts.push(`Date: ${window.nacocFormatDateDmy ? window.nacocFormatDateDmy(date) : date}`);
                 const detailStr = escHtml(detailParts.join(' • '));
                 const photosStripHtml = renderExhibitPhotoStrip(payload.evidence_photos, payload.commodity_name || payload.exhibit_category);
 
@@ -1714,6 +1715,87 @@
             }, true);
         }
 
+        function buildCatalogSignature(list) {
+            return (list || []).map(item => [
+                item?.id ?? '',
+                item?.has_preliminary_report ? '1' : '0',
+                item?.has_dpf_status_report ? '1' : '0',
+                item?.is_selectable === false ? '0' : '1',
+                item?.display_text || '',
+                item?.case_number || ''
+            ].join(':')).join('|');
+        }
+
+        let lastUnassignedSignature = buildCatalogSignature(initialCatalogList);
+        let isUnassignedPollInFlight = false;
+        const UNASSIGNED_POLL_INTERVAL_MS = 15000;
+
+        async function silentPollUnassignedExhibits() {
+            const card = document.getElementById('unassignedExhibitsSelectorCard');
+            const select = document.getElementById('linkedUnassignedExhibitsSelect');
+            if (!card || !select) return;
+            if (document.hidden || isUnassignedPollInFlight) return;
+
+            if (typeof jQuery !== 'undefined') {
+                const s2 = jQuery(select).data('select2');
+                if (s2 && typeof s2.isOpen === 'function' && s2.isOpen()) {
+                    return;
+                }
+            }
+
+            isUnassignedPollInFlight = true;
+            try {
+                const viewerUnit = (card.getAttribute('data-viewer-unit') || '').trim();
+                const params = new URLSearchParams();
+                if (viewerUnit) {
+                    params.set('unit', viewerUnit);
+                }
+                const url = '/api/exhibits/unassigned' + (params.toString() ? `?${params.toString()}` : '');
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (!data || data.success !== true || !Array.isArray(data.exhibits)) return;
+
+                const nextSignature = buildCatalogSignature(data.exhibits);
+                if (nextSignature === lastUnassignedSignature) return;
+
+                lastUnassignedSignature = nextSignature;
+                indexCatalog(data.exhibits);
+                rebuildSelectOptions(data.exhibits);
+                renderLinkedExhibitsPreview();
+            } catch (e) {
+                // Silent polling: ignore transient network/session errors
+            } finally {
+                isUnassignedPollInFlight = false;
+            }
+        }
+
+        function startUnassignedExhibitsSilentPolling() {
+            if (window._unassignedExhibitsPollTimer) {
+                clearInterval(window._unassignedExhibitsPollTimer);
+            }
+            window._unassignedExhibitsPollTimer = setInterval(silentPollUnassignedExhibits, UNASSIGNED_POLL_INTERVAL_MS);
+
+            if (!window._unassignedExhibitsVisibilityBound) {
+                window._unassignedExhibitsVisibilityBound = true;
+                document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden) {
+                        silentPollUnassignedExhibits();
+                    }
+                });
+            }
+        }
+
         function bootUnassignedExhibitsSelector() {
             bindAutoDetachOnManifestIdentityEdit();
             const caseRefInput = document.getElementById('labCaseReferenceInput');
@@ -1726,6 +1808,7 @@
             initUnassignedExhibitsSelect2();
             flushPendingLinkedExhibitPhotos();
             setTimeout(flushPendingLinkedExhibitPhotos, 60);
+            startUnassignedExhibitsSilentPolling();
         }
 
         if (document.readyState === 'loading') {

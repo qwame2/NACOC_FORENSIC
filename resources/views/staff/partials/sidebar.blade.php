@@ -186,6 +186,7 @@
 
                 @php
                     $isStaffExpellingReportActive = request()->is('*expelling-report*');
+                    $isStaffPreliminaryReportActive = request()->is('Lab_Analysis/staff/preliminary-report') || request()->is('Lab_Analysis/staff/preliminary-report/*');
                 @endphp
                 <a href="{{ url('/Lab_Analysis/staff/expelling-report') }}"
                    class="flex items-center px-3 py-2.5 rounded-xl transition-all {{ $isStaffExpellingReportActive ? 'text-white ' . $accentBg . ' shadow-md ' . $accentShadow . ' font-bold' : 'text-slate-700 hover:text-slate-950 hover:bg-white hover:shadow-2xs' }}">
@@ -193,6 +194,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                     </svg>
                     <span class="truncate">Suspect Expelling Report</span>
+                </a>
+
+                <a href="{{ url('/Lab_Analysis/staff/preliminary-report') }}"
+                   class="flex items-center px-3 py-2.5 rounded-xl transition-all {{ $isStaffPreliminaryReportActive ? 'text-white ' . $accentBg . ' shadow-md ' . $accentShadow . ' font-bold' : 'text-slate-700 hover:text-slate-950 hover:bg-white hover:shadow-2xs' }}">
+                    <svg class="w-4.5 h-4.5 mr-3 shrink-0 {{ $isStaffPreliminaryReportActive ? 'text-white' : 'text-rose-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="truncate">Suspect Preliminary Report</span>
                 </a>
                 @endif
 

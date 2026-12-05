@@ -125,7 +125,7 @@
         const el = document.getElementById('auditSyncStatus');
         if (el) {
             const now = new Date();
-            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
             el.textContent = `Synced ${timeStr}`;
         }
     }

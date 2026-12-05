@@ -22,7 +22,7 @@ class UnitDashboardsTest extends TestCase
         $respHead = $this->actingAs($officer)->get('/Evidence_Management/head');
         $respHead->assertStatus(200);
         $respHead->assertSee('Evidence Management Unit Command Dashboard');
-        $respHead->assertSee('Custody &amp; Vault Cases', false);
+        $respHead->assertSee('Incident Coordinates', false);
 
         $respStaff = $this->actingAs($officer)->get('/Evidence_Management/staff');
         $respStaff->assertStatus(200);
@@ -90,7 +90,7 @@ class UnitDashboardsTest extends TestCase
         $respHead = $this->actingAs($officer)->get('/Lab_Analysis/head');
         $respHead->assertStatus(200);
         $respHead->assertSee('Lab Analysis Unit Command Dashboard');
-        $respHead->assertSee('Lab Analysis Cases');
+        $respHead->assertSee('Incident Coordinates');
 
         $respStaff = $this->actingAs($officer)->get('/Lab_Analysis/staff');
         $respStaff->assertStatus(200);

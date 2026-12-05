@@ -270,4 +270,86 @@ class PendingApprovalCaseLockTest extends TestCase
         $this->assertStringContainsString('LOCKED', $html);
         $this->assertStringNotContainsString("href=\"/cases/{$case->case_number}/review?edit=true", $html);
     }
+
+    #[Test]
+    public function pending_approval_pill_filters_case_registry_table_to_cases_awaiting_approval(): void
+    {
+        $directPending = SingleSuspectCase::create([
+            'case_number' => 'NACOC-PEND-DIRECT-001',
+            'title' => 'Direct Pending Approval Case',
+            'unit_name' => 'Crime Scene Support',
+            'suspect_name' => 'Pending Suspect One',
+            'status' => 'Pending Approval',
+            'priority' => 'High',
+        ]);
+
+        $submissionLinkedCase = SingleSuspectCase::create([
+            'case_number' => 'NACOC-PEND-SUB-002',
+            'title' => 'Staff Submission Pending Case',
+            'unit_name' => 'Crime Scene Support',
+            'suspect_name' => 'Pending Suspect Two',
+            'status' => 'Under Investigation',
+            'priority' => 'High',
+        ]);
+
+        StaffCaseSubmission::create([
+            'staff_user_id' => $this->staffUser->id,
+            'unit_name' => 'Crime Scene Support',
+            'case_number_preview' => $submissionLinkedCase->case_number,
+            'title_preview' => $submissionLinkedCase->title,
+            'suspect_name_preview' => $submissionLinkedCase->suspect_name,
+            'payload' => ['case_number' => $submissionLinkedCase->case_number],
+            'status' => 'Pending Approval',
+        ]);
+
+        $standaloneSubmission = StaffCaseSubmission::create([
+            'submitted_by' => $this->staffUser->id,
+            'submitted_by_name' => 'Staff Tester',
+            'unit_name' => 'Lab Analysis',
+            'case_number_preview' => 'NACOC-PEND-UNSAVED-004',
+            'title' => 'Standalone New Staff Case',
+            'suspect_name' => 'Standalone Pending Suspect',
+            'priority' => 'High',
+            'payload' => ['case_number' => 'NACOC-PEND-UNSAVED-004'],
+            'status' => 'Pending Approval',
+        ]);
+
+        $approvedCase = SingleSuspectCase::create([
+            'case_number' => 'NACOC-APP-DONE-003',
+            'title' => 'Already Approved Case',
+            'unit_name' => 'Crime Scene Support',
+            'suspect_name' => 'Approved Suspect Three',
+            'status' => 'Approved',
+            'priority' => 'High',
+        ]);
+
+        // Full page check on Crime Scene Support: shows CSS pending cases (2), hides Lab Analysis pending submission
+        $landing = $this->actingAs($this->headUser)->get('/cases?unit=Crime_Scene_Support');
+        $landing->assertOk();
+        $landing->assertSee('data-status-tab="Pending Approval"', false);
+        $landing->assertSee('filterStatus(\'Pending Approval\', this)', false);
+        $landing->assertDontSee($standaloneSubmission->case_number_preview);
+
+        // AJAX Pending Approval filter on Crime Scene Support: shows CSS pending cases, excludes approved & Lab pending
+        $ajaxResp = $this->actingAs($this->headUser)->get('/cases?unit=Crime_Scene_Support&status=Pending+Approval', [
+            'X-Requested-With' => 'XMLHttpRequest',
+        ]);
+        $ajaxResp->assertOk();
+        $ajaxResp->assertSee($directPending->case_number);
+        $ajaxResp->assertSee($submissionLinkedCase->case_number);
+        $ajaxResp->assertDontSee($standaloneSubmission->case_number_preview);
+        $ajaxResp->assertDontSee($approvedCase->case_number);
+        $ajaxResp->assertSee('data-stat-pending="2"', false);
+
+        // AJAX Pending Approval filter on Lab Analysis: shows Lab Analysis pending submission, hides CSS pending cases
+        $labAjaxResp = $this->actingAs($this->headUser)->get('/cases?unit=Lab_Analysis&status=Pending+Approval', [
+            'X-Requested-With' => 'XMLHttpRequest',
+        ]);
+        $labAjaxResp->assertOk();
+        $labAjaxResp->assertSee($standaloneSubmission->case_number_preview);
+        $labAjaxResp->assertSee('/Lab_Analysis/reviews-approvals/' . $standaloneSubmission->id, false);
+        $labAjaxResp->assertDontSee($directPending->case_number);
+        $labAjaxResp->assertDontSee($submissionLinkedCase->case_number);
+        $labAjaxResp->assertSee('data-stat-pending="1"', false);
+    }
 }

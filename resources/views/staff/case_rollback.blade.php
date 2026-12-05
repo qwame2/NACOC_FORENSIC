@@ -372,7 +372,7 @@
                                                 {{ $prio }} PRIORITY
                                             </div>
                                             <div class="text-[11px] text-slate-400 font-mono-code">
-                                                {{ optional($sub->rolled_back_at ?? $sub->reviewed_at ?? $sub->updated_at)->format('d M Y, H:i') }}
+                                                {{ optional($sub->rolled_back_at ?? $sub->reviewed_at ?? $sub->updated_at)->format('d M Y, g:i A') }}
                                             </div>
                                         </div>
 

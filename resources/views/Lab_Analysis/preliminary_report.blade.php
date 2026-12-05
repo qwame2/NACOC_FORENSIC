@@ -1,0 +1,167 @@
+@php
+    $authUser = auth()->user();
+    $isStaffPreliminaryReport = $isStaffPreliminaryReport ?? false;
+    $isLabAnalysis = true;
+    $sidebarUnit = 'Lab Analysis';
+    $baseActionUrl = $isStaffPreliminaryReport ? url('/Lab_Analysis/staff/preliminary-report') : url('/Lab_Analysis/preliminary-report');
+    $createCaseUrl = $isStaffPreliminaryReport ? url('/Lab_Analysis/staff/create') : url('/Lab_Analysis/create');
+@endphp
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Suspect Preliminary Report | Lab Analysis | NACOC Forensic</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
+
+    <script>
+        const _origWarn = console.warn;
+        console.warn = function(...args) {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('tailwindcss')) return;
+            _origWarn.apply(console, args);
+        };
+    </script>
+    <script src="{{ asset('vendor/tailwindcss/tailwind.min.js') }}"></script>
+    <script src="{{ asset('vendor/lucide.min.js') }}"></script>
+    <script src="{{ asset('js/ajax-table.js') }}"></script>
+    @include('partials.report_design_system')
+</head>
+<body class="min-h-screen flex antialiased selection:bg-emerald-600 selection:text-white">
+    <div class="flex h-screen w-full overflow-hidden">
+        @if($isStaffPreliminaryReport)
+            @include('staff.partials.sidebar', ['sidebarUnit' => 'Lab Analysis'])
+        @else
+            @include('Crime_Scene_Support.partials.sidebar')
+        @endif
+
+        <div class="flex-1 flex flex-col min-w-0 bg-[#f3f5f8] overflow-hidden report-print-container">
+            <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-emerald-700 border border-slate-200/90 flex items-center justify-center shrink-0 shadow-2xs">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[10px] font-extrabold font-mono-code uppercase tracking-widest text-emerald-700">Laboratory Analysis Unit</span>
+                            <span class="text-slate-300">/</span>
+                            <span class="text-[10px] font-bold font-mono-code uppercase tracking-wider text-slate-500">Preliminary Exhibit Analysis Ledger</span>
+                        </div>
+                        <h1 class="text-sm font-extrabold text-slate-900 tracking-tight truncate">Suspect Preliminary Report</h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0" id="printActionButtons">
+                    <button type="button" onclick="window.print()" class="rep-btn-green px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Print Report</span>
+                    </button>
+                    <a href="{{ $createCaseUrl }}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>New Case</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 custom-scrollbar">
+                <!-- MASTHEAD + KPI STRIP -->
+                <section class="rep-masthead">
+                    <div class="rep-masthead-hero px-6 py-5 sm:px-7">
+                        <div class="rep-masthead-inner flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-1 max-w-3xl">
+                                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                                    Suspect Preliminary Exhibit Analysis Reports
+                                </h2>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Consolidated registry of all Preliminary Exhibit Analysis Reports associated with suspects, including Lab Reference Numbers, Drug Exhibits, and Presumptive Findings.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rep-kpi-grid grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 border-t border-slate-200/80">
+                        <div class="rep-kpi-tile p-4 sm:px-6">
+                            <div class="text-[10px] font-mono-code font-bold uppercase text-slate-500">Total Preliminary Reports</div>
+                            <div id="kpiTotal" class="text-2xl font-extrabold font-mono-code text-slate-900 mt-1 tnum">{{ $stats['total'] }}</div>
+                        </div>
+                        <div class="rep-kpi-tile p-4 sm:px-6">
+                            <div class="text-[10px] font-mono-code font-bold uppercase text-slate-500">Suspects Covered</div>
+                            <div id="kpiSecond" class="text-2xl font-extrabold font-mono-code text-emerald-700 mt-1 tnum">{{ $stats['suspects'] }}</div>
+                        </div>
+                        <div class="rep-kpi-tile p-4 sm:px-6">
+                            <div class="text-[10px] font-mono-code font-bold uppercase text-slate-500">Linked Cases</div>
+                            <div id="kpiThird" class="text-2xl font-extrabold font-mono-code text-sky-700 mt-1 tnum">{{ $stats['cases'] }}</div>
+                        </div>
+                        <div class="rep-kpi-tile p-4 sm:px-6">
+                            <div class="text-[10px] font-mono-code font-bold uppercase text-slate-500">Positive Presumptive</div>
+                            <div id="kpiFourth" class="text-2xl font-extrabold font-mono-code text-rose-700 mt-1 tnum">{{ $stats['positive'] }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FILTER BAR -->
+                <section id="reportFilterConsole" class="rep-surface-card p-4 sm:px-6">
+                    <form id="preliminaryFilterForm" method="GET" action="{{ $baseActionUrl }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        @if(request()->filled('per_page'))
+                            <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+                        @endif
+                        <div class="md:col-span-5">
+                            <label for="preliminarySearchInput" class="block text-[10.5px] font-mono-code font-bold uppercase text-slate-500 mb-1">Search Suspect / Case # / Lab Ref / Commodity / Findings</label>
+                            <input id="preliminarySearchInput" type="text" name="search" value="{{ $search }}" placeholder="Search suspect, case #, lab #, reference, commodity..." class="rep-input w-full px-3.5 py-2 text-xs font-mono-code">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="preliminaryFromInput" class="block text-[10.5px] font-mono-code font-bold uppercase text-slate-500 mb-1">From Date</label>
+                            <input id="preliminaryFromInput" type="date" name="from" value="{{ $fromDate }}" class="rep-input w-full px-3 py-2 text-xs font-mono-code">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="preliminaryToInput" class="block text-[10.5px] font-mono-code font-bold uppercase text-slate-500 mb-1">To Date</label>
+                            <input id="preliminaryToInput" type="date" name="to" value="{{ $toDate }}" class="rep-input w-full px-3 py-2 text-xs font-mono-code">
+                        </div>
+                        <div class="md:col-span-3 flex items-center gap-2">
+                            <button type="submit" class="rep-btn-green flex-1 px-4 py-2 rounded-xl text-xs font-bold">Filter</button>
+                            <a href="{{ $baseActionUrl }}" onclick="window.resetLabReportFilters && window.resetLabReportFilters(event)" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 text-xs font-bold transition-colors">Reset</a>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- DATA TABLE -->
+                <section class="rep-surface-card overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3 flex-wrap">
+                        <span class="text-xs font-extrabold font-mono-code uppercase tracking-wider text-slate-800">Suspect Preliminary Report Manifest</span>
+                        @include('Lab_Analysis.partials.table_per_page', ['records' => $records, 'tableContainerSelector' => '#preliminaryTableContainer'])
+                    </div>
+
+                    <div id="preliminaryTableContainer">
+                        @include('Lab_Analysis.partials.preliminary_table', ['records' => $records, 'search' => $search, 'fromDate' => $fromDate, 'toDate' => $toDate])
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    @include('Lab_Analysis.partials.report_ajax_script', [
+        'containerSelector' => '#preliminaryTableContainer',
+        'tableSelector'     => '#preliminaryReportTable',
+        'formSelector'      => '#preliminaryFilterForm',
+        'endpointUrl'       => $baseActionUrl,
+        'kpiMap'            => [
+            'kpiTotal'  => 'total',
+            'kpiSecond' => 'suspects',
+            'kpiThird'  => 'cases',
+            'kpiFourth' => 'positive',
+        ],
+    ])
+    <script>
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
+

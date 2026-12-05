@@ -1845,6 +1845,158 @@ class DrugScreeningModuleTest extends TestCase
         $resSitrep->assertStatus(200);
         $this->assertStringContainsString('Remanded in Custody', $resSitrep->getContent());
     }
+
+    #[Test]
+    public function screen_suspect_button_on_show_review_preselects_clicked_suspect_on_create_page(): void
+    {
+        $head = User::factory()->create([
+            'unit' => 'Lab Analysis',
+            'is_head' => true,
+        ]);
+
+        $staff = User::factory()->create([
+            'unit' => 'Lab Analysis',
+            'is_head' => false,
+            'is_staff' => true,
+            'is_approved' => true,
+        ]);
+
+        $caseNo = 'LAB-PRESELECT-' . uniqid();
+        $mCase = MultipleSuspectCase::create([
+            'case_number' => $caseNo,
+            'title' => 'Preselect Suspect Test',
+            'unit_name' => 'Lab Analysis',
+            'controller_user_id' => $head->id,
+        ]);
+
+        $firstSuspect = CaseSuspect::create([
+            'multiple_suspect_case_id' => $mCase->id,
+            'suspect_number' => 1,
+            'suspect_name' => 'Kwame First Suspect',
+            'role' => 'Primary Suspect',
+        ]);
+
+        $secondSuspect = CaseSuspect::create([
+            'multiple_suspect_case_id' => $mCase->id,
+            'suspect_number' => 2,
+            'suspect_name' => 'Abena Second Suspect',
+            'role' => 'Associate Suspect',
+        ]);
+
+        // 1. Verify show_review renders + Screen Suspect link with suspect query params for both head and staff
+        $reviewRes = $this->actingAs($head)->get("/Lab_Analysis/cases/{$mCase->id}/review");
+        $reviewRes->assertStatus(200);
+        $expectedQuery = http_build_query([
+            'suspect_id' => $secondSuspect->id,
+            'suspect_name' => $secondSuspect->suspect_name,
+            'case_number' => $caseNo,
+        ]);
+        $reviewRes->assertSee(url('/Lab_Analysis/drug-screening/create') . '?' . $expectedQuery);
+
+        $staffReviewRes = $this->actingAs($staff)->get("/Lab_Analysis/staff/cases/{$mCase->id}/review");
+        $staffReviewRes->assertStatus(200);
+        $staffReviewRes->assertSee(url('/Lab_Analysis/staff/drug-screening/create') . '?' . $expectedQuery);
+
+        // 2. Verify create page pre-selects the clicked suspect by suspect_id (head & staff)
+        $createRes = $this->actingAs($head)->get('/Lab_Analysis/drug-screening/create?' . $expectedQuery);
+        $createRes->assertStatus(200);
+        $createHtml = $createRes->getContent();
+        $this->assertMatchesRegularExpression('/<option value="' . $secondSuspect->id . '"\s+selected/i', $createHtml);
+        $this->assertDoesNotMatchRegularExpression('/<option value="' . $firstSuspect->id . '"\s+selected/i', $createHtml);
+
+        $staffCreateRes = $this->actingAs($staff)->get('/Lab_Analysis/staff/drug-screening/create?' . $expectedQuery);
+        $staffCreateRes->assertStatus(200);
+        $this->assertMatchesRegularExpression('/<option value="' . $secondSuspect->id . '"\s+selected/i', $staffCreateRes->getContent());
+
+        // 3. Verify fallback pre-selection by case_number + suspect_name when suspect_id is absent or mismatched
+        $fallbackQuery = http_build_query([
+            'suspect_name' => $firstSuspect->suspect_name,
+            'case_number' => $caseNo,
+        ]);
+        $fallbackRes = $this->actingAs($head)->get('/Lab_Analysis/drug-screening/create?' . $fallbackQuery);
+        $fallbackRes->assertStatus(200);
+        $this->assertMatchesRegularExpression('/<option value="' . $firstSuspect->id . '"\s+selected/i', $fallbackRes->getContent());
+    }
+
+    #[Test]
+    public function prescription_source_renders_as_taggable_select2_and_stores_custom_officer_entries(): void
+    {
+        $user = User::factory()->create([
+            'unit' => 'Forensic Laboratory',
+            'is_head' => true,
+        ]);
+
+        // 1. Verify create view configures Prescription Source with Select2 taggable classes (jQuery 4 safe)
+        $createRes = $this->actingAs($user)->get('/Lab_Analysis/drug-screening/create');
+        $createRes->assertStatus(200);
+        $html = $createRes->getContent();
+        $this->assertStringContainsString('name="medications[${idx}][prescription_source]" class="select2-medication-field select2-tag-field w-full"', $html);
+        $this->assertStringContainsString("nameAttr.includes('[prescription_source]')", $html);
+        $this->assertStringContainsString('minimumResultsForSearch: 0', $html);
+        $this->assertStringContainsString("select2:closing", $html);
+        $this->assertStringNotContainsString('$.trim(', $html);
+
+        // 2. Store a new screening with a custom officer-entered prescription_source
+        $storeRes = $this->actingAs($user)->post('/Lab_Analysis/drug-screening', [
+            'civilian_name'  => 'Esi Custom Source',
+            'purpose'        => 'Pre-Employment Screening',
+            'screening_date' => '2026-12-02',
+            'result'         => 'Negative',
+            'on_medication'  => '1',
+            'medications'    => [
+                [
+                    'medication_name'     => 'Ibuprofen',
+                    'dosage'              => '400 mg',
+                    'form'                => 'Tablet',
+                    'frequency'           => 'Twice daily',
+                    'route'               => 'Oral',
+                    'prescription_source' => '  Community Pharmacy  ',
+                ],
+            ],
+        ]);
+        $storeRes->assertRedirect('/Lab_Analysis/drug-screening');
+
+        $screening = DrugScreening::where('civilian_name', 'Esi Custom Source')->firstOrFail();
+        $this->assertDatabaseHas('drug_screening_medications', [
+            'drug_screening_id'   => $screening->id,
+            'medication_name'     => 'Ibuprofen',
+            'prescription_source' => 'Community Pharmacy',
+        ]);
+
+        // Verify JSON endpoint returns the custom source as both prescription_source and source_label
+        $jsonRes = $this->actingAs($user)->getJson("/Lab_Analysis/drug-screening/{$screening->id}");
+        $jsonRes->assertOk()
+            ->assertJsonPath('screening.medications.0.prescription_source', 'Community Pharmacy')
+            ->assertJsonPath('screening.medications.0.source_label', 'Community Pharmacy');
+
+        // Verify create page exposes the stored custom source for reuse
+        $reloadRes = $this->actingAs($user)->get('/Lab_Analysis/drug-screening/create');
+        $reloadRes->assertStatus(200);
+        $this->assertStringContainsString('Community Pharmacy', $reloadRes->getContent());
+
+        // 3. Update the screening with another custom prescription_source
+        $updateRes = $this->actingAs($user)->put("/Lab_Analysis/drug-screening/{$screening->id}", [
+            'civilian_name'  => 'Esi Custom Source',
+            'purpose'        => 'Pre-Employment Screening',
+            'screening_date' => '2026-12-02',
+            'result'         => 'Negative',
+            'on_medication'  => '1',
+            'medications'    => [
+                [
+                    'medication_name'     => 'Ibuprofen',
+                    'dosage'              => '400 mg',
+                    'prescription_source' => 'Traditional Herbalist',
+                ],
+            ],
+        ]);
+        $updateRes->assertRedirect('/Lab_Analysis/drug-screening');
+
+        $this->assertDatabaseHas('drug_screening_medications', [
+            'drug_screening_id'   => $screening->id,
+            'medication_name'     => 'Ibuprofen',
+            'prescription_source' => 'Traditional Herbalist',
+        ]);
+    }
 }
 
 

@@ -288,10 +288,111 @@ Route::middleware(['auth'])->group(function () {
         $from = trim((string) $request->input('from_date', ''));
         $to = trim((string) $request->input('to_date', ''));
 
+        $pendingSubmissions = \App\Models\StaffCaseSubmission::whereIn('status', ['Pending Approval', 'Awaiting Approval', 'Pending Review'])
+            ->orderByDesc('id')
+            ->get();
+
+        $existingCaseRefs = $allCases->pluck('case_number')
+            ->filter()
+            ->map(fn($n) => strtolower(trim((string) $n)))
+            ->flip();
+
+        $pendingSubmissionRefs = $pendingSubmissions
+            ->flatMap(fn($sub) => [$sub->case_number_preview, $sub->approved_case_number])
+            ->filter()
+            ->map(fn($n) => strtolower(trim((string) $n)))
+            ->flip();
+
+        $pendingVirtualCases = collect();
+        foreach ($pendingSubmissions as $sub) {
+            $subRef = trim((string) ($sub->case_number_preview ?: ($sub->approved_case_number ?: '')));
+            if ($subRef !== '' && $existingCaseRefs->has(strtolower($subRef))) {
+                continue;
+            }
+            $payload = is_array($sub->payload) ? $sub->payload : (json_decode((string) ($sub->payload ?? '[]'), true) ?: []);
+            $virtual = new ForensicCase([
+                'case_number'        => $subRef !== '' ? $subRef : ('SUB-' . $sub->id),
+                'title'              => $sub->title ?: ($payload['title'] ?? 'Pending Staff Case Submission'),
+                'unit_name'          => $sub->unit_name ?: ($payload['unit_name'] ?? 'Crime Scene Support'),
+                'suspect_name'       => $sub->suspect_name ?: ($payload['suspect_name'] ?? 'Unassigned Target'),
+                'suspect_alias'      => $payload['suspect_alias'] ?? 'N/A',
+                'status'             => $sub->status ?: 'Pending Approval',
+                'case_status'        => 'Pending Approval',
+                'priority'           => $sub->priority ?: ($payload['priority'] ?? 'HIGH'),
+                'submitting_officer' => $sub->submitted_by_name ?: ($payload['submitting_officer'] ?? 'Staff Officer'),
+                'raid_location'      => $payload['raid_location'] ?? ($payload['incident_scene'] ?? ''),
+                'incident_date'      => $payload['incident_date'] ?? null,
+                'mugshot_front'      => $payload['mugshot_front'] ?? ($payload['suspects'][0]['mugshot_front'] ?? null),
+                'docket_data'        => $payload,
+            ]);
+            $virtual->id = $sub->id;
+            $virtual->pending_submission_id = $sub->id;
+            $virtual->created_at = $sub->created_at;
+            $virtual->updated_at = $sub->updated_at;
+            $pendingVirtualCases->push($virtual);
+        }
+
+        if ($pendingVirtualCases->isNotEmpty()) {
+            $allCases = $pendingVirtualCases->concat($allCases)->values();
+        }
+
+        $resolveUnitKey = function (?string $raw): ?string {
+            $lower = strtolower(trim((string) $raw));
+            if ($lower === '' || str_contains($lower, 'directorate') || str_contains($lower, 'director') || str_contains($lower, 'forensic_head') || str_contains($lower, 'forensic head') || $lower === 'dg' || str_contains($lower, 'all')) {
+                return null;
+            }
+            if (str_contains($lower, 'lab') || $lower === 'lau') {
+                return 'lab';
+            }
+            if (str_contains($lower, 'evidence') || $lower === 'emu' || str_contains($lower, 'vault')) {
+                return 'evidence';
+            }
+            if (str_contains($lower, 'digital') || str_contains($lower, 'physical') || $lower === 'dpf' || $lower === 'dpfu' || str_contains($lower, 'cyber')) {
+                return 'digital';
+            }
+            if (str_contains($lower, 'crime') || str_contains($lower, 'field') || $lower === 'css' || $lower === 'cssu') {
+                return 'crime';
+            }
+            return null;
+        };
+
+        $isCasePendingApproval = function ($c) use ($pendingSubmissionRefs): bool {
+            $st = strtolower(trim((string) ($c->status ?? '')));
+            $cst = strtolower(trim((string) ($c->case_status ?? '')));
+            if (in_array($st, ['awaiting sign-off', 'pending approval', 'awaiting approval', 'pending', 'pending review'], true)) {
+                return true;
+            }
+            if (in_array($cst, ['awaiting sign-off', 'pending approval', 'awaiting approval', 'pending review'], true)) {
+                return true;
+            }
+            $ref = strtolower(trim((string) ($c->case_number ?? '')));
+            return $ref !== '' && $pendingSubmissionRefs->has($ref);
+        };
+
+        $rawLandingUnit = $request->query('unit')
+            ?: ($request->query('from')
+            ?: ($request->is('Lab_Analysis*') || $request->is('lab-analysis*') || $request->is('lab-result*') ? 'lab'
+            : ($request->is('Crime_Scene_Support*') || $request->is('crime-scene-support*') ? 'crime'
+            : ($request->is('Evidence_Management*') ? 'evidence'
+            : ($request->is('Digital_Forensics*') ? 'digital'
+            : (auth()->user()->unit ?? (session('user_unit') ?? '')))))));
+        $activeLandingUnitKey = $resolveUnitKey($rawLandingUnit);
+
+        // Pending cases belong exclusively to their originating unit's Case Registry until approved by that unit's Head.
+        if ($activeLandingUnitKey !== null) {
+            $allCases = $allCases->filter(function ($c) use ($isCasePendingApproval, $resolveUnitKey, $activeLandingUnitKey) {
+                if (!$isCasePendingApproval($c)) {
+                    return true;
+                }
+                $caseUnitKey = $resolveUnitKey($c->unit_name ?? '') ?? 'crime';
+                return $caseUnitKey === $activeLandingUnitKey;
+            })->values();
+        }
+
         $kpiStats = [
             'total'            => $allCases->count(),
             'lab_analysis'     => $allCases->whereIn('status', ['Lab Testing', 'Lab Analysis', 'Awaiting Sign-off', 'Under Review'])->count(),
-            'pending_approval' => $allCases->whereIn('status', ['Awaiting Sign-off', 'Pending Approval', 'Pending', 'Pending Review'])->count(),
+            'pending_approval' => $allCases->filter($isCasePendingApproval)->count(),
             'court_certified'  => $allCases->whereIn('status', ['Approved', 'Court Ready', 'Certified', 'Completed', 'Authorized'])->count(),
             'active_inv'       => $allCases->filter(fn($c) => !in_array($c->status ?? '', ['Approved', 'Court Ready', 'Certified', 'Completed', 'Authorized', 'Lab Testing', 'Lab Analysis', 'Under Review'], true))->count(),
         ];
@@ -321,9 +422,9 @@ Route::middleware(['auth'])->group(function () {
         }
 
         if ($status !== '' && strtoupper($status) !== 'ALL') {
-            $filtered = $filtered->filter(function ($c) use ($status) {
+            $filtered = $filtered->filter(function ($c) use ($status, $isCasePendingApproval) {
                 if (strcasecmp($status, 'Pending Approval') === 0) {
-                    return in_array($c->status ?? '', ['Awaiting Sign-off', 'Pending Approval', 'Pending', 'Pending Review'], true);
+                    return $isCasePendingApproval($c);
                 }
                 $statusTab = match ($c->status) {
                     'Approved', 'Court Ready', 'Certified', 'Completed', 'Authorized' => 'Court Ready',
@@ -390,13 +491,14 @@ Route::middleware(['auth'])->group(function () {
             'rows' => $sigRows,
         ]));
 
-        if ($request->boolean('poll')) {
+        if ($request->boolean('poll') && ($request->ajax() || $request->wantsJson())) {
             return response()->json([
                 'success' => true,
                 'html' => view('cases.partials.table', compact('cases', 'allCases', 'kpiStats'))->render(),
                 'stats' => $kpiStats,
                 'signature' => $initialSignature,
-            ]);
+            ])->header('Cache-Control', 'no-store')
+              ->header('Vary', 'X-Requested-With, Accept');
         }
 
         if ($request->ajax()) {
@@ -751,6 +853,10 @@ Route::middleware(['auth'])->group(function () {
     // Dedicated Preliminary Exhibit Analysis Report PDF / Printable View
     Route::get('/Lab_Analysis/preliminary-report-pdf/{id}', [CaseReportController::class, 'preliminaryReportPdf'])->name('lab.preliminary_report.pdf');
     Route::get('/lab-preliminary-report-pdf/{id}', [CaseReportController::class, 'preliminaryReportPdf']);
+
+    // Suspect Preliminary Report (All Preliminary Reports associated with Suspects)
+    Route::get('/Lab_Analysis/preliminary-report', [CaseReportController::class, 'labPreliminaryReport'])->name('lab.preliminary_report');
+    Route::get('/Lab_Analysis/staff/preliminary-report', [CaseReportController::class, 'labPreliminaryReport'])->name('lab.staff.preliminary_report');
 
     // Dedicated Laboratory Analysis Report & Drug Suspect Register Management Page
     Route::get('/Lab_Analysis/report', [CaseReportController::class, 'labReportPage'])->name('lab.report');
@@ -1409,8 +1515,8 @@ Route::middleware(['auth'])->group(function () {
                 'gender' => $sGender,
                 'age' => $sAge,
                 'ghana_card' => $sObj['ghana_card'] ?? ($cItem->ghana_card ?? null),
-                'investigation_date' => $rItem->investigation_date ? (string)$rItem->investigation_date : ($cItem->created_at ? $cItem->created_at->format('Y-m-d') : date('Y-m-d')),
-                'report_date' => $rItem->created_at ? $rItem->created_at->format('Y-m-d') : date('Y-m-d'),
+                'investigation_date' => format_date_dmy($rItem->investigation_date ?: ($cItem->created_at ?: date('Y-m-d')), date('d-m-Y')),
+                'report_date' => format_date_dmy($rItem->created_at ?: date('Y-m-d'), date('d-m-Y')),
                 'location_post' => $rItem->location_post ?? ($cItem->location ?? 'Kotoka International Airport (Cargo Wing)'),
                 'raid_location' => $cItem->raid_location ?? ($cItem->seizure_location ?? ($rItem->location_post ?? 'Kotoka International Airport (Cargo Wing)')),
                 'submitting_officer' => $cItem->submitting_officer ?? 'N/A',

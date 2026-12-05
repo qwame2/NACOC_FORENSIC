@@ -2594,7 +2594,9 @@
             };
 
             const uploadSingleAttachment = async (reportId, fileType, rawFile) => {
-                const preparedFile = await compressImageIfLarge(rawFile);
+                const preparedFile = window.SmartCompressor
+                    ? await window.SmartCompressor.compressFile(rawFile)
+                    : await compressImageIfLarge(rawFile);
                 const chunkSize = 512 * 1024; // 512 KB chunks keep every request under 1MB Nginx/PHP limits
 
                 if (preparedFile.size <= 700 * 1024) {
@@ -2907,7 +2909,7 @@
             const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
             const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
             const todayDisplay = `${pad(now.getDate())} ${months[now.getMonth()]} ${now.getFullYear()}`;
-            const timeDisplay = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const timeDisplay = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
 
             const sInfo = (caseMapData && r.case_number && caseMapData[r.case_number]) ? caseMapData[r.case_number] : {};
             const suspectName = r.suspect_name || sInfo.suspect_name || 'Unknown Suspect';

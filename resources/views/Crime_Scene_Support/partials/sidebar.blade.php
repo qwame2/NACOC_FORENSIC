@@ -264,6 +264,17 @@
                     </svg>
                     <span class="text-xs">Suspect Expelling Report</span>
                 </a>
+
+                <!-- SUSPECT PRELIMINARY REPORT (LAB ANALYSIS UNIT ONLY) -->
+                @php
+                    $isHeadPrelimReportActive = request()->is('Lab_Analysis/preliminary-report') || request()->is('Lab_Analysis/preliminary-report/*');
+                @endphp
+                <a href="{{ url('/Lab_Analysis/preliminary-report') }}" class="flex items-center px-3 py-2.5 rounded-xl transition-all {{ $isHeadPrelimReportActive ? 'text-white bg-emerald-600 shadow-md shadow-emerald-600/30 font-bold' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/70 font-semibold' }}">
+                    <svg class="w-4.5 h-4.5 mr-3 {{ $isHeadPrelimReportActive ? 'text-white' : 'text-rose-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="text-xs">Suspect Preliminary Report</span>
+                </a>
                 @endif
 
                 @if($isDigitalContext)

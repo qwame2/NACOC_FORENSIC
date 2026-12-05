@@ -43,7 +43,7 @@ class DashboardRedesignTest extends TestCase
             $resp->assertDontSee('cdn.jsdelivr.net', false);
             $resp->assertSee('js/forensic-leaflet-map.js', false);
             $resp->assertSee('openstreetmap.org/copyright', false);
-            $resp->assertSee($locationNoun, false);
+            $resp->assertSee('Incident Coordinates', false);
             $resp->assertSee('geospatial view');
             $resp->assertSee('Registered Cases');
             $resp->assertSee('Forensic');

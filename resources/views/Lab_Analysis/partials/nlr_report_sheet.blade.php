@@ -1128,7 +1128,7 @@
                 <p class="text-[7px] text-slate-700">
                     Page 2 of 2
                     &bull;
-                    Generated on: {{ date('Y-m-d H:i:s') }}
+                    Generated on: {{ date('d-m-Y g:i:s A') }}
                 </p>
 
             </div>

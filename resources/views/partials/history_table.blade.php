@@ -39,7 +39,7 @@
                                         <!-- DATE & REF -->
                                         <td class="py-3.5 px-4">
                                             <div class="font-bold text-slate-900 font-mono-code text-xs">{{ $c->case_number }}</div>
-                                            <div class="text-[10px] text-slate-400 font-mono-code">{{ $c->created_at ? $c->created_at->format('Y-m-d H:i') : 'N/A' }}</div>
+                                            <div class="text-[10px] text-slate-400 font-mono-code">{{ $c->created_at ? $c->created_at->format('d-m-Y g:i A') : 'N/A' }}</div>
                                         </td>
 
                                         <!-- TITLE & SUSPECT -->

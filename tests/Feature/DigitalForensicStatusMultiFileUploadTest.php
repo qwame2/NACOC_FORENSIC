@@ -777,9 +777,10 @@ class DigitalForensicStatusMultiFileUploadTest extends TestCase
         // The Exhibit Type should display the quantity and device model name (e.g. "3 iPhone 18 Pro Max")
         $this->assertStringContainsString('3 iPhone 18 Pro Max', $content);
 
-        // The Logged Date should display date only (Y-m-d) without time (H:i:s)
+        // The Logged Date should display date only (d-m-Y) without time (H:i:s)
         $this->assertStringContainsString('Report Date', $content);
-        $this->assertStringContainsString(now()->format('Y-m-d'), $content);
+        $this->assertStringContainsString(now()->format('d-m-Y'), $content);
+        $this->assertStringNotContainsString(now()->format('d-m-Y H:i:s'), $content);
         $this->assertStringNotContainsString(now()->format('Y-m-d H:i:s'), $content);
     }
 

@@ -44,11 +44,7 @@
     $dpfCode = $reportObj->dpf_code ?? ($caseNo !== 'N/A' ? 'DPF-' . $caseNo : 'N/A');
 
     $rawDate = $reportObj->investigation_date ?? null;
-    if ($rawDate instanceof \Carbon\Carbon || $rawDate instanceof \DateTimeInterface) {
-        $investigationDate = $rawDate->format('Y-m-d');
-    } else {
-        $investigationDate = (string)($rawDate ?: date('Y-m-d'));
-    }
+    $investigationDate = format_date_dmy($rawDate ?: date('Y-m-d'), date('d-m-Y'));
 
     $locationPost = $reportObj->location_post ?? ($case->location ?? 'N/A');
     $devicesRetrieved = $reportObj->devices_retrieved ?? 'N/A';
@@ -164,17 +160,7 @@
     }
 
     $rawCreatedAt = $reportObj->created_at ?? null;
-    if ($rawCreatedAt instanceof \Carbon\Carbon || $rawCreatedAt instanceof \DateTimeInterface) {
-        $loggedAt = $rawCreatedAt->format('Y-m-d');
-    } elseif (!empty($rawCreatedAt)) {
-        try {
-            $loggedAt = \Carbon\Carbon::parse($rawCreatedAt)->format('Y-m-d');
-        } catch (\Throwable $e) {
-            $loggedAt = explode(' ', trim((string)$rawCreatedAt))[0] ?: date('Y-m-d');
-        }
-    } else {
-        $loggedAt = date('Y-m-d');
-    }
+    $loggedAt = format_date_dmy($rawCreatedAt ?: date('Y-m-d'), date('d-m-Y'));
 
     $suspectName = $case->suspect_name ?? ($case->suspects_list[0]['suspect_name'] ?? 'PRIMARY SUSPECT');
 

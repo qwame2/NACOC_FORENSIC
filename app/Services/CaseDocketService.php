@@ -2449,6 +2449,38 @@ class CaseDocketService
                 if ($request->has('seizure_quantity')) $docketData['seizures'][0]['seizure_quantity'] = $request->input('seizure_quantity');
                 if ($request->has('seizure_weight')) $docketData['seizures'][0]['seizure_weight'] = $request->input('seizure_weight');
                 if ($request->has('seizure_unit')) $docketData['seizures'][0]['seizure_unit'] = $request->input('seizure_unit');
+                foreach ([
+                    'seizure_value', 'seizure_concealment', 'seizure_date', 'seizure_time',
+                    'source_of_exhibits', 'exhibit_remark', 'other_exhibit_description',
+                    'investigating_officer', 'source_requesting_unit', 'seizing_officers',
+                    'dev_serial_no', 'dev_imei_1', 'dev_imei_2', 'dev_mac_address', 'dev_storage', 'dev_colour', 'dev_marks',
+                    'veh_make', 'veh_model', 'veh_year', 'veh_colour', 'veh_reg_no', 'veh_vin', 'veh_condition', 'veh_fuel', 'veh_doc_ref', 'veh_damage',
+                    'wpn_model', 'wpn_serial_no', 'wpn_calibre', 'wpn_colour', 'wpn_size', 'wpn_loaded_status', 'wpn_condition', 'wpn_damage',
+                ] as $szExtraField) {
+                    if ($request->has($szExtraField)) {
+                        $docketData['seizures'][0][$szExtraField] = $request->input($szExtraField);
+                    }
+                }
+                if ($request->has('seizing_officers') && is_array($request->input('seizing_officers'))) {
+                    $docketData['seizing_officers'] = array_values($request->input('seizing_officers'));
+                    $formattedOfficers = [];
+                    foreach ($docketData['seizing_officers'] as $offItem) {
+                        $oName = trim((string)($offItem['name'] ?? ''));
+                        $oId = trim((string)($offItem['service_id'] ?? ''));
+                        if ($oName !== '' && $oId !== '') {
+                            $formattedOfficers[] = "{$oName} ({$oId})";
+                        } elseif ($oName !== '') {
+                            $formattedOfficers[] = $oName;
+                        } elseif ($oId !== '') {
+                            $formattedOfficers[] = "(ID: {$oId})";
+                        }
+                    }
+                    if (!empty($formattedOfficers)) {
+                        $formattedStr = implode('; ', $formattedOfficers);
+                        $case->seizing_officer = $formattedStr;
+                        $docketData['seizures'][0]['seizure_officer'] = $formattedStr;
+                    }
+                }
                 if ($request->has('presumptive_result')) {
                     $case->presumptive_test_result = $request->input('presumptive_result');
                     $docketData['seizures'][0]['presumptive_result'] = $request->input('presumptive_result');
@@ -2511,6 +2543,13 @@ class CaseDocketService
             if ($request->has('preliminary_exam_procedure')) $docketData['lab_examination']['preliminary_exam_procedure'] = $request->input('preliminary_exam_procedure');
             if ($request->has('screening_method')) $docketData['lab_examination']['screening_method'] = $request->input('screening_method');
             if ($request->has('disposition_of_exhibit')) $docketData['lab_examination']['disposition_of_exhibit'] = $request->input('disposition_of_exhibit');
+            if ($request->has('lab_exam_reference')) $docketData['lab_examination']['lab_exam_reference'] = $request->input('lab_exam_reference');
+            if ($request->has('lab_exhibit_number')) $docketData['lab_examination']['lab_exhibit_number'] = $request->input('lab_exhibit_number');
+            if ($request->has('lab_exhibit_description')) $docketData['lab_examination']['lab_exhibit_description'] = $request->input('lab_exhibit_description');
+            if ($request->has('lab_analyst')) $docketData['lab_examination']['lab_analyst'] = $request->input('lab_analyst');
+            if ($request->has('lab_date_received')) $docketData['lab_examination']['lab_date_received'] = $request->input('lab_date_received');
+            if ($request->has('lab_date_started')) $docketData['lab_examination']['lab_date_started'] = $request->input('lab_date_started');
+            if ($request->has('lab_date_completed')) $docketData['lab_examination']['lab_date_completed'] = $request->input('lab_date_completed');
             if ($request->has('findings') || $request->has('notes')) {
                 $docketData['lab_examination']['findings'] = $request->input('findings') ?? $request->input('notes');
             }

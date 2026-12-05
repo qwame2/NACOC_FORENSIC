@@ -18,7 +18,18 @@
     $nationalityVal = trim((string) ($expellingData['nationality'] ?? ''));
     $passportVal = trim((string) ($expellingData['passport_number'] ?? ''));
     $placeOfArrestVal = trim((string) ($expellingData['place_of_arrest'] ?? ''));
-    $dateOfArrestVal = trim((string) ($expellingData['date_of_arrest'] ?? ''));
+    $rawDateOfArrest = trim((string) ($expellingData['date_of_arrest'] ?? ''));
+    $dateOfArrestVal = $rawDateOfArrest;
+    if ($rawDateOfArrest !== '') {
+        try {
+            $parsedArrestDate = preg_match('/^(\d{2})-(\d{2})-(\d{4})$/', $rawDateOfArrest)
+                ? \Carbon\Carbon::createFromFormat('d-m-Y', $rawDateOfArrest)
+                : \Carbon\Carbon::parse($rawDateOfArrest);
+            $dateOfArrestVal = $parsedArrestDate->format('d-m-Y');
+        } catch (\Throwable $e) {
+            $dateOfArrestVal = $rawDateOfArrest;
+        }
+    }
     $rawTimeOfArrest = trim((string) ($expellingData['time_of_arrest'] ?? ''));
     $timeOfArrestVal = $rawTimeOfArrest;
     if ($rawTimeOfArrest !== '') {

@@ -270,10 +270,12 @@ class DrugScreeningController extends Controller
     /**
      * Show the entry form for creating a new drug screening record.
      */
-    public function create()
+    public function create(Request $request)
     {
         $suspects = $this->getAllSuspects();
         $eligibleSuspects = $suspects; // backward compatibility
+
+        $preselectedSuspectId = $this->resolvePreselectedSuspectId($request, $suspects);
 
         $dbHead = User::where('unit', 'LIKE', '%Lab%')->where('is_head', true)->first();
         $headName = $dbHead ? $dbHead->fullname : 'N/A';
@@ -316,11 +318,130 @@ class DrugScreeningController extends Controller
                         'last_dose_taken'     => $m->last_dose_taken ? $m->last_dose_taken->format('Y-m-d\TH:i') : '',
                     ];
                 })->values()->toArray(),
-                'created_at'               => $ds->created_at ? $ds->created_at->format('d M Y, H:i') : 'N/A',
+                'created_at'               => $ds->created_at ? $ds->created_at->format('d M Y, g:i A') : 'N/A',
             ];
         }
 
-        return view('Lab_Analysis.drug_screening.create', compact('suspects', 'eligibleSuspects', 'headName', 'screenedMap'));
+        $customPrescriptionSources = DrugScreeningMedication::query()
+            ->whereNotNull('prescription_source')
+            ->where('prescription_source', '!=', '')
+            ->distinct()
+            ->orderBy('prescription_source')
+            ->pluck('prescription_source')
+            ->map(fn ($source) => trim((string) $source))
+            ->filter(fn ($source) => $source !== '' && !in_array(strtolower($source), ['doctor', 'otc', 'self_administered'], true))
+            ->unique(fn ($source) => strtolower($source))
+            ->values();
+
+        return view('Lab_Analysis.drug_screening.create', compact(
+            'suspects',
+            'eligibleSuspects',
+            'headName',
+            'screenedMap',
+            'preselectedSuspectId',
+            'customPrescriptionSources'
+        ));
+    }
+
+    /**
+     * Validation rules for nested medication entries.
+     */
+    private function medicationValidationRules(): array
+    {
+        return [
+            'medications'                       => ['required', 'array', 'min:1'],
+            'medications.*.medication_name'     => ['required', 'string', 'max:255'],
+            'medications.*.dosage'              => ['nullable', 'string', 'max:100'],
+            'medications.*.form'                => ['nullable', 'string', 'max:100'],
+            'medications.*.frequency'           => ['nullable', 'string', 'max:100'],
+            'medications.*.route'               => ['nullable', 'string', 'max:100'],
+            'medications.*.prescription_source' => ['nullable', 'string', 'max:255'],
+            'medications.*.date_started'        => ['nullable', 'date'],
+            'medications.*.duration_ongoing'    => ['nullable', 'string', 'max:100'],
+            'medications.*.last_dose_taken'     => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * Normalize submitted medication rows, trimming optional string fields.
+     */
+    private function extractValidMedications(array $medsInput): array
+    {
+        $validMeds = [];
+        foreach ($medsInput as $m) {
+            $mName = trim((string) ($m['medication_name'] ?? ''));
+            if ($mName === '') {
+                continue;
+            }
+
+            $trimNullable = static function ($val): ?string {
+                $trimmed = trim((string) ($val ?? ''));
+                return $trimmed !== '' ? $trimmed : null;
+            };
+
+            $validMeds[] = [
+                'medication_name'     => $mName,
+                'dosage'              => $trimNullable($m['dosage'] ?? null),
+                'form'                => $trimNullable($m['form'] ?? null),
+                'frequency'           => $trimNullable($m['frequency'] ?? null),
+                'route'               => $trimNullable($m['route'] ?? null),
+                'prescription_source' => $trimNullable($m['prescription_source'] ?? null),
+                'date_started'        => !empty($m['date_started']) ? $m['date_started'] : null,
+                'duration_ongoing'    => $trimNullable($m['duration_ongoing'] ?? null),
+                'last_dose_taken'     => !empty($m['last_dose_taken']) ? $m['last_dose_taken'] : null,
+            ];
+        }
+
+        return $validMeds;
+    }
+
+    /**
+     * Resolve pre-selected suspect ID from query params (suspect_id, suspect_name, case_number).
+     */
+    private function resolvePreselectedSuspectId(Request $request, $suspects): ?int
+    {
+        $requestedId = $request->query('suspect_id');
+        $requestedName = trim((string) $request->query('suspect_name', ''));
+        $requestedCaseNo = trim((string) $request->query('case_number', ''));
+
+        if ($requestedId !== null && $requestedId !== '' && ctype_digit((string) $requestedId)) {
+            $matchById = $suspects->firstWhere('id', (int) $requestedId);
+            if ($matchById) {
+                if ($requestedName === '' || strcasecmp(trim((string) $matchById->suspect_name), $requestedName) === 0) {
+                    return (int) $matchById->id;
+                }
+            }
+        }
+
+        if ($requestedName !== '') {
+            $nameLower = mb_strtolower($requestedName);
+            $caseLower = mb_strtolower($requestedCaseNo);
+
+            if ($caseLower !== '') {
+                $matchByCaseAndName = $suspects->first(function ($suspect) use ($nameLower, $caseLower) {
+                    $suspectCaseNo = mb_strtolower(trim((string) ($suspect->case_number
+                        ?? $suspect->singleCase?->case_number
+                        ?? $suspect->multipleCase?->case_number
+                        ?? '')));
+                    return mb_strtolower(trim((string) $suspect->suspect_name)) === $nameLower
+                        && $suspectCaseNo === $caseLower;
+                });
+
+                if ($matchByCaseAndName) {
+                    return (int) $matchByCaseAndName->id;
+                }
+            }
+
+            $nameMatches = $suspects->filter(function ($suspect) use ($nameLower) {
+                return mb_strtolower(trim((string) $suspect->suspect_name)) === $nameLower;
+            });
+
+            if ($nameMatches->count() === 1) {
+                return (int) $nameMatches->first()->id;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -354,16 +475,7 @@ class DrugScreeningController extends Controller
         ];
 
         if ($isOnMedication) {
-            $validationRules['medications'] = ['required', 'array', 'min:1'];
-            $validationRules['medications.*.medication_name'] = ['required', 'string', 'max:255'];
-            $validationRules['medications.*.dosage'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.form'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.frequency'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.route'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.prescription_source'] = ['nullable', 'string', 'in:doctor,otc,self_administered'];
-            $validationRules['medications.*.date_started'] = ['nullable', 'date'];
-            $validationRules['medications.*.duration_ongoing'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.last_dose_taken'] = ['nullable', 'date'];
+            $validationRules = array_merge($validationRules, $this->medicationValidationRules());
         }
 
         $validationMessages = [
@@ -377,7 +489,7 @@ class DrugScreeningController extends Controller
             'medications.required'                    => 'Please provide at least one medication entry when "On Medication" is Yes.',
             'medications.min'                         => 'Please provide at least one medication entry when "On Medication" is Yes.',
             'medications.*.medication_name.required'  => 'Medication name is required for each entered medication record.',
-            'medications.*.prescription_source.in'    => 'The prescription source must be Doctor, Over the Counter, or Self-Administered.',
+            'medications.*.prescription_source.max'   => 'The prescription source may not be greater than 255 characters.',
         ];
 
         $validated = $request->validate($validationRules, $validationMessages);
@@ -432,25 +544,7 @@ class DrugScreeningController extends Controller
             }
 
             if ($isOnMedication) {
-                $medsInput = $request->input('medications', []);
-                $validMeds = [];
-                foreach ($medsInput as $m) {
-                    $mName = trim($m['medication_name'] ?? '');
-                    if ($mName === '') {
-                        continue;
-                    }
-                    $validMeds[] = [
-                        'medication_name'     => $mName,
-                        'dosage'              => !empty(trim($m['dosage'] ?? '')) ? trim($m['dosage']) : null,
-                        'form'                => !empty(trim($m['form'] ?? '')) ? trim($m['form']) : null,
-                        'frequency'           => !empty(trim($m['frequency'] ?? '')) ? trim($m['frequency']) : null,
-                        'route'               => !empty(trim($m['route'] ?? '')) ? trim($m['route']) : null,
-                        'prescription_source' => in_array($m['prescription_source'] ?? '', ['doctor', 'otc', 'self_administered']) ? $m['prescription_source'] : null,
-                        'date_started'        => !empty($m['date_started']) ? $m['date_started'] : null,
-                        'duration_ongoing'    => !empty(trim($m['duration_ongoing'] ?? '')) ? trim($m['duration_ongoing']) : null,
-                        'last_dose_taken'     => !empty($m['last_dose_taken']) ? $m['last_dose_taken'] : null,
-                    ];
-                }
+                $validMeds = $this->extractValidMedications($request->input('medications', []));
 
                 // Sync medications: delete old and create new
                 $record->medications()->delete();
@@ -543,16 +637,7 @@ class DrugScreeningController extends Controller
         ];
 
         if ($isOnMedication) {
-            $validationRules['medications'] = ['required', 'array', 'min:1'];
-            $validationRules['medications.*.medication_name'] = ['required', 'string', 'max:255'];
-            $validationRules['medications.*.dosage'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.form'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.frequency'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.route'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.prescription_source'] = ['nullable', 'string', 'in:doctor,otc,self_administered'];
-            $validationRules['medications.*.date_started'] = ['nullable', 'date'];
-            $validationRules['medications.*.duration_ongoing'] = ['nullable', 'string', 'max:100'];
-            $validationRules['medications.*.last_dose_taken'] = ['nullable', 'date'];
+            $validationRules = array_merge($validationRules, $this->medicationValidationRules());
         }
 
         $validationMessages = [
@@ -566,7 +651,7 @@ class DrugScreeningController extends Controller
             'medications.required'                    => 'Please provide at least one medication entry when "On Medication" is Yes.',
             'medications.min'                         => 'Please provide at least one medication entry when "On Medication" is Yes.',
             'medications.*.medication_name.required'  => 'Medication name is required for each entered medication record.',
-            'medications.*.prescription_source.in'    => 'The prescription source must be Doctor, Over the Counter, or Self-Administered.',
+            'medications.*.prescription_source.max'   => 'The prescription source may not be greater than 255 characters.',
         ];
 
         $validated = $request->validate($validationRules, $validationMessages);
@@ -601,25 +686,7 @@ class DrugScreeningController extends Controller
             $screening->update($dataToSave);
 
             if ($isOnMedication) {
-                $medsInput = $request->input('medications', []);
-                $validMeds = [];
-                foreach ($medsInput as $m) {
-                    $mName = trim($m['medication_name'] ?? '');
-                    if ($mName === '') {
-                        continue;
-                    }
-                    $validMeds[] = [
-                        'medication_name'     => $mName,
-                        'dosage'              => !empty(trim($m['dosage'] ?? '')) ? trim($m['dosage']) : null,
-                        'form'                => !empty(trim($m['form'] ?? '')) ? trim($m['form']) : null,
-                        'frequency'           => !empty(trim($m['frequency'] ?? '')) ? trim($m['frequency']) : null,
-                        'route'               => !empty(trim($m['route'] ?? '')) ? trim($m['route']) : null,
-                        'prescription_source' => in_array($m['prescription_source'] ?? '', ['doctor', 'otc', 'self_administered']) ? $m['prescription_source'] : null,
-                        'date_started'        => !empty($m['date_started']) ? $m['date_started'] : null,
-                        'duration_ongoing'    => !empty(trim($m['duration_ongoing'] ?? '')) ? trim($m['duration_ongoing']) : null,
-                        'last_dose_taken'     => !empty($m['last_dose_taken']) ? $m['last_dose_taken'] : null,
-                    ];
-                }
+                $validMeds = $this->extractValidMedications($request->input('medications', []));
 
                 // Sync medications: delete old and create new
                 $screening->medications()->delete();
@@ -797,7 +864,7 @@ class DrugScreeningController extends Controller
                         'last_dose_taken'     => $m->last_dose_taken ? $m->last_dose_taken->format('Y-m-d\TH:i') : '',
                     ];
                 })->values()->toArray(),
-                'created_at'               => $screening->created_at ? $screening->created_at->format('d M Y, H:i') : 'N/A',
+                'created_at'               => $screening->created_at ? $screening->created_at->format('d M Y, g:i A') : 'N/A',
             ],
         ]);
     }
@@ -846,7 +913,7 @@ class DrugScreeningController extends Controller
                             'last_dose_taken'     => $m->last_dose_taken ? $m->last_dose_taken->format('Y-m-d\TH:i') : '',
                         ];
                     })->values()->toArray(),
-                    'created_at'               => $screening->created_at ? $screening->created_at->format('d M Y, H:i') : 'N/A',
+                    'created_at'               => $screening->created_at ? $screening->created_at->format('d M Y, g:i A') : 'N/A',
                 ],
             ]);
         }

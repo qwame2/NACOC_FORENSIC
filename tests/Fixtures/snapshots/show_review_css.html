@@ -139,6 +139,63 @@
             overflow: hidden;
         }
     </style>
+<script>
+window.nacocFormatDateDmy = function (val, fallback = 'N/A') {
+    if (val === null || val === undefined) return fallback;
+    const raw = String(val).trim();
+    if (!raw || /^(N\/A|NA|NULL|UNSPECIFIED|-|\u2014|\u2013)$/i.test(raw)) return fallback;
+
+    if (/^\d{2}-\d{2}-\d{4}(?:\s.*)?$/.test(raw)) return raw;
+
+    const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](.+))?$/);
+    if (isoMatch) {
+        const dmy = `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+        if (isoMatch[4]) {
+            const cleanTime = isoMatch[4].replace(/Z$/i, '').replace(/\.\d+$/, '');
+            return `${dmy} ${cleanTime}`;
+        }
+        return dmy;
+    }
+
+    const parsed = new Date(raw);
+    if (!isNaN(parsed.getTime())) {
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+        return `${dd}-${mm}-${parsed.getFullYear()}`;
+    }
+    return raw;
+};
+
+window.nacocTodayDmy = function () {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    return `${dd}-${mm}-${now.getFullYear()}`;
+};
+
+window.nacocStartClockDmy = function (options = {}) {
+    const elemId = options.elemId || 'liveClock';
+    const useUtc = Boolean(options.utc);
+    const separator = options.separator ?? ' ';
+    const suffix = options.suffix ?? ' UTC';
+    const render = function () {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const dd = pad(useUtc ? now.getUTCDate() : now.getDate());
+        const mm = pad((useUtc ? now.getUTCMonth() : now.getMonth()) + 1);
+        const yyyy = useUtc ? now.getUTCFullYear() : now.getFullYear();
+        const hh = pad(useUtc ? now.getUTCHours() : now.getHours());
+        const mi = pad(useUtc ? now.getUTCMinutes() : now.getMinutes());
+        const ss = pad(useUtc ? now.getUTCSeconds() : now.getSeconds());
+        const el = document.getElementById(elemId);
+        if (el) {
+            el.textContent = `${dd}-${mm}-${yyyy}${separator}${hh}:${mi}:${ss}${suffix}`;
+        }
+    };
+    render();
+    setInterval(render, 1000);
+};
+</script>
 
     <link rel="icon" type="image/png" href="http://127.0.0.1:8000/NACOC_LOGO.png">
     <link rel="shortcut icon" href="http://127.0.0.1:8000/favicon.ico">
@@ -1198,7 +1255,7 @@
                                                                                                     <div
                                                         class="text-[9.5px] font-mono-code text-slate-600 font-semibold">
                                                         Updated:
-                                                        Mar 15, 2026 @ 10:30
+                                                        Mar 15, 2026 @ 10:30 AM
                                                     </div>
                                                                                             </div>
                                         </div>
@@ -1313,7 +1370,7 @@
                                 <span
                                     class="font-black text-slate-900 font-mono-code text-xs px-2.5 py-1 bg-white border border-slate-200 rounded-lg shadow-2xs">
                                     Officer Creator <span class="text-emerald-700 font-bold">(Crime Scene Support)</span>
-                                                                            <span class="text-slate-400 font-normal text-[10px] ml-1">• 10 Mar 2026, 08:00</span>
+                                                                            <span class="text-slate-400 font-normal text-[10px] ml-1">• 10 Mar 2026, 8:00 AM</span>
                                                                     </span>
                             </div>
 
@@ -1535,7 +1592,7 @@
                             <div class="flex items-center gap-2" data-no-rollback="true">
                                 <span class="text-[10px] font-mono-code font-extrabold text-slate-500 uppercase tracking-wider">Case Created By:</span>
                                 <span class="font-bold text-slate-900 font-mono-code">Officer Creator <span class="text-emerald-700 font-bold">(Crime Scene Support)</span></span>
-                                                                    <span class="text-slate-400 text-[10px] font-mono-code">• 10 Mar 2026, 08:00</span>
+                                                                    <span class="text-slate-400 text-[10px] font-mono-code">• 10 Mar 2026, 8:00 AM</span>
                                                             </div>
                             <div class="flex items-center gap-2 p-1.5 rounded-lg border border-transparent transition-all rollback-allowed-item" data-rollback-allowed="true" data-rollback-target="Arresting Officer">
                                 <span class="text-[10px] font-mono-code font-extrabold text-slate-500 uppercase tracking-wider">Arresting Officer:</span>
@@ -1586,8 +1643,7 @@
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">Ghanaian</div>
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="pob" data-rollback-target="Place of Birth">
-                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Hometown
-                                        / POB</div>
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Place Of Birth</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="phone" data-rollback-target="Contact Phone">
@@ -1688,8 +1744,7 @@
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="raid_location" data-rollback-target="Raid Scene Location">
-                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Raid
-                                        Scene / Offence Location</div>
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Place of Arrest</div>
                                     <div class="font-extrabold text-slate-900 text-sm">N/A</div>
                                 </div>
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">
@@ -1796,11 +1851,11 @@
                     <td class="p-2 bg-white">
                         <div
                             class="flex items-center gap-2 font-mono-code text-[11px] font-bold">
-                            <span>Received: <strong class="text-blue-900">2026-03-11</strong></span>
+                            <span>Received: <strong class="text-blue-900">11-03-2026</strong></span>
                             <span>|</span>
-                            <span>Started: <strong class="text-amber-900">2026-03-12</strong></span>
+                            <span>Started: <strong class="text-amber-900">12-03-2026</strong></span>
                             <span>|</span>
-                            <span>Completed: <strong class="text-emerald-900">2026-03-14</strong></span>
+                            <span>Completed: <strong class="text-emerald-900">14-03-2026</strong></span>
                         </div>
                     </td>
                 </tr>
@@ -2024,11 +2079,11 @@
                     <td class="p-2 bg-white">
                         <div
                             class="flex items-center gap-2 font-mono-code text-[11px] font-bold">
-                            <span>Received: <strong class="text-blue-900">2026-03-11</strong></span>
+                            <span>Received: <strong class="text-blue-900">11-03-2026</strong></span>
                             <span>|</span>
-                            <span>Started: <strong class="text-amber-900">2026-03-12</strong></span>
+                            <span>Started: <strong class="text-amber-900">12-03-2026</strong></span>
                             <span>|</span>
-                            <span>Completed: <strong class="text-emerald-900">2026-03-14</strong></span>
+                            <span>Completed: <strong class="text-emerald-900">14-03-2026</strong></span>
                         </div>
                     </td>
                 </tr>
@@ -2376,7 +2431,7 @@
                             <div class="flex items-center gap-2" data-no-rollback="true">
                                 <span class="text-[10px] font-mono-code font-extrabold text-slate-500 uppercase tracking-wider">Case Created By:</span>
                                 <span class="font-bold text-slate-900 font-mono-code">Officer Creator <span class="text-emerald-700 font-bold">(Crime Scene Support)</span></span>
-                                                                    <span class="text-slate-400 text-[10px] font-mono-code">• 10 Mar 2026, 08:00</span>
+                                                                    <span class="text-slate-400 text-[10px] font-mono-code">• 10 Mar 2026, 8:00 AM</span>
                                                             </div>
                             <div class="flex items-center gap-2 p-1.5 rounded-lg border border-transparent transition-all rollback-allowed-item" data-rollback-allowed="true" data-rollback-target="Arresting Officer">
                                 <span class="text-[10px] font-mono-code font-extrabold text-slate-500 uppercase tracking-wider">Arresting Officer:</span>
@@ -2427,8 +2482,7 @@
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">Ghanaian</div>
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="pob" data-rollback-target="Place of Birth">
-                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Hometown
-                                        / POB</div>
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Place Of Birth</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">N/A</div>
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="phone" data-rollback-target="Contact Phone">
@@ -2529,8 +2583,7 @@
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="raid_location" data-rollback-target="Raid Scene Location">
-                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Raid
-                                        Scene / Offence Location</div>
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Place of Arrest</div>
                                     <div class="font-extrabold text-slate-900 text-sm">N/A</div>
                                 </div>
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">
@@ -2829,11 +2882,11 @@
                     <td class="p-2 bg-white">
                         <div
                             class="flex items-center gap-2 font-mono-code text-[11px] font-bold">
-                            <span>Received: <strong class="text-blue-900">2026-03-11</strong></span>
+                            <span>Received: <strong class="text-blue-900">11-03-2026</strong></span>
                             <span>|</span>
-                            <span>Started: <strong class="text-amber-900">2026-03-12</strong></span>
+                            <span>Started: <strong class="text-amber-900">12-03-2026</strong></span>
                             <span>|</span>
-                            <span>Completed: <strong class="text-emerald-900">2026-03-14</strong></span>
+                            <span>Completed: <strong class="text-emerald-900">14-03-2026</strong></span>
                         </div>
                     </td>
                 </tr>
@@ -3057,11 +3110,11 @@
                     <td class="p-2 bg-white">
                         <div
                             class="flex items-center gap-2 font-mono-code text-[11px] font-bold">
-                            <span>Received: <strong class="text-blue-900">2026-03-11</strong></span>
+                            <span>Received: <strong class="text-blue-900">11-03-2026</strong></span>
                             <span>|</span>
-                            <span>Started: <strong class="text-amber-900">2026-03-12</strong></span>
+                            <span>Started: <strong class="text-amber-900">12-03-2026</strong></span>
                             <span>|</span>
-                            <span>Completed: <strong class="text-emerald-900">2026-03-14</strong></span>
+                            <span>Completed: <strong class="text-emerald-900">14-03-2026</strong></span>
                         </div>
                     </td>
                 </tr>
@@ -3535,7 +3588,7 @@
                             <div class="text-xs font-bold text-slate-900 truncate" title="Preliminary_Report_NACOC_FSD_LAB_2026_0042.pdf">
                                 Preliminary_Report_NACOC_FSD_LAB_2026_0042.pdf</div>
                             <div class="text-[10px] text-slate-500 font-mono-code">
-                                System Generated &bull;                                Mar 15, 2026 10:30
+                                System Generated &bull;                                Mar 15, 2026 10:30 AM
                             </div>
                                                                                 </div>
                     </div>
@@ -6016,7 +6069,7 @@
             const now = new Date();
             const pad = n => String(n).padStart(2, '0');
             document.getElementById('liveClock').textContent =
-                `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} UTC`;
+                `${pad(now.getDate())}-${pad(now.getMonth()+1)}-${now.getFullYear()}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} UTC`;
         }
         updateClock();
         setInterval(updateClock, 1000);
@@ -6826,11 +6879,11 @@
                     const uAnalystEl = document.getElementById('section5AnalystDisplay');
                     if (uAnalystEl) uAnalystEl.textContent = analyst;
                     const uDateRecEl = document.getElementById('section5DateReceivedDisplay');
-                    if (uDateRecEl) uDateRecEl.textContent = dateReceived;
+                    if (uDateRecEl) uDateRecEl.textContent = window.nacocFormatDateDmy(dateReceived);
                     const uDateStartEl = document.getElementById('section5DateStartedDisplay');
-                    if (uDateStartEl) uDateStartEl.textContent = dateStarted;
+                    if (uDateStartEl) uDateStartEl.textContent = window.nacocFormatDateDmy(dateStarted);
                     const uDateCompEl = document.getElementById('section5DateCompletedDisplay');
-                    if (uDateCompEl) uDateCompEl.textContent = dateCompleted;
+                    if (uDateCompEl) uDateCompEl.textContent = window.nacocFormatDateDmy(dateCompleted);
                     const uPresumptiveEl = document.getElementById('section5PresumptiveDisplay');
                     if (uPresumptiveEl) {
                         const str = String(presumptive || '').trim();
@@ -6959,11 +7012,11 @@
                         'No specific laboratory analytical findings logged yet.';
 
                     const uRecEl = document.getElementById('section5DateReceivedDisplay');
-                    if (uRecEl) uRecEl.textContent = dateReceived;
+                    if (uRecEl) uRecEl.textContent = window.nacocFormatDateDmy(dateReceived);
                     const uStartEl = document.getElementById('section5DateStartedDisplay');
-                    if (uStartEl) uStartEl.textContent = dateStarted;
+                    if (uStartEl) uStartEl.textContent = window.nacocFormatDateDmy(dateStarted);
                     const uCompEl = document.getElementById('section5DateCompletedDisplay');
-                    if (uCompEl) uCompEl.textContent = dateCompleted;
+                    if (uCompEl) uCompEl.textContent = window.nacocFormatDateDmy(dateCompleted);
 
                     const badgeStatus = document.getElementById('section5BadgeStatus');
                     if (badgeStatus) {

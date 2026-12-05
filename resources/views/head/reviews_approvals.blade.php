@@ -669,7 +669,7 @@
 
                                                 <td class="py-4 px-5 whitespace-nowrap">
                                                     <div class="font-medium text-slate-700">{{ $rev->reviewed_by_name ?: 'Unit Head' }}</div>
-                                                    <div class="text-[10px] font-mono-code text-slate-400 mt-0.5">{{ optional($rev->reviewed_at)->format('d M Y, H:i') }}</div>
+                                                    <div class="text-[10px] font-mono-code text-slate-400 mt-0.5">{{ optional($rev->reviewed_at)->format('d M Y, g:i A') }}</div>
                                                 </td>
 
                                                 <td class="py-4 px-5 text-right whitespace-nowrap">

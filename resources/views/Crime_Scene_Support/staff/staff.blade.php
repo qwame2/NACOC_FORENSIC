@@ -253,7 +253,7 @@
                                 <tr class="hover:bg-slate-50/80 transition-colors" data-event="Cargo/Parcel Interception">
                                     <td class="py-4 px-5">
                                         <div class="font-bold text-slate-900 font-mono-code text-sm">NCC-2026-0912</div>
-                                        <div class="text-[10px] text-slate-400 font-mono-code">Assigned: 2026-09-04</div>
+                                        <div class="text-[10px] text-slate-400 font-mono-code">Assigned: 04-09-2026</div>
                                     </td>
                                     <td class="py-4 px-5">
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -287,7 +287,7 @@
                                 <tr class="hover:bg-slate-50/80 transition-colors" data-event="Intel-led Ops">
                                     <td class="py-4 px-5">
                                         <div class="font-bold text-slate-900 font-mono-code text-sm">NCC-2026-0914</div>
-                                        <div class="text-[10px] text-slate-400 font-mono-code">Assigned: 2026-09-04</div>
+                                        <div class="text-[10px] text-slate-400 font-mono-code">Assigned: 04-09-2026</div>
                                     </td>
                                     <td class="py-4 px-5">
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">

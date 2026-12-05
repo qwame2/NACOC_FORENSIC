@@ -110,7 +110,7 @@
                             @endif
                         </div>
                         <div class="text-[10.5px] text-slate-500 font-mono-code mt-0.5">
-                            Enrolled {{ $officer->created_at ? $officer->created_at->format('Y-m-d') : 'N/A' }}
+                            Enrolled {{ $officer->created_at ? $officer->created_at->format('d-m-Y') : 'N/A' }}
                         </div>
                     </td>
 

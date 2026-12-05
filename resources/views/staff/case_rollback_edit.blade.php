@@ -108,7 +108,7 @@
                                     {{ $submission->reviewed_by_name ?? 'Unit Head' }} requested changes before approval
                                 </h2>
                                 <p class="text-xs text-green-800">
-                                    Rolled back on {{ optional($submission->rolled_back_at ?? $submission->reviewed_at)->format('d M Y, H:i') }} <span class="text-green-600 mx-1">|</span> Submitter: {{ $submission->submitted_by_name }}
+                                    Rolled back on {{ optional($submission->rolled_back_at ?? $submission->reviewed_at)->format('d M Y, g:i A') }} <span class="text-green-600 mx-1">|</span> Submitter: {{ $submission->submitted_by_name }}
                                 </p>
                             </div>
                         </div>

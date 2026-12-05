@@ -317,7 +317,7 @@
                                 <tr class="hover:bg-slate-50/80 transition-colors dept-case-row" data-unit="Evidence Management">
                                     <td class="py-4 px-5">
                                         <div class="font-bold text-slate-900 font-mono-code text-sm">FSD-2026-8842</div>
-                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 2026-09-04</div>
+                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 04-09-2026</div>
                                     </td>
                                     <td class="py-4 px-5 max-w-xs">
                                         <div class="font-semibold text-slate-800">Suspected Organic Powder Specimen</div>
@@ -346,7 +346,7 @@
                                 <tr class="hover:bg-slate-50/80 transition-colors dept-case-row" data-unit="Digital & Physical Forensics">
                                     <td class="py-4 px-5">
                                         <div class="font-bold text-slate-900 font-mono-code text-sm">FSD-2026-8839</div>
-                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 2026-09-04</div>
+                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 04-09-2026</div>
                                     </td>
                                     <td class="py-4 px-5 max-w-xs">
                                         <div class="font-semibold text-slate-800">Encrypted NVMe SSD Storage Drive</div>
@@ -375,7 +375,7 @@
                                 <tr class="hover:bg-slate-50/80 transition-colors dept-case-row" data-unit="Crime Scene Support">
                                     <td class="py-4 px-5">
                                         <div class="font-bold text-slate-900 font-mono-code text-sm">FSD-2026-8830</div>
-                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 2026-09-03</div>
+                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 03-09-2026</div>
                                     </td>
                                     <td class="py-4 px-5 max-w-xs">
                                         <div class="font-semibold text-slate-800">3D Laser Scene Point Cloud Data</div>
@@ -404,7 +404,7 @@
                                 <tr class="hover:bg-slate-50/80 transition-colors dept-case-row" data-unit="LAB Analysis">
                                     <td class="py-4 px-5">
                                         <div class="font-bold text-slate-900 font-mono-code text-sm">FSD-2026-8825</div>
-                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 2026-09-02</div>
+                                        <div class="text-[10px] text-slate-400 font-mono-code">Submitted: 02-09-2026</div>
                                     </td>
                                     <td class="py-4 px-5 max-w-xs">
                                         <div class="font-semibold text-slate-800">Toxicology Spectrometry Sample</div>
@@ -652,7 +652,7 @@
             newRow.innerHTML = `
                 <td class="py-4 px-5">
                     <div class="font-bold text-slate-900 font-mono-code text-sm">${caseRef}</div>
-                    <div class="text-[10px] text-slate-400 font-mono-code">Submitted: ${new Date().toISOString().slice(0, 10)}</div>
+                    <div class="text-[10px] text-slate-400 font-mono-code">Submitted: ${window.nacocTodayDmy ? window.nacocTodayDmy() : new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}</div>
                 </td>
                 <td class="py-4 px-5 max-w-xs">
                     <div class="font-semibold text-slate-800">${desc}</div>

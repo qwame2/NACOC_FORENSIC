@@ -234,6 +234,7 @@
             background-color: #FFFFFF !important;
         }
     </style>
+@include('partials.date_format_js')
 </head>
 
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased select-none">
@@ -9489,12 +9490,12 @@
                         newRow.innerHTML = `
                         <td class="py-4 px-5">
                             <div class="font-bold text-slate-900 font-mono-code">${finalRef}</div>
-                            <div class="text-[10px] text-slate-400 font-mono-code">${new Date().toISOString().slice(0, 10)}</div>
+                            <div class="text-[10px] text-slate-400 font-mono-code">${window.nacocTodayDmy()}</div>
                         </td>
                         <td class="py-4 px-5">
                             <div class="font-bold text-slate-900 text-sm">${name} ${alias ? `"${alias}"` : ''}</div>
                             <div class="text-[10px] text-slate-500 font-mono-code">Card: ${card} &bull; ${gender} (${age})</div>
-                            <div class="text-[10px] text-slate-600 font-mono-code">DOB: ${dob} &bull; Tel: ${phone}</div>
+                            <div class="text-[10px] text-slate-600 font-mono-code">DOB: ${window.nacocFormatDateDmy(dob, 'N/A')} &bull; Tel: ${phone}</div>
                         </td>
                         <td class="py-4 px-5">
                             <div class="font-semibold text-slate-800">${address}</div>
@@ -12137,7 +12138,7 @@
             if (cTitle) cTitle.innerText = mCase.title || 'Republic Vs Suspect';
             if (sName) sName.innerText = mCase.suspect_name || mCase.docket_data?.full_name || 'N/A';
             if (gCard) gCard.innerText = mCase.ghana_card || mCase.docket_data?.id_card || 'N/A';
-            if (aDate) aDate.innerText = mCase.arrest_date || 'N/A';
+            if (aDate) aDate.innerText = window.nacocFormatDateDmy(mCase.arrest_date);
             if (rLoc) rLoc.innerText = mCase.raid_location || mCase.location || 'N/A';
             if (offDesc) offDesc.innerText = mCase.offense_description || mCase.description || 'N/A';
             if (scoreEl) scoreEl.innerText = `${data.score || 0}% Match`;
@@ -12511,6 +12512,22 @@
             }
         }
 
+        function syncLabCreateYesNoPillStyles(yesBtnId, noBtnId, isYes) {
+            const yesBtn = document.getElementById(yesBtnId);
+            const noBtn = document.getElementById(noBtnId);
+            const activeYes = ['bg-white', 'text-emerald-600', 'border-slate-200', 'shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]'];
+            const activeNo = ['bg-white', 'text-red-600', 'border-slate-200', 'shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]'];
+            const inactive = ['border-transparent', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-100/80'];
+            if (yesBtn) {
+                yesBtn.classList.remove(...activeYes, ...activeNo, ...inactive);
+                yesBtn.classList.add(...(isYes ? activeYes : inactive));
+            }
+            if (noBtn) {
+                noBtn.classList.remove(...activeYes, ...activeNo, ...inactive);
+                noBtn.classList.add(...(!isYes ? activeNo : inactive));
+            }
+        }
+
         function togglePresumptiveTestForExhibit(idx, choice) {
             const yesBox = document.getElementById(`presumptiveTestYes_${idx}`);
             const noBox = document.getElementById(`presumptiveTestNo_${idx}`);
@@ -12528,6 +12545,7 @@
                 if (detailsContainer) detailsContainer.classList.add('hidden');
                 if (resultInput) resultInput.value = 'NO (Negative Reaction)';
             }
+            syncLabCreateYesNoPillStyles(`presumptiveTestYesBtn_${idx}`, `presumptiveTestNoBtn_${idx}`, choice === 'YES');
 
             if (idx === 1) {
                 const legacyYes = document.getElementById('presumptiveTestYes');
@@ -12662,6 +12680,7 @@
                 if (weightContainer) weightContainer.classList.add('hidden');
                 if (resultInput) resultInput.value = 'NO';
             }
+            syncLabCreateYesNoPillStyles(`confirmatoryTestYesBtn_${idx}`, `confirmatoryTestNoBtn_${idx}`, choice === 'YES');
 
             if (idx === 1) {
                 const legacyYes = document.getElementById('confirmatoryTestYes');
@@ -12854,19 +12873,19 @@
                         <label class="block text-slate-800 font-extrabold text-[11px] tracking-wider uppercase mb-2">
                             Presumptive Test Reaction Result <span class="text-red-600 font-bold">*</span>
                         </label>
-                        <div class="flex items-center space-x-3">
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="presumptiveTestYes_${idx}" name="presumptive_test_yes_${idx}" value="YES"
-                                    onchange="togglePresumptiveTestForExhibit(${idx}, 'YES')"
-                                    class="presumptive-yes-box w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
-                                <span class="font-black text-xs text-slate-900 font-mono-code uppercase">YES</span>
-                            </label>
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-red-300 bg-red-50/60 hover:bg-red-100/70 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="presumptiveTestNo_${idx}" name="presumptive_test_no_${idx}" value="NO" checked
-                                    onchange="togglePresumptiveTestForExhibit(${idx}, 'NO')"
-                                    class="presumptive-no-box w-4 h-4 text-red-600 rounded border-slate-300 focus:ring-red-500 cursor-pointer">
-                                <span class="font-black text-xs text-red-900 font-mono-code uppercase">NO</span>
-                            </label>
+                        <div class="inline-flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200">
+                            <input type="checkbox" id="presumptiveTestYes_${idx}" name="presumptive_test_yes_${idx}" value="YES" class="presumptive-yes-box hidden">
+                            <input type="checkbox" id="presumptiveTestNo_${idx}" name="presumptive_test_no_${idx}" value="NO" checked class="presumptive-no-box hidden">
+                            <button type="button" id="presumptiveTestYesBtn_${idx}" onclick="togglePresumptiveTestForExhibit(${idx}, 'YES')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>YES</span>
+                            </button>
+                            <button type="button" id="presumptiveTestNoBtn_${idx}" onclick="togglePresumptiveTestForExhibit(${idx}, 'NO')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-red-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]">
+                                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>NO</span>
+                            </button>
                         </div>
 
                         <input type="hidden" id="presumptiveReactionResultInput_${idx}" name="presumptive_reaction_result_input_${idx}" value="">
@@ -12950,19 +12969,19 @@
                         <label class="block text-slate-800 font-extrabold text-[11px] tracking-wider uppercase mb-2">
                             Confirmatory Test Conducted <span class="text-red-600 font-bold">*</span>
                         </label>
-                        <div class="flex items-center space-x-3">
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="confirmatoryTestYes_${idx}" name="confirmatory_test_yes_${idx}" value="YES"
-                                    onchange="toggleConfirmatoryTestForExhibit(${idx}, 'YES')"
-                                    class="confirmatory-yes-box w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
-                                <span class="font-black text-xs text-slate-900 font-mono-code uppercase">YES</span>
-                            </label>
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-red-300 bg-red-50/60 hover:bg-red-100/70 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="confirmatoryTestNo_${idx}" name="confirmatory_test_no_${idx}" value="NO" checked
-                                    onchange="toggleConfirmatoryTestForExhibit(${idx}, 'NO')"
-                                    class="confirmatory-no-box w-4 h-4 text-red-600 rounded border-slate-300 focus:ring-red-500 cursor-pointer">
-                                <span class="font-black text-xs text-red-900 font-mono-code uppercase">NO</span>
-                            </label>
+                        <div class="inline-flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200">
+                            <input type="checkbox" id="confirmatoryTestYes_${idx}" name="confirmatory_test_yes_${idx}" value="YES" class="confirmatory-yes-box hidden">
+                            <input type="checkbox" id="confirmatoryTestNo_${idx}" name="confirmatory_test_no_${idx}" value="NO" checked class="confirmatory-no-box hidden">
+                            <button type="button" id="confirmatoryTestYesBtn_${idx}" onclick="toggleConfirmatoryTestForExhibit(${idx}, 'YES')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>YES</span>
+                            </button>
+                            <button type="button" id="confirmatoryTestNoBtn_${idx}" onclick="toggleConfirmatoryTestForExhibit(${idx}, 'NO')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-red-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]">
+                                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>NO</span>
+                            </button>
                         </div>
 
                         <input type="hidden" id="confirmatoryTestResultInput_${idx}" name="confirmatory_test_result_${idx}" value="NO">
@@ -14096,7 +14115,6 @@
         </div>
     </div>
 
-    @include('partials.unit_exhibit_alert_popover', ['alertDomain' => 'lab'])
 </body>
 
 </html>

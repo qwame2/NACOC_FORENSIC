@@ -290,14 +290,14 @@ class CaseWorkflowService
                 $dData = is_array($underlying->docket_data) ? $underlying->docket_data : (json_decode($underlying->docket_data ?? '[]', true) ?: []);
                 $dData['case_status_updated_by'] = $user ? $user->fullname : 'Unit Head';
                 $dData['case_status_updated_by_unit'] = $user ? ($user->unit ?? '') : '';
-                $dData['case_status_updated_at'] = now()->format('d M Y, H:i');
+                $dData['case_status_updated_at'] = now()->format('d M Y, g:i A');
                 $underlying->docket_data = $dData;
             }
             if (isset($case->docket_data)) {
                 $cData = is_array($case->docket_data) ? $case->docket_data : (json_decode($case->docket_data ?? '[]', true) ?: []);
                 $cData['case_status_updated_by'] = $user ? $user->fullname : 'Unit Head';
                 $cData['case_status_updated_by_unit'] = $user ? ($user->unit ?? '') : '';
-                $cData['case_status_updated_at'] = now()->format('d M Y, H:i');
+                $cData['case_status_updated_at'] = now()->format('d M Y, g:i A');
                 $case->docket_data = $cData;
             }
 

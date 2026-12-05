@@ -112,9 +112,9 @@ class LaboratoryExaminationTimelineTest extends TestCase
 
         $this->assertStringContainsString('LABORATORY EXAMINATION RESULT', $html);
         $this->assertStringContainsString('Examination Timeline:', $html);
-        $this->assertStringContainsString('Received: <strong class="text-blue-900">2026-10-15</strong>', $html);
-        $this->assertStringContainsString('Started: <strong class="text-amber-900">2026-10-16</strong>', $html);
-        $this->assertStringContainsString('Completed: <strong class="text-emerald-900">2026-10-18</strong>', $html);
+        $this->assertStringContainsString('Received: <strong class="text-blue-900">15-10-2026</strong>', $html);
+        $this->assertStringContainsString('Started: <strong class="text-amber-900">16-10-2026</strong>', $html);
+        $this->assertStringContainsString('Completed: <strong class="text-emerald-900">18-10-2026</strong>', $html);
         $this->assertDoesNotMatchRegularExpression('/Received:\s*<strong[^>]*>\s*N\/A\s*<\/strong>/', $html);
         $this->assertDoesNotMatchRegularExpression('/Started:\s*<strong[^>]*>\s*N\/A\s*<\/strong>/', $html);
         $this->assertDoesNotMatchRegularExpression('/Completed:\s*<strong[^>]*>\s*N\/A\s*<\/strong>/', $html);
@@ -218,8 +218,8 @@ class LaboratoryExaminationTimelineTest extends TestCase
 
         $this->assertStringContainsString('LABORATORY EXAMINATION RESULT', $html);
         $this->assertStringContainsString('Examination Timeline:', $html);
-        $this->assertStringContainsString('Received: <strong class="text-blue-900">2026-10-20</strong>', $html);
-        $this->assertStringContainsString('Started: <strong class="text-amber-900">2026-10-21</strong>', $html);
-        $this->assertStringContainsString('Completed: <strong class="text-emerald-900">2026-10-22</strong>', $html);
+        $this->assertStringContainsString('Received: <strong class="text-blue-900">20-10-2026</strong>', $html);
+        $this->assertStringContainsString('Started: <strong class="text-amber-900">21-10-2026</strong>', $html);
+        $this->assertStringContainsString('Completed: <strong class="text-emerald-900">22-10-2026</strong>', $html);
     }
 }

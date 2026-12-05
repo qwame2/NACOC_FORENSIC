@@ -92,7 +92,7 @@
                     <div class="hidden xl:flex items-center gap-2.5 pl-3 border-l border-slate-200">
                         <div class="text-right">
                             <div class="text-xs font-bold text-slate-900 leading-tight truncate max-w-[150px]">{{ $officerFullname }}</div>
-                            <div class="text-[10px] font-mono-code font-semibold text-slate-500">{{ now()->format('d M Y • H:i') }}</div>
+                            <div class="text-[10px] font-mono-code font-semibold text-slate-500">{{ now()->format('d M Y • g:i A') }}</div>
                         </div>
                         <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/90 text-slate-800 flex items-center justify-center font-mono-code font-extrabold text-[11px]">
                             {{ $officerInitials ?: 'LA' }}
@@ -339,33 +339,33 @@
                 <section class="rep-surface-card overflow-hidden" aria-label="Laboratory Analytical Ledgers">
 
                     <!-- PRECISION TAB BAR -->
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 px-5 sm:px-6 py-3 bg-slate-100/80">
-                        <div class="flex items-center gap-2.5 flex-wrap font-mono-code text-xs font-bold">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 px-5 sm:px-6 py-3 bg-white">
+                        <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200 text-xs font-bold">
                             <button type="button"
                                     onclick="switchActiveTab('seizures')"
                                     id="tabBtnSeizures"
-                                    class="rep-btn-green px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md">
-                                <i data-lucide="package-search" class="w-3.5 h-3.5"></i>
+                                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]">
+                                <i data-lucide="package-search" class="w-4 h-4 shrink-0"></i>
                                 <span>Drug Seizures &amp; Suspects</span>
-                                <span class="tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white tnum" id="badgeSeizuresCount">{{ count($filteredSeizures) }}</span>
+                                <span class="tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 tnum" id="badgeSeizuresCount">{{ count($filteredSeizures) }}</span>
                             </button>
 
                             <button type="button"
                                     onclick="switchActiveTab('screenings')"
                                     id="tabBtnScreenings"
-                                    class="bg-slate-200 hover:bg-slate-300/80 text-slate-700 hover:text-slate-900 border border-slate-300/90 shadow-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
-                                <i data-lucide="droplets" class="w-3.5 h-3.5"></i>
+                                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                                <i data-lucide="droplets" class="w-4 h-4 shrink-0"></i>
                                 <span>Drug Screenings</span>
-                                <span class="tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-slate-300/80 text-slate-800 tnum">{{ count($drugScreeningRecords) }}</span>
+                                <span class="tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-slate-200/80 text-slate-700 tnum">{{ count($drugScreeningRecords) }}</span>
                             </button>
 
                             <button type="button"
                                     onclick="switchActiveTab('gsa')"
                                     id="tabBtnGsa"
-                                    class="bg-slate-200 hover:bg-slate-300/80 text-slate-700 hover:text-slate-900 border border-slate-300/90 shadow-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
-                                <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                                <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
                                 <span>GSA External Submissions</span>
-                                <span class="tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-slate-300/80 text-slate-800 tnum">{{ count($gsaSubmissions) }}</span>
+                                <span class="tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-slate-200/80 text-slate-700 tnum">{{ count($gsaSubmissions) }}</span>
                             </button>
                         </div>
 
@@ -738,20 +738,20 @@
                 if (t.key === tabName) {
                     pane?.classList.remove('hidden');
                     if (btn) {
-                        btn.className = 'rep-btn-green px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md';
+                        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]';
                     }
                     if (badge) {
-                        badge.className = 'tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white tnum';
+                        badge.className = 'tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 tnum';
                     }
                     const vis = document.getElementById('visibleEntriesCount');
                     if (vis) vis.textContent = t.count;
                 } else {
                     pane?.classList.add('hidden');
                     if (btn) {
-                        btn.className = 'bg-slate-200 hover:bg-slate-300/80 text-slate-700 hover:text-slate-900 border border-slate-300/90 shadow-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all';
+                        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80';
                     }
                     if (badge) {
-                        badge.className = 'tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-slate-300/80 text-slate-800 tnum';
+                        badge.className = 'tab-count-badge px-2 py-0.5 rounded-full text-[10px] bg-slate-200/80 text-slate-700 tnum';
                     }
                 }
             });

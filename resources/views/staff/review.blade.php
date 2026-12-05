@@ -226,7 +226,7 @@
                             <p class="text-xs text-slate-500 font-mono-code">
                                 Case Ref: <strong class="text-slate-900">{{ $case->case_number }}</strong>
                                 <span class="text-slate-300 mx-1">|</span> Originating Unit: <strong class="text-slate-700">{{ $case->unit_name ?? $sidebarUnit }}</strong>
-                                <span class="text-slate-300 mx-1">|</span> Logged: <strong class="text-slate-700">{{ $case->created_at ? $case->created_at->format('d M Y, H:i') : date('d M Y') }}</strong>
+                                <span class="text-slate-300 mx-1">|</span> Logged: <strong class="text-slate-700">{{ $case->created_at ? $case->created_at->format('d M Y, g:i A') : date('d M Y') }}</strong>
                             </p>
                         </div>
 

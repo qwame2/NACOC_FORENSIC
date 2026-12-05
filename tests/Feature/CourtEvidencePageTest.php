@@ -69,12 +69,12 @@ class CourtEvidencePageTest extends TestCase
     }
 
     #[Test]
-    public function forensic_head_sidebar_links_to_court_evidence_page(): void
+    public function forensic_head_sidebar_omits_court_evidence_and_password_links(): void
     {
         $response = $this->actingAs($this->headUser)->get('/Forensic_Head/cases');
         $response->assertStatus(200);
-        $response->assertSee('/court-evidence');
-        $response->assertSee('Court Evidence &amp; SITREP', false);
+        $response->assertDontSee('Court Evidence &amp; SITREP', false);
+        $response->assertDontSee('/Forensic_Head/password-requests', false);
     }
 
     #[Test]

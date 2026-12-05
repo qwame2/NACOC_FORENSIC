@@ -83,26 +83,25 @@ class LabTestingFilterPreliminaryReportTest extends TestCase
             ],
         ]);
 
-        // Standard GET full page has Case Stat
+        // Standard GET full page has Case Status
         $pageResponse = $this->actingAs($this->headUser)->get('/Forensic_Head/cases');
         $pageResponse->assertStatus(200);
-        $pageResponse->assertSee("filterStatus('Lab Analysis', this)", false);
-        $pageResponse->assertSee('Lab Testing');
-        $pageResponse->assertSee('Case Stat');
-        $pageResponse->assertSee('/Lab_Analysis/preliminary-report-pdf/NACOC-2026-DRUG-001', false);
-        $pageResponse->assertSee('Preliminary Exhibit Analysis Report (PDF)');
+        $pageResponse->assertDontSee("filterStatus('Lab Analysis', this)", false);
+        $pageResponse->assertSee('Case Status');
+        $pageResponse->assertDontSee('/Lab_Analysis/preliminary-report-pdf/NACOC-2026-DRUG-001', false);
+        $pageResponse->assertDontSee('Preliminary Exhibit Analysis Report (PDF)');
 
         // AJAX request with status filter = Lab Analysis (matching "Lab Testing" tab click)
-        // verifies Case Stat is removed/omitted from the Lab Testing filter table
+        // verifies Case Status is removed/omitted from the Lab Testing filter table
         $ajaxResponse = $this->actingAs($this->headUser)->get('/Forensic_Head/cases?status=Lab+Analysis', [
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
         $ajaxResponse->assertStatus(200);
         $ajaxResponse->assertSee('NACOC-2026-DRUG-001');
-        $ajaxResponse->assertSee('/Lab_Analysis/preliminary-report-pdf/NACOC-2026-DRUG-001', false);
-        $ajaxResponse->assertSee('Preliminary Exhibit Analysis Report (PDF)');
+        $ajaxResponse->assertDontSee('/Lab_Analysis/preliminary-report-pdf/NACOC-2026-DRUG-001', false);
+        $ajaxResponse->assertDontSee('Preliminary Exhibit Analysis Report (PDF)');
         $ajaxResponse->assertDontSee('NACOC-2026-PHONE-002');
-        $ajaxResponse->assertDontSee('Case Stat');
+        $ajaxResponse->assertDontSee('Case Status');
     }
 
     #[Test]
@@ -135,8 +134,8 @@ class LabTestingFilterPreliminaryReportTest extends TestCase
         ]);
         $ajaxResponse->assertStatus(200);
         $ajaxResponse->assertSee('NACOC-2026-DRUG-003');
-        $ajaxResponse->assertSee('/Lab_Analysis/preliminary-report-pdf/NACOC-2026-DRUG-003', false);
-        $ajaxResponse->assertSee('Preliminary Exhibit Analysis Report (PDF)');
+        $ajaxResponse->assertDontSee('/Lab_Analysis/preliminary-report-pdf/NACOC-2026-DRUG-003', false);
+        $ajaxResponse->assertDontSee('Preliminary Exhibit Analysis Report (PDF)');
         $ajaxResponse->assertDontSee('Case Stat');
     }
 

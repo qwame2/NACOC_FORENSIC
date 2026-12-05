@@ -581,7 +581,7 @@
             const seconds = String(now.getUTCSeconds()).padStart(2, '0');
             const clockElem = document.getElementById('liveClock');
             if (clockElem) {
-                clockElem.innerText = `${year}-${month}-${day} ${hours}:${minutes}:${seconds} UTC`;
+                clockElem.innerText = `${day}-${month}-${year} ${hours}:${minutes}:${seconds} UTC`;
             }
         }
         setInterval(updateClock, 1000);

@@ -130,8 +130,7 @@ class UnitExhibitRoutingAndPopoverTest extends TestCase
         $this->assertStringContainsString('Compressed Cannabis Blocks', $labHtml);
         $this->assertStringNotContainsString('Encrypted MacBook Pro 16', $labHtml);
         $this->assertStringNotContainsString('Sealed Foreign Banknotes Bundle', $labHtml);
-        $this->assertStringContainsString('id="unitExhibitAlertPopover"', $labHtml);
-        $this->assertStringContainsString('data-domain="lab"', $labHtml);
+        $this->assertStringNotContainsString('id="unitExhibitAlertPopover"', $labHtml);
 
         $labApiIds = collect($this->actingAs($this->labHead)->getJson('/api/exhibits/unassigned?unit=Lab+Analysis')->assertOk()->json('exhibits'))->pluck('id')->all();
         $this->assertSame([$drugExhibit->id], $labApiIds);
@@ -141,8 +140,7 @@ class UnitExhibitRoutingAndPopoverTest extends TestCase
         $this->assertStringContainsString('Encrypted MacBook Pro 16', $digitalHtml);
         $this->assertStringNotContainsString('Compressed Cannabis Blocks', $digitalHtml);
         $this->assertStringNotContainsString('Sealed Foreign Banknotes Bundle', $digitalHtml);
-        $this->assertStringContainsString('id="unitExhibitAlertPopover"', $digitalHtml);
-        $this->assertStringContainsString('data-domain="digital"', $digitalHtml);
+        $this->assertStringNotContainsString('id="unitExhibitAlertPopover"', $digitalHtml);
 
         $digitalApiIds = collect($this->actingAs($this->digitalHead)->getJson('/api/exhibits/unassigned?unit=Digital+Forensics')->assertOk()->json('exhibits'))->pluck('id')->all();
         $this->assertSame([$deviceExhibit->id], $digitalApiIds);

@@ -256,7 +256,7 @@
                                                     <div
                                                         class="text-[9.5px] font-mono-code text-slate-600 font-semibold">
                                                         Updated:
-                                                        {{ \Carbon\Carbon::parse($unitProgress[$unitNameKey]['updated_at'])->format('M d, Y @ H:i') }}
+                                                        {{ \Carbon\Carbon::parse($unitProgress[$unitNameKey]['updated_at'])->format('M d, Y @ g:i A') }}
                                                     </div>
                                                 @else
                                                     <div

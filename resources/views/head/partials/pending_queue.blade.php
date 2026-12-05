@@ -122,7 +122,7 @@
                             </div>
                         @else
                             <div class="text-[11px] text-slate-400 font-mono-code">
-                                {{ optional($sub->created_at)->format('d M Y, H:i') }}
+                                {{ optional($sub->created_at)->format('d M Y, g:i A') }}
                             </div>
                         @endif
                     </div>

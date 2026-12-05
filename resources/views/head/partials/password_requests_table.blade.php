@@ -78,7 +78,7 @@
                             {{ optional($req->updated_at ?? $req->created_at)->diffForHumans() ?? 'Just now' }}
                         </div>
                         <div class="text-[10.5px] font-mono-code text-slate-500 mt-0.5">
-                            {{ optional($req->updated_at ?? $req->created_at)->format('d M Y, H:i') }}
+                            {{ optional($req->updated_at ?? $req->created_at)->format('d M Y, g:i A') }}
                         </div>
                         @if ($req->ip_address)
                             <div class="text-[10px] font-mono-code text-slate-400">

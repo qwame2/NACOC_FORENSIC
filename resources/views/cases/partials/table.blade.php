@@ -132,12 +132,26 @@
                         $suspectPics
                     )));
                     $aliasDisplay = !empty($allAliases) ? implode(', ', $allAliases) : ($case->suspect_alias ?? 'N/A');
+
+                    $reviewHref = url('/cases/' . urlencode($case->case_number) . '/review?from=' . urlencode($landingUnitContext));
+                    if (!empty($case->pending_submission_id)) {
+                        $subUnitLower = strtolower((string) ($case->unit_name ?? ''));
+                        if (str_contains($subUnitLower, 'lab')) {
+                            $reviewHref = url('/Lab_Analysis/reviews-approvals/' . $case->pending_submission_id);
+                        } elseif (str_contains($subUnitLower, 'evidence')) {
+                            $reviewHref = url('/Evidence_Management/reviews-approvals/' . $case->pending_submission_id);
+                        } elseif (str_contains($subUnitLower, 'digital') || str_contains($subUnitLower, 'physical')) {
+                            $reviewHref = url('/Digital_Forensics/reviews-approvals/' . $case->pending_submission_id);
+                        } else {
+                            $reviewHref = url('/Crime_Scene_Support/reviews-approvals/' . $case->pending_submission_id);
+                        }
+                    }
                 @endphp
                 <tr class="group hover:bg-slate-50/90 transition-colors case-row" data-status="{{ $statusTab }}">
                     {{-- COL 1: CASE REF & LOGGED DATE --}}
                     <td class="py-4 px-5 align-top whitespace-nowrap">
                         <div class="flex items-center gap-1.5">
-                            <a href="{{ url('/cases/' . urlencode($case->case_number) . '/review?from=' . urlencode($landingUnitContext)) }}"
+                            <a href="{{ $reviewHref }}"
                                class="font-bold font-mono-code text-emerald-800 hover:text-emerald-600 hover:underline text-xs tracking-tight">
                                 {{ $case->case_number }}
                             </a>
@@ -332,7 +346,7 @@
                     {{-- COL 6: COMMAND ACTIONS --}}
                     <td class="py-4 px-5 align-top text-right whitespace-nowrap">
                         <div class="inline-flex items-center justify-end gap-1.5">
-                            <a href="{{ url('/cases/' . urlencode($case->case_number) . '/review?from=' . urlencode($landingUnitContext)) }}"
+                            <a href="{{ $reviewHref }}"
                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200/90 hover:bg-slate-300 text-slate-800 border border-slate-300/80 font-bold text-[11px] transition-colors">
                                 <span>Review</span>
                             </a>
@@ -362,7 +376,7 @@
                                     ])
 
                                     @php
-                                        $casePending = method_exists($case, 'isPendingApproval') ? $case->isPendingApproval() : false;
+                                        $casePending = !empty($case->pending_submission_id) || (method_exists($case, 'isPendingApproval') ? $case->isPendingApproval() : false);
                                     @endphp
                                     @if (!$casePending)
                                         <a href="{{ url('/cases/' . urlencode($case->case_number) . '/review?edit=true&from=' . urlencode($landingUnitContext)) }}"
@@ -396,7 +410,7 @@
                                         </div>
                                     @endif
 
-                                    <a href="{{ url('/cases/' . urlencode($case->case_number) . '/review?from=' . urlencode($landingUnitContext)) }}"
+                                    <a href="{{ $reviewHref }}"
                                        class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl flex items-center space-x-2.5 transition-colors group no-underline">
                                         <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

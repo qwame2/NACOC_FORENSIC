@@ -42,11 +42,11 @@ class ForensicHeadApprovalAndCaseRegisterTest extends TestCase
         $resp->assertDontSee('Forensic Directorate Case Register');
 
         // Verify the remaining required columns ARE present
-        $resp->assertSee('Case Reference #');
-        $resp->assertSee('Evidence Details');
-        $resp->assertSee('Suspect');
+        $resp->assertSee('Case Ref &amp; Logged', false);
+        $resp->assertSee('Case Dossier &amp; Unit', false);
+        $resp->assertSee('Custodial Subject(s)');
         $resp->assertSee('Suspect Disposition');
-        $resp->assertSee('Case Stat');
+        $resp->assertSee('Case Status');
         $resp->assertSee('Actions');
     }
 
@@ -214,11 +214,11 @@ class ForensicHeadApprovalAndCaseRegisterTest extends TestCase
         $pageResp->assertSee("filterUnit('Evidence Management', this)", false);
         $pageResp->assertSee("filterUnit('LAB Analysis', this)", false);
         $pageResp->assertSee("filterUnit('Digital & Physical Forensics', this)", false);
-        $pageResp->assertSee("filterStatus('ALL', this)", false);
-        $pageResp->assertSee("filterStatus('Under Investigation', this)", false);
+        $pageResp->assertDontSee("filterStatus('ALL', this)", false);
+        $pageResp->assertDontSee("filterStatus('Under Investigation', this)", false);
         $pageResp->assertDontSee("filterStatus('Court Ready', this)", false);
-        $pageResp->assertSee("filterStatus('Vault Storage', this)", false);
-        $pageResp->assertSee("filterStatus('Lab Analysis', this)", false);
+        $pageResp->assertDontSee("filterStatus('Vault Storage', this)", false);
+        $pageResp->assertDontSee("filterStatus('Lab Analysis', this)", false);
 
         // 2. Filter by Unit via AJAX: Crime Scene Support
         $cssFilterResp = $this->actingAs($this->headUser)->get('/Forensic_Head/cases?unit=Crime+Scene+Support', [

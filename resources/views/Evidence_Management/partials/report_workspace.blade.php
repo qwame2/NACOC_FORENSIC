@@ -111,7 +111,7 @@
                     <div class="hidden xl:flex items-center gap-2.5 px-3 border-x border-slate-200">
                         <div class="text-right">
                             <div class="text-xs font-bold text-slate-900 leading-tight truncate max-w-[150px]">{{ $officerFullname }}</div>
-                            <div class="text-[10px] font-mono-code font-semibold text-slate-500">{{ now()->format('d M Y • H:i') }}</div>
+                            <div class="text-[10px] font-mono-code font-semibold text-slate-500">{{ now()->format('d M Y • g:i A') }}</div>
                         </div>
                         <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/90 text-slate-800 flex items-center justify-center font-mono-code font-extrabold text-[11px]">
                             {{ $officerInitials ?: 'EM' }}
@@ -132,7 +132,7 @@
                 <div class="text-xs uppercase tracking-widest font-extrabold text-slate-600">Republic of Ghana &bull; Narcotics Control Commission</div>
                 <h1 class="text-lg font-black text-slate-900 font-mono-code uppercase mt-1">Evidence Management Unit &bull; Exhibits Master Audit Report</h1>
                 <div class="text-[11px] text-slate-600 mt-1 font-mono-code">
-                    Generated: {{ now()->format('d M Y, H:i') }} | Officer: {{ $officerFullname }} | Total Ledger Records: {{ number_format($totalExhibitsCount ?? 0) }}
+                    Generated: {{ now()->format('d M Y, g:i A') }} | Officer: {{ $officerFullname }} | Total Ledger Records: {{ number_format($totalExhibitsCount ?? 0) }}
                 </div>
             </div>
 

@@ -319,7 +319,7 @@ class ProfileSettingsTest extends TestCase
     }
 
     #[Test]
-    public function unit_heads_see_official_forensic_digital_signature_on_profile_settings_page()
+    public function unit_heads_do_not_see_official_forensic_digital_signature_on_profile_settings_page()
     {
         $head = User::factory()->create([
             'fullname' => 'Head of Unit Officer',
@@ -332,11 +332,11 @@ class ProfileSettingsTest extends TestCase
 
         $response = $this->actingAs($head)->get('/profile/settings');
         $response->assertStatus(200);
-        $response->assertSee('Official Forensic Digital Signature');
-        $response->assertSee('signature_file');
-        $response->assertSee('signatureCanvas');
-        $response->assertSee('SIGN-OFF AUTH');
-        $response->assertSee('removeSignatureForm');
+        $response->assertDontSee('Official Forensic Digital Signature');
+        $response->assertDontSee('signature_file');
+        $response->assertDontSee('signatureCanvas');
+        $response->assertDontSee('SIGN-OFF AUTH');
+        $response->assertDontSee('removeSignatureForm');
     }
 
     #[Test]

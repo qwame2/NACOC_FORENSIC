@@ -220,7 +220,7 @@
                                         @endif
                                     </td>
                                     <td class="py-2 px-3 font-mono-code text-slate-700">
-                                        {{ $med->last_dose_taken ? $med->last_dose_taken->format('d M Y, H:i') : '—' }}
+                                        {{ $med->last_dose_taken ? $med->last_dose_taken->format('d M Y, g:i A') : '—' }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -250,7 +250,13 @@
             </div>
         </div>
         @php
-            $cardScreenSuspectUrl = $isStaffUser ? url('/Lab_Analysis/staff/drug-screening/create') : url('/Lab_Analysis/drug-screening/create');
+            $cardScreenBaseUrl = $isStaffUser ? url('/Lab_Analysis/staff/drug-screening/create') : url('/Lab_Analysis/drug-screening/create');
+            $cardScreenQuery = array_filter([
+                'suspect_id' => $suspectId ?? null,
+                'suspect_name' => $suspectName ?? null,
+                'case_number' => $caseNumber ?? null,
+            ], fn($v) => $v !== null && $v !== '');
+            $cardScreenSuspectUrl = $cardScreenQuery ? $cardScreenBaseUrl . '?' . http_build_query($cardScreenQuery) : $cardScreenBaseUrl;
             $canStaffScreenEmpty = !auth()->user() || auth()->user()->is_head || (method_exists(auth()->user(), 'hasPermission') ? auth()->user()->hasPermission('record_lab_analysis', request()->path()) : true);
             $lockedEmptyTooltip = 'Locked: Lab & Drug Screening permission is disabled by your Head of Unit';
         @endphp

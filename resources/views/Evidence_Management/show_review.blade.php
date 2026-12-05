@@ -151,6 +151,7 @@
             overflow: hidden;
         }
     </style>
+@include('partials.date_format_js')
 </head>
 @php @endphp
 
@@ -2807,7 +2808,7 @@
             const now = new Date();
             const pad = n => String(n).padStart(2, '0');
             document.getElementById('liveClock').textContent =
-                `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} UTC`;
+                `${pad(now.getDate())}-${pad(now.getMonth()+1)}-${now.getFullYear()}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} UTC`;
         }
         updateClock();
         setInterval(updateClock, 1000);
@@ -3617,11 +3618,11 @@
                     const uAnalystEl = document.getElementById('section5AnalystDisplay');
                     if (uAnalystEl) uAnalystEl.textContent = analyst;
                     const uDateRecEl = document.getElementById('section5DateReceivedDisplay');
-                    if (uDateRecEl) uDateRecEl.textContent = dateReceived;
+                    if (uDateRecEl) uDateRecEl.textContent = window.nacocFormatDateDmy(dateReceived);
                     const uDateStartEl = document.getElementById('section5DateStartedDisplay');
-                    if (uDateStartEl) uDateStartEl.textContent = dateStarted;
+                    if (uDateStartEl) uDateStartEl.textContent = window.nacocFormatDateDmy(dateStarted);
                     const uDateCompEl = document.getElementById('section5DateCompletedDisplay');
-                    if (uDateCompEl) uDateCompEl.textContent = dateCompleted;
+                    if (uDateCompEl) uDateCompEl.textContent = window.nacocFormatDateDmy(dateCompleted);
                     const uPresumptiveEl = document.getElementById('section5PresumptiveDisplay');
                     if (uPresumptiveEl) {
                         const str = String(presumptive || '').trim();
@@ -3750,11 +3751,11 @@
                         'No specific laboratory analytical findings logged yet.';
 
                     const uRecEl = document.getElementById('section5DateReceivedDisplay');
-                    if (uRecEl) uRecEl.textContent = dateReceived;
+                    if (uRecEl) uRecEl.textContent = window.nacocFormatDateDmy(dateReceived);
                     const uStartEl = document.getElementById('section5DateStartedDisplay');
-                    if (uStartEl) uStartEl.textContent = dateStarted;
+                    if (uStartEl) uStartEl.textContent = window.nacocFormatDateDmy(dateStarted);
                     const uCompEl = document.getElementById('section5DateCompletedDisplay');
-                    if (uCompEl) uCompEl.textContent = dateCompleted;
+                    if (uCompEl) uCompEl.textContent = window.nacocFormatDateDmy(dateCompleted);
 
                     const badgeStatus = document.getElementById('section5BadgeStatus');
                     if (badgeStatus) {

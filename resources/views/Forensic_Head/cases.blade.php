@@ -23,46 +23,46 @@
     <style>
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #FFFFFF;
+            background-color: #F4F6F8;
             color: #0F172A;
+            -webkit-font-smoothing: antialiased;
         }
         .font-mono-code {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
         }
-        ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
+        .tnum {
+            font-variant-numeric: tabular-nums;
         }
-        ::-webkit-scrollbar-track {
-            background: #F1F5F9;
+        a[href], button:not(:disabled), select:not(:disabled) {
+            cursor: pointer;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 4px;
+        button:disabled, select:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
+        a:focus-visible, button:not(:disabled):focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid #059669;
+            outline-offset: 2px;
         }
-        .glass-panel-white {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #EEF2F6; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
         .table-row-hover:hover {
-            background-color: #F1F5F9;
+            background-color: #F8FAFC;
         }
         .status-badge {
             display: inline-flex;
             align-items: center;
             padding: 3px 10px;
-            border-radius: 20px;
+            border-radius: 999px;
             font-size: 11px;
             font-weight: 700;
             font-family: 'JetBrains Mono', monospace;
         }
         .status-await {
             background-color: #FEF3C7;
-            color: #D97706;
+            color: #B45309;
             border: 1px solid #FCD34D;
         }
         .status-done {
@@ -80,26 +80,53 @@
             color: #1D4ED8;
             border: 1px solid #93C5FD;
         }
+        .status-declined {
+            background-color: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FCA5A5;
+        }
         .filter-tab-btn {
-            padding: 6px 14px;
-            border-radius: 10px;
-            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 0.75rem;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            background: #F1F5F9;
-            border: 1px solid #CBD5E1;
+            background: rgba(241, 245, 249, 0.8);
+            border: 1px solid transparent;
             color: #475569;
-            transition: all 0.2s;
+            transition: all 0.15s ease;
         }
         .filter-tab-btn:hover {
-            background: #E2E8F0;
+            background: rgba(226, 232, 240, 0.75);
             color: #0F172A;
         }
         .filter-tab-btn.active-tab {
-            background: #2563EB;
-            border-color: #2563EB;
+            background: #E2E8F0;
+            border-color: #CBD5E1;
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+        .filter-tab-btn.unit-tab {
+            padding: 5px 10px;
+            border-radius: 0.5rem;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            color: #334155;
+        }
+        .filter-tab-btn.unit-tab:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+        .filter-tab-btn.unit-tab.active-tab {
+            background: #059669;
+            border-color: #059669;
             color: #FFFFFF;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25);
         }
         .btn-review {
             padding: 6px 14px;
@@ -115,79 +142,115 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            box-shadow: 0 2px 6px rgba(15,23,42,0.2);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
         }
         .btn-review:hover {
             background: #1e293b;
-            box-shadow: 0 4px 12px rgba(15,23,42,0.35);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
             transform: translateY(-1px);
-        }
-        .status-declined {
-            background-color: #FEF2F2;
-            color: #DC2626;
-            border: 1px solid #FCA5A5;
         }
         .hide-case-stat .col-case-stat {
             display: none !important;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
+<body class="min-h-screen flex antialiased bg-[#F4F6F8] text-slate-900 selection:bg-emerald-700 selection:text-white">
 
     <!-- GLOBAL APPARATUS WRAPPER -->
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen lg:h-screen w-full overflow-hidden">
 
-        <!-- HEAD OF FORENSIC DIRECTORATE SIDEBAR -->
+        <!-- FORENSIC HEAD SIDEBAR -->
         @include('Forensic_Head.partials.sidebar')
 
         <!-- MAIN WORKSPACE CONTENT -->
-        <div class="flex-1 flex flex-col min-w-0 bg-white overflow-hidden">
+        <div class="flex-1 flex flex-col min-w-0 bg-[#F4F6F8] overflow-hidden">
 
-            <!-- TOP WORKSPACE NAVBAR -->
-            <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 z-10 shadow-xs gap-4">
-                
-                <!-- TITLE & BADGES -->
-                <div class="flex items-center space-x-4 shrink-0">
-                    <h1 class="text-sm font-extrabold text-slate-900 tracking-wide font-mono-code uppercase">
-                        Case Management &amp; Case Register
-                    </h1>
+            @php
+                $authUser = auth()->user();
+                $dgDisplayName = $authUser->fullname ?? session('user_name') ?? 'Forensic Head';
+                $dgParts = preg_split('/\s+/', trim((string) $dgDisplayName)) ?: [];
+                $dgInitials = count($dgParts) >= 2
+                    ? strtoupper(substr($dgParts[0], 0, 1) . substr(end($dgParts), 0, 1))
+                    : strtoupper(substr((string) $dgDisplayName, 0, 2));
+            @endphp
+
+            <!-- COMMAND TOPBAR -->
+            <header class="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/90 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs" aria-hidden="true">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <nav class="flex items-center gap-1.5 text-[10.5px] font-mono-code font-bold uppercase tracking-wider text-emerald-700">
+                            <a href="{{ url('/Forensic_Head') }}" class="hover:underline truncate">Forensic Directorate</a>
+                            <span class="text-slate-300">/</span>
+                            <span class="text-slate-500">Case Registry &amp; Directory</span>
+                        </nav>
+                        <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">
+                            Forensic Department Case Register &bull; Case Management
+                        </h1>
+                    </div>
                 </div>
 
-                <!-- GENERAL SEARCH INPUT -->
-                <div class="flex items-center flex-1 max-w-md mx-4">
+                <!-- GLOBAL COMMAND SEARCH -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-2">
                     <div class="relative w-full">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
                         </span>
-                        <input 
-                            type="text" 
+                        <input
+                            type="text"
                             id="globalSearch"
-                            placeholder="Search case #, suspect, evidence ID, or officer..." 
-                            class="w-full pl-10 pr-12 py-1.5 bg-slate-100/80 border border-slate-200 rounded-xl text-xs text-slate-900 font-mono-code focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-all"
+                            placeholder="Search Case #, Suspect, Evidence ID, Officer..."
+                            aria-label="Search case registry"
                             onkeyup="if(typeof handleGlobalSearch === 'function') handleGlobalSearch(this.value)"
+                            class="w-full pl-10 pr-14 py-2 bg-slate-100/80 border border-slate-200/90 rounded-xl text-xs font-mono-code text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-600 focus:outline-none transition-colors"
                         >
-                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                            <kbd class="px-1.5 py-0.5 text-[10px] font-mono-code font-semibold text-slate-400 bg-white rounded border border-slate-200 shadow-2xs">Ctrl K</kbd>
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none">
+                            <kbd class="px-1.5 py-0.5 text-[9.5px] font-mono-code font-semibold text-slate-400 bg-white rounded border border-slate-200">Ctrl K</kbd>
                         </span>
                     </div>
                 </div>
 
-                <!-- RIGHT HEADER ACTIONS -->
-                <div class="flex items-center space-x-4 shrink-0">
+                <!-- TOPBAR ACTIONS & COMMANDER BADGE -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="hidden lg:flex items-center px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/90 text-[11px] font-mono-code font-bold text-slate-700 tnum" id="liveClock">
+                        {{ gmdate('d-m-Y g:i:s A') }} UTC
+                    </div>
 
-                    <div class="text-right hidden sm:block">
-                        <div class="text-xs font-mono-code font-semibold text-slate-700" id="liveClock"></div>
-                        <div class="text-[10px] font-mono-code text-blue-600 font-bold">NACOC FORENSIC DEPARTMENT</div>
+                    <button
+                        type="button"
+                        onclick="openSuspectReportPreview()"
+                        id="btnSuspectReportPreview"
+                        title="Display and print suspect details, Brief Facts, Charge Description, and associated exhibits"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs shadow-emerald-700/20 transition-colors cursor-pointer shrink-0"
+                    >
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>Print Suspect Report</span>
+                    </button>
+
+                    <div class="hidden xl:flex items-center gap-2.5 pl-2.5 ml-1 border-l border-slate-200">
+                        <div class="text-right">
+                            <div class="text-xs font-extrabold text-slate-900 leading-tight truncate max-w-[140px]">{{ $dgDisplayName }}</div>
+                            <div class="text-[10.5px] font-mono-code font-semibold text-emerald-700">Forensic Head</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-slate-200 border border-slate-300/80 text-slate-800 flex items-center justify-center font-mono-code font-extrabold text-[11px]">
+                            {{ $dgInitials ?: 'DG' }}
+                        </div>
                     </div>
                 </div>
             </header>
 
-            <!-- DASHBOARD BODY CONTAINER -->
-            <main class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- SCROLLABLE WORKSPACE -->
+            <main class="flex-1 overflow-y-auto px-4 sm:px-6 pb-5 space-y-4">
 
                 @include('partials.flash')
-
-
 
                 @php
                     $datasetCases = $allCases ?? \App\Models\ForensicCase::allCases();
@@ -204,162 +267,130 @@
                     })->count();
                 @endphp
 
-                <!-- KPI STAT METRICS CARDS -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- CARD 1 -->
-                    <div class="glass-panel-white p-5 rounded-2xl transition-all shadow-sm">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider font-mono-code">Directorate Cases</span>
-                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 01-2-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <!-- EXECUTIVE OVERVIEW & 4-COLUMN KPI STRIP (STATIC / STICKY ON SCROLL) -->
+                <div class="sticky top-0 z-40 bg-[#F4F6F8] pt-5 pb-2">
+                <section aria-label="Directorate Case Overview" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 sm:px-6 bg-slate-100 border-b border-slate-200 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div class="text-[10.5px] font-mono-code font-bold uppercase tracking-widest text-emerald-700">
+                                Forensic Department Case Overview
                             </div>
+                            <p class="text-xs text-slate-600">
+                                Directorate oversight of case dossiers, evidence packages, unit workflows, laboratory screenings, and certified findings reports.
+                            </p>
                         </div>
-                        <div class="text-3xl font-black text-slate-900 font-mono-code" id="statTotalCases">{{ number_format($totalCasesCount) }}</div>
-                        <div class="flex items-center text-[11px] text-emerald-600 mt-2 font-bold">
-                            Across All Specialized Units
-                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-[10.5px] font-mono-code font-bold text-emerald-800 shrink-0 self-start sm:self-auto">
+                            FORENSIC DIRECTORATE COMMAND
+                        </span>
                     </div>
 
-                    <!-- CARD 2 -->
-                    <div class="glass-panel-white p-5 rounded-2xl transition-all shadow-sm">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider font-mono-code">Active Investigations</span>
-                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-slate-200/70">
+                        <!-- KPI 1: DIRECTORATE CASES -->
+                        <button type="button"
+                                onclick="filterStatus('ALL')"
+                                class="p-4 sm:px-6 text-left hover:bg-slate-50/90 transition-colors group">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10.5px] font-mono-code font-bold uppercase tracking-wider text-slate-500 group-hover:text-slate-800">Directorate Cases</span>
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                </span>
                             </div>
-                        </div>
-                        <div class="text-3xl font-black text-amber-600 font-mono-code" id="statActiveCases">{{ number_format($activeInvestigationsCount) }}</div>
-                        <div class="flex items-center text-[11px] text-amber-700 mt-2 font-semibold">
-                            Ongoing Operational Cases
-                        </div>
-                    </div>
+                            <div id="statTotalCases" class="text-2xl font-extrabold text-slate-900 tnum mt-1.5">{{ number_format($totalCasesCount) }}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Across all 4 specialized units</div>
+                        </button>
 
-                    <!-- CARD 3 -->
-                    <div class="glass-panel-white p-5 rounded-2xl transition-all shadow-sm">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider font-mono-code">Vault Evidence Integrity</span>
-                            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <!-- KPI 2: ACTIVE INVESTIGATIONS -->
+                        <button type="button"
+                                onclick="filterStatus('Under Investigation')"
+                                class="p-4 sm:px-6 text-left hover:bg-amber-50/40 transition-colors group">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10.5px] font-mono-code font-bold uppercase tracking-wider text-amber-800">Active Investigations</span>
+                                <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                </span>
                             </div>
-                        </div>
-                        <div class="text-3xl font-black text-indigo-600 font-mono-code" id="statVaultItems">{{ number_format($vaultItemsCount) }}</div>
-                        <div class="flex items-center text-[11px] text-emerald-600 mt-2 font-bold">
-                            100% Chain Integrity Verified
-                        </div>
-                    </div>
+                            <div id="statActiveCases" class="text-2xl font-extrabold text-slate-900 tnum mt-1.5">{{ number_format($activeInvestigationsCount) }}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Ongoing operational dockets</div>
+                        </button>
 
-                    <!-- CARD 4 -->
-                    <div class="glass-panel-white p-5 rounded-2xl transition-all shadow-sm">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider font-mono-code">Court Certified / Ready</span>
-                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <!-- KPI 3: VAULT EVIDENCE INTEGRITY -->
+                        <button type="button"
+                                onclick="filterStatus('Vault Storage')"
+                                class="p-4 sm:px-6 text-left hover:bg-indigo-50/40 transition-colors group">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10.5px] font-mono-code font-bold uppercase tracking-wider text-indigo-800">Vault Exhibits Logged</span>
+                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                </span>
                             </div>
-                        </div>
-                        <div class="text-3xl font-black text-emerald-600 font-mono-code" id="statCourtReady">{{ number_format($courtReadyCount) }}</div>
-                        <div class="flex items-center text-[11px] text-emerald-700 mt-2 font-semibold">
-                            Completed Case Dossiers
-                        </div>
+                            <div id="statVaultItems" class="text-2xl font-extrabold text-slate-900 tnum mt-1.5">{{ number_format($vaultItemsCount) }}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">100% chain integrity verified</div>
+                        </button>
+
+                        <!-- KPI 4: COURT CERTIFIED / READY -->
+                        <button type="button"
+                                onclick="filterStatus('ALL')"
+                                class="p-4 sm:px-6 text-left hover:bg-emerald-50/40 transition-colors group">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10.5px] font-mono-code font-bold uppercase tracking-wider text-emerald-700">Court Certified / Ready</span>
+                                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
+                            </div>
+                            <div id="statCourtReady" class="text-2xl font-extrabold text-slate-900 tnum mt-1.5">{{ number_format($courtReadyCount) }}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Completed &amp; approved dockets</div>
+                        </button>
                     </div>
+                </section>
                 </div>
 
-                <!-- CASE REGISTER MAIN PANEL -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-0">
-                    
-                    <!-- HEADER & TOOLBAR -->
-                    <div class="p-6 bg-slate-50 border-b border-slate-200 space-y-4">
-                        
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                            <div>
-                                <span class="text-[10px] font-bold font-mono-code text-blue-600 uppercase tracking-wider">CASE REGISTER</span>
-                                <h3 class="font-black text-slate-900 text-lg">Forensic Department Case Register</h3>
-                                <p class="text-xs text-slate-600 mt-0.5 font-medium">Department oversight of case dossiers, evidence packages, unit workflows, and findings reports</p>
-                            </div>
-                            
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-wrap">
-                                <!-- DATE RANGE FILTER -->
-                                <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                <!-- CASE REGISTRY & DIRECTORY TABLE CARD -->
+                <section aria-label="Case Registry Table" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+
+                    <!-- UNIFIED FILTER TOOLBAR -->
+                    <div class="border-b border-slate-200/80 divide-y divide-slate-100">
+
+                        <!-- ROW 1: INLINE SEARCH + VISIBLE COUNTER -->
+                        @php
+                            $currentStatusParam = (string) request('status', ($status ?? 'ALL'));
+                            if (trim($currentStatusParam) === '') {
+                                $currentStatusParam = 'ALL';
+                            }
+                            $isVaultStatusInit = str_contains(strtolower($currentStatusParam), 'vault');
+                        @endphp
+                        <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="relative flex-1 sm:max-w-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                     </svg>
-                                    <div class="flex items-center gap-1">
-                                        <label for="caseDateFrom" class="text-[10px] font-bold text-slate-500 uppercase font-mono-code">From:</label>
-                                        <input 
-                                            type="date" 
-                                            id="caseDateFrom" 
-                                            name="date_from" 
-                                            value="{{ request('date_from', $dateFrom ?? '') }}" 
-                                            onchange="filterCases()"
-                                            class="text-xs text-slate-800 bg-transparent border-none focus:outline-none focus:ring-0 p-0 font-mono-code cursor-pointer"
-                                            title="Filter from date"
-                                        >
-                                    </div>
-                                    <span class="text-slate-300 mx-0.5">&ndash;</span>
-                                    <div class="flex items-center gap-1">
-                                        <label for="caseDateTo" class="text-[10px] font-bold text-slate-500 uppercase font-mono-code">To:</label>
-                                        <input 
-                                            type="date" 
-                                            id="caseDateTo" 
-                                            name="date_to" 
-                                            value="{{ request('date_to', $dateTo ?? '') }}" 
-                                            onchange="filterCases()"
-                                            class="text-xs text-slate-800 bg-transparent border-none focus:outline-none focus:ring-0 p-0 font-mono-code cursor-pointer"
-                                            title="Filter to date"
-                                        >
-                                    </div>
-                                    <button 
-                                        type="button" 
-                                        onclick="clearDateFilter()" 
-                                        title="Reset date filter" 
-                                        id="clearDateFilterBtn"
-                                        class="ml-1 text-[11px] font-bold text-slate-400 hover:text-rose-600 transition-colors p-0.5"
-                                    >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                        </svg>
-                                    </button>
                                 </div>
-
-                                <!-- LIVE SEARCH FIELD -->
-                                <div class="w-full sm:w-64 md:w-72 relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                        </svg>
-                                    </div>
-                                    <input 
-                                        type="text" 
-                                        id="caseSearchInput" 
-                                        name="search"
-                                        value="{{ request('search') }}"
-                                        onkeyup="filterCases()"
-                                        placeholder="Search case ref, evidence, officer..." 
-                                        class="w-full pl-10 pr-4 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 font-mono-code focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all shadow-2xs"
-                                    >
-                                </div>
-
-                                <!-- PRINT SUSPECT REPORT BUTTON -->
-                                <button 
-                                    type="button" 
-                                    onclick="openSuspectReportPreview()" 
-                                    id="btnSuspectReportPreview"
-                                    title="Display and print suspect details, Brief Facts, Charge Description, and associated exhibits"
-                                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold font-mono-code transition-all shadow-2xs hover:shadow active:scale-95 cursor-pointer shrink-0"
+                                <input
+                                    type="text"
+                                    id="caseSearchInput"
+                                    name="search"
+                                    value="{{ request('search') }}"
+                                    onkeyup="filterCases()"
+                                    placeholder="Search Case #, Suspect Name, Officer..."
+                                    class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono-code text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 transition-colors placeholder:text-slate-400"
                                 >
-                                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                                    </svg>
-                                    <span class="text-white">Print Suspect Report</span>
-                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0 text-[11px] font-mono-code">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-900 font-bold whitespace-nowrap tnum">
+                                    Showing <span id="visibleCaseCount">{{ method_exists($cases, 'count') ? $cases->count() : count($cases) }}</span> of <span id="totalCaseCount">{{ method_exists($cases, 'total') ? $cases->total() : count($datasetCases) }}</span>
+                                </span>
+                                <span id="activeFilterBadge" class="hidden text-[10px] text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md font-bold">
+                                    Filtered
+                                </span>
                             </div>
                         </div>
 
-                        <!-- UNIT & STATUS TABS ROW -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
-                            
+                        <!-- ROW 2: UNIT FILTER TABS + DATE RANGE + STATUS BADGES -->
+                        <div class="px-4 py-3 sm:px-5 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-xs">
                             <!-- UNIT TABS -->
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[11px] font-bold text-slate-700 mr-1 uppercase font-mono-code">Unit:</span>
+                                <span class="text-[10.5px] font-mono-code font-bold uppercase tracking-wider text-slate-500 mr-1">Unit:</span>
                                 <button type="button" onclick="filterUnit('ALL', this)" class="filter-tab-btn active-tab unit-tab">All 4 Units</button>
                                 <button type="button" onclick="filterUnit('Crime Scene Support', this)" class="filter-tab-btn unit-tab">Crime Scene Support</button>
                                 <button type="button" onclick="filterUnit('Evidence Management', this)" class="filter-tab-btn unit-tab">Evidence Management</button>
@@ -367,47 +398,55 @@
                                 <button type="button" onclick="filterUnit('Digital & Physical Forensics', this)" class="filter-tab-btn unit-tab">Digital &amp; Physical</button>
                             </div>
 
-                            <!-- STATUS TABS -->
-                            @php
-                                $currentStatusParam = (string) request('status', ($status ?? 'ALL'));
-                                if (trim($currentStatusParam) === '') {
-                                    $currentStatusParam = 'ALL';
-                                }
-                                $isVaultStatusInit = str_contains(strtolower($currentStatusParam), 'vault');
-                                $isLabStatusInit = str_contains(strtolower($currentStatusParam), 'lab');
-                                $isUnderInvStatusInit = str_contains(strtolower($currentStatusParam), 'investigat');
-                                $isAllStatusInit = !$isVaultStatusInit && !$isLabStatusInit && !$isUnderInvStatusInit;
-                            @endphp
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[11px] font-bold text-slate-700 mr-1 uppercase font-mono-code">Status:</span>
-                                <button type="button" onclick="filterStatus('ALL', this)" class="filter-tab-btn {{ $isAllStatusInit ? 'active-tab' : '' }} status-tab">All Statuses</button>
-                                <button type="button" onclick="filterStatus('Under Investigation', this)" class="filter-tab-btn {{ $isUnderInvStatusInit ? 'active-tab' : '' }} status-tab">Under Investigation</button>
-                                <button type="button" onclick="filterStatus('Vault Storage', this)" class="filter-tab-btn {{ $isVaultStatusInit ? 'active-tab' : '' }} status-tab">Vault Storage</button>
-                                <button type="button" onclick="filterStatus('Lab Analysis', this)" class="filter-tab-btn {{ $isLabStatusInit ? 'active-tab' : '' }} status-tab">Lab Testing</button>
-                            </div>
-                        </div>
-                    </div>
+                            <!-- DATE RANGE + CONTEXT BADGES -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1">
+                                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    <label for="caseDateFrom" class="text-[10px] font-bold text-slate-500 uppercase font-mono-code">From</label>
+                                    <input
+                                        type="date"
+                                        id="caseDateFrom"
+                                        name="date_from"
+                                        value="{{ request('date_from', $dateFrom ?? '') }}"
+                                        onchange="filterCases()"
+                                        class="text-xs text-slate-800 bg-transparent border-none focus:outline-none focus:ring-0 p-0 font-mono-code cursor-pointer"
+                                        title="Filter from date"
+                                    >
+                                    <span class="text-slate-300">&ndash;</span>
+                                    <label for="caseDateTo" class="text-[10px] font-bold text-slate-500 uppercase font-mono-code">To</label>
+                                    <input
+                                        type="date"
+                                        id="caseDateTo"
+                                        name="date_to"
+                                        value="{{ request('date_to', $dateTo ?? '') }}"
+                                        onchange="filterCases()"
+                                        class="text-xs text-slate-800 bg-transparent border-none focus:outline-none focus:ring-0 p-0 font-mono-code cursor-pointer"
+                                        title="Filter to date"
+                                    >
+                                    <button
+                                        type="button"
+                                        onclick="clearDateFilter()"
+                                        title="Reset date filter"
+                                        id="clearDateFilterBtn"
+                                        class="ml-1 text-[11px] font-bold text-slate-400 hover:text-rose-600 transition-colors p-0.5 cursor-pointer"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
 
-                    <!-- SEARCH COUNTER BANNER -->
-                    <div class="px-6 py-2.5 bg-slate-100/70 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600 font-mono-code">
-                        <div>
-                            Displaying <span id="visibleCaseCount" class="font-extrabold text-slate-900">{{ method_exists($cases, 'count') ? $cases->count() : count($cases) }}</span> of <span id="totalCaseCount" class="font-extrabold text-slate-900">{{ method_exists($cases, 'total') ? $cases->total() : count($datasetCases) }}</span> case register dockets
-                        </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <div id="dateFilterBadge" class="{{ (!empty($dateFrom) || !empty($dateTo)) ? '' : 'hidden' }} text-[10px] text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded font-bold flex items-center gap-1">
-                                <svg class="w-3 h-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span id="dateFilterBadgeText">Date Filter Active</span>
-                            </div>
-                            <div id="vaultFilterBadge" class="{{ $isVaultStatusInit ? '' : 'hidden' }} text-[10px] text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded font-bold flex items-center gap-1">
-                                <svg class="w-3 h-3 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                <span>Vault Storage: Displaying All Logged Exhibits in Custody</span>
-                            </div>
-                            <div id="labFilterBadge" class="hidden text-[10px] text-rose-700 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded font-bold flex items-center gap-1">
-                                <svg class="w-3 h-3 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
-                                <span>Lab Testing: Preliminary Exhibit Analysis Reports Active</span>
-                            </div>
-                            <div id="activeFilterBadge" class="hidden text-[10px] text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded font-bold">
-                                Filtered Active
+                                <div id="dateFilterBadge" class="{{ (!empty($dateFrom) || !empty($dateTo)) ? '' : 'hidden' }} text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md font-bold flex items-center gap-1 font-mono-code">
+                                    <span id="dateFilterBadgeText">Date Filter Active</span>
+                                </div>
+                                <div id="vaultFilterBadge" class="{{ $isVaultStatusInit ? '' : 'hidden' }} text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md font-bold flex items-center gap-1 font-mono-code">
+                                    <span>Vault Storage Active</span>
+                                </div>
+                                <div id="labFilterBadge" class="hidden text-[10px] text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md font-bold flex items-center gap-1 font-mono-code">
+                                    <span>Lab Testing Reports Active</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -416,89 +455,91 @@
                     <div id="headCasesTableContainer">
                         @include('Forensic_Head.partials.cases_table')
                     </div>
-                </div>
+                </section>
 
             </main>
         </div>
     </div>
 
     <!-- DIRECTOR DOSSIER INSPECTION MODAL -->
-    <div id="inspectModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-300 shadow-2xl max-w-2xl w-full p-6 space-y-5 relative">
-            <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+    <div id="inspectModal" class="hidden fixed inset-0 z-50 bg-[#060d1c]/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden relative">
+            <div class="bg-[#060d1c] text-white px-6 py-4 flex items-start justify-between">
                 <div>
                     <div class="flex items-center space-x-2 mb-1">
-                        <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-mono-code font-bold text-[10px] uppercase">DOSSIER REVIEW</span>
-                        <span class="text-xs text-slate-400">&bull;</span>
-                        <span class="text-xs font-mono-code font-bold text-slate-600" id="modalCaseRef">FSD-2026-8842</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-mono-code font-bold text-[10px] uppercase tracking-wider">DOSSIER REVIEW</span>
+                        <span class="text-xs text-slate-500">&bull;</span>
+                        <span class="text-xs font-mono-code font-bold text-amber-300" id="modalCaseRef">FSD-2026-8842</span>
                     </div>
-                    <h3 class="text-xl font-black text-slate-900" id="modalCaseTitle">Suspected Organic Powder Specimen</h3>
+                    <h3 class="text-lg font-extrabold text-white tracking-tight" id="modalCaseTitle">Suspected Organic Powder Specimen</h3>
                 </div>
-                <button onclick="closeInspectModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold p-1">&times;</button>
+                <button onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold p-1 leading-none cursor-pointer">&times;</button>
             </div>
 
-            <!-- INTEGRITY BADGE BANNER -->
-            <div class="bg-slate-900 text-white p-4 rounded-xl space-y-2 font-mono-code">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-emerald-400 font-bold flex items-center gap-1.5">
-                        CHAIN INTEGRITY: 100% VERIFIED &amp; TAMPER-FREE
-                    </span>
-                    <span id="modalCaseStatusBadge" class="status-badge status-done">Under Investigation</span>
+            <div class="p-6 space-y-5">
+                <!-- INTEGRITY BADGE BANNER -->
+                <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1.5 font-mono-code border border-slate-800">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+                            CHAIN INTEGRITY: 100% VERIFIED &amp; TAMPER-FREE
+                        </span>
+                        <span id="modalCaseStatusBadge" class="status-badge status-done">Under Investigation</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300 truncate">
+                        DIRECTORATE HASH: <span id="modalCaseHash" class="text-blue-400 font-bold">SHA256:8f4b2c19904a77e8b912cd319f00192a83f</span>
+                    </div>
                 </div>
-                <div class="text-[11px] text-slate-300 truncate">
-                    DIRECTORATE HASH: <span id="modalCaseHash" class="text-blue-400 font-bold">SHA256:8f4b2c19904a77e8b912cd319f00192a83f</span>
-                </div>
-            </div>
 
-            <!-- GRID METADATA -->
-            <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Assigned Division</div>
-                    <div class="font-bold text-blue-700 mt-0.5" id="modalUnit">Evidence Management</div>
+                <!-- GRID METADATA -->
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Assigned Division</div>
+                        <div class="font-bold text-slate-900 mt-0.5" id="modalUnit">Evidence Management</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Unit Head Officer</div>
+                        <div class="font-bold text-slate-900 mt-0.5" id="modalUnitHead">N/A</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Lead Handling Officer</div>
+                        <div class="font-bold text-slate-900 mt-0.5" id="modalOfficer">N/A</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Timestamp</div>
+                        <div class="font-bold text-slate-800 font-mono-code mt-0.5" id="modalDate">08-09-2026 10:15</div>
+                    </div>
                 </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Unit Head Officer</div>
-                    <div class="font-bold text-slate-900 mt-0.5" id="modalUnitHead">N/A</div>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Lead Handling Officer</div>
-                    <div class="font-bold text-slate-900 mt-0.5" id="modalOfficer">N/A</div>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div class="text-[10px] text-slate-500 font-bold font-mono-code uppercase">Timestamp</div>
-                    <div class="font-bold text-slate-800 font-mono-code mt-0.5" id="modalDate">2026-09-08 10:15</div>
-                </div>
-            </div>
 
-            <!-- Exhibits & Location Details -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div class="flex items-center justify-between text-xs font-mono-code">
-                    <span class="font-bold text-slate-700 uppercase text-[10px]">Exhibits & Vault Custody:</span>
-                    <span id="modalLocation" class="text-indigo-600 font-bold">NACOC Central Vault Safe A-01</span>
+                <!-- Exhibits & Location Details -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-mono-code">
+                        <span class="font-bold text-slate-700 uppercase text-[10px]">Exhibits &amp; Vault Custody:</span>
+                        <span id="modalLocation" class="text-indigo-700 font-bold">NACOC Central Vault Safe A-01</span>
+                    </div>
+                    <div id="modalExhibits" class="text-xs text-slate-800 font-medium">Logged Exhibits &amp; Sealed Dossier</div>
                 </div>
-                <div id="modalExhibits" class="text-xs text-slate-800 font-medium">Logged Exhibits & Sealed Dossier</div>
-            </div>
 
-            <!-- Full Description / Notes -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Case Notes & Findings Summary</div>
-                <div id="modalDescription" class="text-xs text-slate-700 leading-relaxed font-normal">
-                    Directorate Authorized Case File with verified evidence chain, forensic analysis docket, and officer signatures.
+                <!-- Full Description / Notes -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Case Notes &amp; Findings Summary</div>
+                    <div id="modalDescription" class="text-xs text-slate-700 leading-relaxed font-normal">
+                        Directorate Authorized Case File with verified evidence chain, forensic analysis docket, and officer signatures.
+                    </div>
                 </div>
-            </div>
 
-            <!-- MODAL ACTIONS -->
-            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
-                <button onclick="closeInspectModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition-all cursor-pointer">Close Review</button>
-                <div class="flex items-center space-x-3">
-                    <a id="modalPreliminaryPdfLink" href="#" target="_blank" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold rounded-xl border border-rose-300 shadow-sm flex items-center gap-1.5 transition-all text-decoration-none">
-                        <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
-                        Preliminary Report (PDF)
-                    </a>
-                    <a id="modalViewDossierLink" href="#" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold rounded-xl shadow-md border-none flex items-center gap-1.5 transition-all text-decoration-none">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                        Open Full Review
-                    </a>
+                <!-- MODAL ACTIONS -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                    <button onclick="closeInspectModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition-all cursor-pointer">Close Review</button>
+                    <div class="flex items-center space-x-3">
+                        <a id="modalPreliminaryPdfLink" href="#" target="_blank" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold rounded-xl border border-rose-300 shadow-sm flex items-center gap-1.5 transition-all text-decoration-none">
+                            <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+                            Preliminary Report (PDF)
+                        </a>
+                        <a id="modalViewDossierLink" href="#" class="px-4 py-2.5 bg-[#060d1c] hover:bg-[#132238] text-white text-xs font-extrabold rounded-xl shadow-md border-none flex items-center gap-1.5 transition-all text-decoration-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            Open Full Review
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -506,16 +547,19 @@
 
     <!-- JAVASCRIPT LOGIC -->
     <script src="{{ asset('js/ajax-table.js') }}"></script>
+    @include('partials.date_format_js')
     <script>
         let currentUnitFilter = 'ALL';
         let currentStatusFilter = @json($currentStatusParam);
         let activeInspectRef = null;
 
         function updateClock() {
-            const now = new Date();
-            const utcString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
             const clockEl = document.getElementById('liveClock');
-            if (clockEl) clockEl.innerText = utcString;
+            if (clockEl && typeof window.nacocFormatDateDmy === 'function') {
+                const now = new Date();
+                const utcIso = now.toISOString().replace('T', ' ').substring(0, 19);
+                clockEl.innerText = window.nacocFormatDateDmy(utcIso) + ' UTC';
+            }
         }
         setInterval(updateClock, 1000);
         updateClock();
@@ -932,7 +976,7 @@
             document.getElementById('modalLocation').innerText = location || 'NACOC Central Vault';
             document.getElementById('modalExhibits').innerText = exhibits || 'Exhibits Logged';
             document.getElementById('modalDescription').innerText = desc || 'Directorate Authorized Forensic Case File.';
-            document.getElementById('modalDate').innerText = date || new Date().toISOString().slice(0, 16).replace('T', ' ');
+            document.getElementById('modalDate').innerText = window.nacocFormatDateDmy(date || new Date().toISOString().slice(0, 16).replace('T', ' '));
             
             const hashStr = 'SHA256:' + (ref.replace(/[^A-Z0-9]/g, '') + '8f4b2c19904a77e8b912cd319f00192a83f').toLowerCase().slice(0, 32);
             document.getElementById('modalCaseHash').innerText = hashStr;
@@ -1047,270 +1091,42 @@
                 if (totalCountEl) totalCountEl.innerText = cases.length;
 
                 const searchInput = (document.getElementById('caseSearchInput')?.value || '').toLowerCase().trim();
-                const isFiltered = searchInput || currentUnitFilter !== 'ALL' || currentStatusFilter !== 'ALL';
+                const dateFrom = (document.getElementById('caseDateFrom')?.value || '').trim();
+                const dateTo = (document.getElementById('caseDateTo')?.value || '').trim();
+                const isFiltered = searchInput || currentUnitFilter !== 'ALL' || currentStatusFilter !== 'ALL' || dateFrom || dateTo;
 
                 // If user is actively searching or filtering, do not overwrite the filtered DOM table
                 if (isFiltered) {
                     return;
                 }
 
-                const tbody = document.getElementById('casesTableBody');
-                if (!tbody) return;
+                // Refresh the table using the canonical server-rendered DG.partials.cases_table partial
+                // so the table always maintains a single consistent style.
+                const container = document.getElementById('headCasesTableContainer');
+                if (!container) return;
 
-                let html = '';
-                if (cases.length === 0) {
-                    html = `<tr><td colspan="6" class="py-12 text-center text-slate-500 font-mono-code text-xs"><div class="flex flex-col items-center justify-center space-y-2"><svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p class="font-bold text-slate-700">No case register dockets found</p></div></td></tr>`;
-                } else {
-                    cases.forEach(c => {
-                        const isApproved = ['Approved', 'Authorized', 'Court Ready', 'Completed'].includes(c.status);
+                const tableRes = await fetch(window.location.href, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'text/html'
+                    },
+                    credentials: 'same-origin',
+                    signal: controller ? controller.signal : undefined
+                });
+                if (!tableRes.ok) return;
 
-                        const priorityClass = (c.priority || '').toUpperCase() === 'CRITICAL'
-                            ? 'bg-red-100 text-red-700 border-red-200'
-                            : ((c.priority || '').toUpperCase() === 'HIGH' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-300');
-
-                        const createdDate = c.created_at ? c.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10);
-
-                        let statusBadge = '';
-                        if (isApproved) {
-                            statusBadge = `<span class="status-badge status-done" id="status-${c.case_number}">
-                                <svg class="w-3 h-3 mr-1 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                ${c.status || 'Completed'}
-                            </span>`;
-                        } else if (c.status === 'Declined') {
-                            statusBadge = `<span class="status-badge status-declined" id="status-${c.case_number}">
-                                Declined
-                            </span>`;
-                        } else {
-                            statusBadge = `<span class="status-badge status-await" id="status-${c.case_number}">
-                                ${c.status || 'Under Investigation'}
-                            </span>`;
-                        }
-
-                        const suspectDisplayName = c.suspect_name || (c.docket_data?.full_name ? c.docket_data.full_name : 'Unnamed Suspect');
-                        const suspectAlias = c.suspect_alias || (c.docket_data ? c.docket_data.suspect_alias : null) || 'N/A';
-
-                        let frontPic = c.mugshot_front || (c.docket_data?.mugshot_front || c.docket_data?.mugshots?.front || null);
-                        if (!frontPic) {
-                            let evPhotos = c.evidence_photos || (c.docket_data ? c.docket_data.evidence_photos : null);
-                            if (evPhotos) {
-                                let evArr = [];
-                                if (Array.isArray(evPhotos)) evArr = evPhotos;
-                                else if (typeof evPhotos === 'string') {
-                                    try { evArr = JSON.parse(evPhotos); } catch(e) { evArr = [evPhotos]; }
-                                }
-                                if (evArr && evArr.length > 0 && evArr[0]) { frontPic = evArr[0]; }
-                            }
-                        }
-
-                        let suspectsList = [];
-                        if (Array.isArray(c.suspects_list) && c.suspects_list.length > 0) {
-                            suspectsList = c.suspects_list.filter(s => s && s.suspect_name);
-                        }
-                        if (suspectsList.length === 0) {
-                            let dData = c.docket_data;
-                            if (typeof dData === 'string') {
-                                try { dData = JSON.parse(dData); } catch(e) { dData = {}; }
-                            }
-                            if (dData && Array.isArray(dData.suspects) && dData.suspects.length > 0) {
-                                suspectsList = dData.suspects.filter(s => s && s.suspect_name);
-                            }
-                        }
-                        if (suspectsList.length === 0 && c.suspect_name && c.suspect_name.includes(',')) {
-                            const parts = c.suspect_name.split(',').map(p => p.trim()).filter(Boolean);
-                            if (parts.length > 1) {
-                                suspectsList = parts.map((pName, pIdx) => ({
-                                    suspect_name: pName,
-                                    suspect_alias: pIdx === 0 ? suspectAlias : 'N/A',
-                                    mugshot_front: pIdx === 0 ? frontPic : null,
-                                    is_associate: pIdx > 0,
-                                    role: pIdx === 0 ? 'Primary Suspect' : 'Co-Suspect'
-                                }));
-                            }
-                        }
-                        if (suspectsList.length === 0) {
-                            suspectsList = [{
-                                suspect_name: suspectDisplayName,
-                                suspect_alias: suspectAlias,
-                                mugshot_front: frontPic,
-                                is_associate: false
-                            }];
-                        }
-
-                        let avatarsGroupHtml = '';
-                        let aliasArray = [];
-
-                        suspectsList.forEach((sItem, sIdx) => {
-                            const sName = sItem.suspect_name || `Suspect #${sIdx + 1}`;
-                            const sAlias = sItem.suspect_alias || 'N/A';
-                            if (sAlias !== 'N/A' && !aliasArray.includes(sAlias)) {
-                                aliasArray.push(sAlias);
-                            }
-                            let sPic = sItem.mugshot_front || (sIdx === 0 ? frontPic : null);
-                            if (sPic && !sPic.startsWith('data:') && !sPic.startsWith('http://') && !sPic.startsWith('https://')) {
-                                if (!sPic.startsWith('/')) sPic = '/' + sPic;
-                            }
-                            const isAssoc = sItem.is_associate || (sItem.association_role && sItem.association_role.toLowerCase() !== 'primary suspect');
-
-                            let imgTag = sPic
-                                ? `<img src="${sPic}" alt="${sName.replace(/"/g, '&quot;')}" class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-110">`
-                                : `<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`;
-
-                            let assocBadge = isAssoc
-                                ? `<span class="absolute -top-0.5 left-1/2 -translate-x-1/2 z-30 w-4 h-4 bg-amber-500 border border-white rounded-full flex items-center justify-center text-[8.5px] font-black text-white shadow-xs font-mono-code" title="Associate Suspect">A</span>`
-                                : '';
-
-                            avatarsGroupHtml += `
-                                <div class="suspect-avatar-trigger cursor-pointer shrink-0 relative group pt-1.5 pb-0.5" 
-                                     style="z-index: ${10 + sIdx};"
-                                     data-name="${sName.replace(/"/g, '&quot;')}" 
-                                     data-alias="${sAlias.replace(/"/g, '&quot;')}" 
-                                     data-pic="${sPic ? sPic.replace(/"/g, '&quot;') : ''}" 
-                                     data-ref="${c.case_number}" 
-                                     data-priority="${(c.priority || 'HIGH').toUpperCase()}"
-                                     title="${sName.replace(/"/g, '&quot;')} ${sAlias !== 'N/A' ? '(' + sAlias.replace(/"/g, '&quot;') + ')' : ''}">
-                                    ${assocBadge}
-                                    <div class="w-10 h-10 rounded-full bg-slate-100 ring-2 ring-red-500 shadow-sm flex items-center justify-center font-bold text-slate-700 text-xs overflow-hidden group-hover:ring-2 group-hover:ring-blue-500 group-hover:z-40 transition-all duration-200">
-                                        ${imgTag}
-                                    </div>
-                                </div>
-                            `;
-                        });
-
-                        const aliasStr = aliasArray.length > 0 ? aliasArray.join(', ') : suspectAlias;
-                        const stackClass = suspectsList.length > 1 ? '-space-x-3.5 hover:space-x-1 transition-all duration-300' : '';
-
-                        let suspectsNamesHtml = '';
-                        if (suspectsList.length > 1) {
-                            suspectsNamesHtml = `
-                                <div class="space-y-1">
-                                    ${suspectsList.map((sItem, sIdx) => {
-                                        const sName = sItem.suspect_name || `Suspect #${sIdx + 1}`;
-                                        const roleStr = (sItem.association_role || sItem.role || '').toLowerCase();
-                                        const isAssoc = sItem.is_associate || (roleStr && roleStr !== 'primary suspect') || sIdx > 0;
-                                        const badgeLabel = roleStr.includes('co-suspect')
-                                            ? 'CO-SUSPECT'
-                                            : (isAssoc ? 'CO/ASSOC' : 'PRIMARY');
-                                        const badgeClass = isAssoc
-                                            ? 'bg-amber-100 text-amber-800 border-amber-300'
-                                            : 'bg-blue-100 text-blue-800 border-blue-300';
-                                        return `
-                                            <div class="flex items-center gap-1.5 leading-tight">
-                                                <span class="font-extrabold text-xs ${isAssoc ? 'text-slate-800' : 'text-slate-950 font-black'} truncate max-w-[170px]" title="${sName.replace(/"/g, '&quot;')}">
-                                                    ${sName}
-                                                </span>
-                                                <span class="px-1.5 py-0.2 rounded text-[8px] font-mono-code font-extrabold ${badgeClass} border shrink-0">${badgeLabel}</span>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                                ${aliasStr && aliasStr !== 'N/A' ? `
-                                    <div class="text-[10px] text-slate-500 font-mono-code mt-0.5 truncate max-w-[200px]">
-                                        <span class="text-slate-400">ALIAS:</span> ${aliasStr}
-                                    </div>
-                                ` : ''}
-                            `;
-                        } else {
-                            suspectsNamesHtml = `
-                                <div class="font-bold text-slate-900 text-xs leading-tight truncate max-w-[180px]" title="${suspectDisplayName.replace(/"/g, '&quot;')}">${suspectDisplayName}</div>
-                                <div class="text-[10px] text-slate-500 font-mono-code mt-0.5 truncate max-w-[180px]"><span class="text-slate-400">ALIAS:</span> ${aliasStr}</div>
-                            `;
-                        }
-
-                        let suspectDispHtml = '';
-                        const sDispList = (Array.isArray(c.suspects_list) && c.suspects_list.length > 0) ? c.suspects_list : suspectsList;
-                        if (sDispList && sDispList.length > 0) {
-                            suspectDispHtml = '<div class="space-y-1">';
-                            sDispList.forEach(sObj => {
-                                const dVal = sObj.suspect_disposition || 'Active — Under Investigation';
-                                const dReason = sObj.disposition_reason || '';
-                                let dBadge = 'bg-slate-100 text-slate-700 border-slate-300';
-                                if (dVal.includes('Cleared')) dBadge = 'bg-emerald-100 text-emerald-800 border-emerald-300';
-                                else if (dVal.includes('Released')) dBadge = 'bg-blue-100 text-blue-800 border-blue-300';
-                                else if (dVal.includes('Reclassified')) dBadge = 'bg-purple-100 text-purple-800 border-purple-300';
-                                else if (dVal.includes('Referred')) dBadge = 'bg-amber-100 text-amber-800 border-amber-300';
-
-                                const sName = (sObj.suspect_name || '').replace(/"/g, '&quot;');
-                                const namePrefix = sDispList.length > 1 ? `<span class="font-extrabold text-slate-900 mr-1">${sName}:</span>` : '';
-                                const titleAttr = dReason ? `Reason: ${dReason.replace(/"/g, '&quot;')}` : dVal.replace(/"/g, '&quot;');
-                                suspectDispHtml += `<div class="flex items-center gap-1.5" title="${titleAttr}">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[9.5px] font-bold font-mono-code border ${dBadge}">
-                                        ${namePrefix}${dVal}
-                                    </span>
-                                </div>`;
-                            });
-                            suspectDispHtml += '</div>';
-                        } else {
-                            suspectDispHtml = `<div class="space-y-1"><div class="flex items-center gap-1.5"><span class="inline-flex items-center px-2 py-0.5 rounded text-[9.5px] font-bold font-mono-code border bg-slate-100 text-slate-700 border-slate-300">Active — Under Investigation</span></div></div>`;
-                        }
-
-                        const cStatVal = c.case_status || 'Under Investigation';
-                        let cStatCls = 'bg-amber-50 text-amber-800 border-amber-300';
-                        if (cStatVal === 'On Remand') cStatCls = 'bg-purple-50 text-purple-800 border-purple-300';
-                        else if (cStatVal === 'On Bail') cStatCls = 'bg-indigo-50 text-indigo-800 border-indigo-300';
-                        else if (cStatVal === 'In Court') cStatCls = 'bg-blue-50 text-blue-800 border-blue-300';
-                        else if (cStatVal === 'Verdict Passed — Imprisoned') cStatCls = 'bg-rose-50 text-rose-800 border-rose-300';
-                        else if (cStatVal === 'Verdict Passed — Acquitted') cStatCls = 'bg-emerald-50 text-emerald-800 border-emerald-300';
-                        else if (cStatVal === 'Case Dismissed') cStatCls = 'bg-slate-100 text-slate-700 border-slate-300';
-                        else if (cStatVal === 'Case Closed') cStatCls = 'bg-slate-800 text-slate-100 border-slate-700';
-
-                        const isDigCase = (c.unit_name && (c.unit_name.toLowerCase().includes('digital') || c.unit_name.toLowerCase().includes('physical') || c.unit_name.toLowerCase().includes('dpf'))) || c.is_digital || c.is_electronic || (c.exhibit_category && c.exhibit_category.toLowerCase().includes('device'));
-
-                        html += `<tr class="table-row-hover transition-colors case-row" data-unit="${c.unit_name || ''}" data-status="${c.status || ''}" data-is-digital="${isDigCase ? '1' : '0'}">
-                            <td class="py-4 px-5 whitespace-nowrap">
-                                <div class="font-extrabold font-mono-code text-blue-600 text-sm">${c.case_number}</div>
-                                <div class="flex items-center space-x-1.5 mt-1">
-                                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${priorityClass}">${(c.priority || 'HIGH').toUpperCase()}</span>
-                                    <span class="text-[10px] text-slate-500 font-mono-code">${createdDate}</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-5">
-                                <div class="font-bold text-slate-900 text-xs">${c.title || 'Untitled Case'}</div>
-                                <div class="text-[10px] text-blue-600 font-mono-code font-semibold mt-0.5">${c.unit_name || 'Forensic Directorate'}</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">${c.holding_facility || c.raid_location || c.seizure_location || c.location || 'NACOC Central Custody Facility'} &bull; ${c.exhibits_summary || 'Exhibits Logged'}</div>
-                            </td>
-                            <td class="py-3.5 px-4">
-                                <div class="flex items-center ${stackClass} shrink-0">
-                                    ${avatarsGroupHtml}
-                                </div>
-                                <div class="min-w-0">
-                                    ${suspectsNamesHtml}
-                                </div>
-                            </td>
-                            <td class="py-4 px-5 whitespace-nowrap">
-                                ${suspectDispHtml}
-                            </td>
-                            <td class="py-4 px-5 text-center whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${cStatCls}">${cStatVal}</span>
-                            </td>
-                            <td class="py-4 px-5 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5 justify-end">
-                                    <button type="button"
-                                            onclick="openSuspectReportPreview('${c.case_number}')"
-                                            title="Print Suspect & Exhibit Report (${c.case_number})"
-                                            aria-label="Print Suspect Report"
-                                            class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 transition-all shadow-2xs hover:scale-105 active:scale-95 cursor-pointer">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                                        </svg>
-                                    </button>
-                                    <a href="/Forensic_Head/cases/${c.case_number}/review"
-                                       title="View Suspect Case File"
-                                       aria-label="View Suspect Case File"
-                                       class="case-review-btn inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 transition-all shadow-2xs hover:scale-105 active:scale-95">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                        </svg>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>`;
-                    });
+                const tableHtml = await tableRes.text();
+                if (tableHtml && tableHtml.includes('casesTable')) {
+                    container.innerHTML = tableHtml;
+                    const meta = container.querySelector('#ajaxTableMeta');
+                    if (meta) {
+                        const visEl = document.getElementById('visibleCaseCount');
+                        const totEl = document.getElementById('totalCaseCount');
+                        if (visEl) visEl.innerText = meta.getAttribute('data-page-count') || '0';
+                        if (totEl) totEl.innerText = meta.getAttribute('data-total-count') || '0';
+                    }
+                    applyClientRowFilters();
                 }
-
-                tbody.innerHTML = html;
-                const visibleCountEl = document.getElementById('visibleCaseCount');
-                if (visibleCountEl) visibleCountEl.innerText = cases.length;
             } catch (e) {
                 // Background polling failure handled silently without console noise
             } finally {

@@ -59,8 +59,8 @@
                 'gender' => $case->gender ?? null,
                 'age' => $case->age ?? null,
                 'ghana_card' => $case->ghana_card ?? null,
-                'investigation_date' => $reportObj->investigation_date ? (string)$reportObj->investigation_date : date('Y-m-d'),
-                'report_date' => $reportObj->created_at ? $reportObj->created_at->format('Y-m-d') : date('Y-m-d'),
+                'investigation_date' => format_date_dmy($reportObj->investigation_date ?: date('Y-m-d'), date('d-m-Y')),
+                'report_date' => format_date_dmy($reportObj->created_at ?: date('Y-m-d'), date('d-m-Y')),
                 'location_post' => $reportObj->location_post ?? ($case->location ?? 'N/A'),
                 'raid_location' => $case->raid_location ?? 'N/A',
                 'submitting_officer' => $case->submitting_officer ?? 'N/A',
@@ -151,7 +151,7 @@
             $diffDays = ($fromTime && $toTime) ? round(abs($toTime - $fromTime) / 86400) + 1 : 0;
             if ($diffDays == 7) {
                 $reportTypeLabel = 'WEEKLY REPORT';
-                $reportScopeDisplay = 'Weekly Range (' . $fromDate . ' to ' . $toDate . ')';
+                $reportScopeDisplay = 'Weekly Range (' . format_date_dmy($fromDate) . ' to ' . format_date_dmy($toDate) . ')';
             } elseif ($fromTime && $toTime && date('Y-m-01', $fromTime) === $fromDate && date('Y-m-t', $fromTime) === $toDate) {
                 $reportTypeLabel = 'MONTHLY REPORT';
                 $reportScopeDisplay = 'Monthly Range (' . date('M Y', $fromTime) . ')';
@@ -160,7 +160,7 @@
                 $reportScopeDisplay = 'Annual Range (' . date('Y', $fromTime) . ')';
             } else {
                 $reportTypeLabel = 'DATE RANGE REPORT';
-                $reportScopeDisplay = 'Date Range (' . $fromDate . ' to ' . $toDate . ')';
+                $reportScopeDisplay = 'Date Range (' . format_date_dmy($fromDate) . ' to ' . format_date_dmy($toDate) . ')';
             }
         } else {
             $reportTypeLabel = 'DATE RANGE REPORT';

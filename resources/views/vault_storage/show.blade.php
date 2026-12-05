@@ -16,7 +16,7 @@
     $unitDisplay = $case->unit_name ?: 'Forensic Department';
     $casePriority = strtoupper($case->priority ?: 'HIGH');
     $holdingFacility = $case->holding_facility ?: 'NACOC Central Custody Facility & Vault';
-    $loggedAt = $case->created_at ? $case->created_at->format('Y-m-d') : date('Y-m-d');
+    $loggedAt = $case->created_at ? $case->created_at->format('d-m-Y') : date('d-m-Y');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -509,7 +509,7 @@
                                 </div>
                                 <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
                                     <div class="text-[10px] text-slate-400 uppercase font-bold">Seizure Date &amp; Time</div>
-                                    <div class="text-slate-800 font-bold mt-0.5 truncate">{{ $ex['seizure_date'] ?? ($ex['date'] ?? 'N/A') }} {{ !empty($ex['seizure_time']) ? ('@ ' . $ex['seizure_time']) : (!empty($ex['time']) ? ('@ ' . $ex['time']) : '') }}</div>
+                                    <div class="text-slate-800 font-bold mt-0.5 truncate">{{ format_date_dmy($ex['seizure_date'] ?? ($ex['date'] ?? null)) }} {{ !empty($ex['seizure_time']) ? ('@ ' . $ex['seizure_time']) : (!empty($ex['time']) ? ('@ ' . $ex['time']) : '') }}</div>
                                 </div>
                                 <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
                                     <div class="text-[10px] text-slate-400 uppercase font-bold">Seizure Location</div>
@@ -1012,7 +1012,7 @@
                                     <div class="grid grid-cols-4 gap-x-3 gap-y-1.5 text-xs text-slate-800 py-1.5">
                                         <div><span class="text-slate-500 uppercase text-[11px] font-black">Packaging:</span> <strong class="text-slate-950 text-sm font-mono-code block break-words">{{ $ex['packaging'] ?? 'Sealed Evidence Bag' }}</strong></div>
                                         <div><span class="text-slate-500 uppercase text-[11px] font-black">Concealment:</span> <strong class="text-slate-950 text-sm font-mono-code block break-words">{{ $ex['concealment'] ?? 'N/A' }}</strong></div>
-                                        <div><span class="text-slate-500 uppercase text-[11px] font-black">Seizure Date:</span> <strong class="text-slate-950 text-sm font-mono-code block break-words">{{ $ex['seizure_date'] ?? ($ex['date'] ?? 'N/A') }}</strong></div>
+                                        <div><span class="text-slate-500 uppercase text-[11px] font-black">Seizure Date:</span> <strong class="text-slate-950 text-sm font-mono-code block break-words">{{ format_date_dmy($ex['seizure_date'] ?? ($ex['date'] ?? null)) }}</strong></div>
                                         <div><span class="text-slate-500 uppercase text-[11px] font-black">Location:</span> <strong class="text-slate-950 text-sm block break-words">{{ $ex['seizure_location'] ?? ($ex['location'] ?? $raidLoc) }}</strong></div>
                                         <div><span class="text-slate-500 uppercase text-[11px] font-black">Seizing Officer:</span> <strong class="text-slate-950 text-sm block break-words">{{ $ex['seizure_officer'] ?? ($ex['officer'] ?? 'Assigned Officer') }}</strong></div>
                                         <div><span class="text-slate-500 uppercase text-[11px] font-black">Investigating Officer:</span> <strong class="text-slate-950 text-sm block break-words">{{ $exInvOff ?: ($ex['investigating_officer'] ?? 'N/A') }}</strong></div>

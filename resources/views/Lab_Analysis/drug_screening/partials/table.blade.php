@@ -92,10 +92,10 @@
                                 'source_label'     => $m->source_label,
                                 'date_started'     => $m->date_started ? $m->date_started->format('d M Y') : '—',
                                 'duration_ongoing' => $m->duration_ongoing ?? '—',
-                                'last_dose_taken'  => $m->last_dose_taken ? $m->last_dose_taken->format('d M Y, H:i') : '—',
+                                'last_dose_taken'  => $m->last_dose_taken ? $m->last_dose_taken->format('d M Y, g:i A') : '—',
                             ];
                         })->values()->toArray(),
-                        'created_at'       => $screening->created_at ? $screening->created_at->format('d M Y, H:i') : 'N/A',
+                        'created_at'       => $screening->created_at ? $screening->created_at->format('d M Y, g:i A') : 'N/A',
                         'mugshot'          => $mugshotUrl,
                         'initials'         => $initials,
                     ];
@@ -268,12 +268,12 @@
                             <button type="button"
                                     onclick="openScreeningModal({{ json_encode($rowModalPayload) }})"
                                     class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 text-[11px] font-bold transition-colors"
-                                    title="View Full Screening Record">
+                                    title="View Full Screening Summary">
                                 <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                 </svg>
-                                <span>Dossier</span>
+                                <span>Summary</span>
                             </button>
 
                             <a href="{{ $screeningPdfBase . '/' . $screening->id . '/pdf' }}"

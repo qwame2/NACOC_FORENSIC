@@ -397,7 +397,7 @@ class CaseShowReviewPresenter
         $caseCreatorName = $case->user?->fullname
             ?? ($case->user?->username ?? ($docketData['created_by_name'] ?? 'Investigating Officer'));
         $caseCreatorUnit = $case->user?->unit ?? ($case->unit_name ?? 'NACOC Forensic');
-        $caseCreatedAt = $case->created_at ? $case->created_at->format('d M Y, H:i') : null;
+        $caseCreatedAt = $case->created_at ? $case->created_at->format('d M Y, g:i A') : null;
         $arrestingOfficerName = $case->arresting_officer ?? ($case->submitting_officer ?? 'N/A');
 
         $statusAudit = AuditLog::where('case_number', $case->case_number)
@@ -407,7 +407,7 @@ class CaseShowReviewPresenter
         $statusUpdatedBy = $statusAudit->user_name ?? ($docketData['case_status_updated_by'] ?? null);
         $statusUpdatedByUnit = $statusAudit->user_unit ?? ($docketData['case_status_updated_by_unit'] ?? null);
         $statusUpdatedAt = $statusAudit
-            ? $statusAudit->created_at->format('d M Y, H:i')
+            ? $statusAudit->created_at->format('d M Y, g:i A')
             : ($docketData['case_status_updated_at'] ?? null);
 
         // 3. Active Suspect & Linked Exhibits
@@ -1706,7 +1706,7 @@ class CaseShowReviewPresenter
         if (empty($vMakeModelFull)) {
             $vMakeModelFull = $aEx['vehicle_make_model'] ?? ($aEx['seizure_name'] ?? ($aEx['commodity_name'] ?? ($aEx['name'] ?? 'N/A')));
         }
-        $vDate = !empty($aEx['seizure_date']) ? $aEx['seizure_date'] : null;
+        $vDate = !empty($aEx['seizure_date']) ? format_date_dmy($aEx['seizure_date'], '') : null;
         $vTime = !empty($aEx['seizure_time']) ? "@ {$aEx['seizure_time']}" : '';
 
         $aAmmo = $aEx['ammunition_details'] ?? null;

@@ -262,7 +262,7 @@
                             Submitted by: <span class="text-blue-600">{{ $submission->submitted_by_name ?? 'Unit Staff Officer' }}</span>
                         </div>
                         <div class="text-[10px] font-mono-code text-slate-500">
-                            {{ $submission->created_at ? $submission->created_at->format('d M Y, H:i') : 'Pending Review' }} &bull; {{ $submission->unit_name }}
+                            {{ $submission->created_at ? $submission->created_at->format('d M Y, g:i A') : 'Pending Review' }} &bull; {{ $submission->unit_name }}
                         </div>
                     </div>
                 </div>
@@ -382,7 +382,7 @@
                         @else
                         <div class="flex items-center gap-3 shrink-0">
                             <span class="px-4 py-2 rounded-xl bg-gray-600 text-gray-200 text-xs font-mono-code border border-gray-500">
-                                Reviewed by {{ $submission->reviewed_by_name ?? 'Unit Head' }} on {{ $submission->reviewed_at ? $submission->reviewed_at->format('d M Y, H:i') : 'N/A' }}
+                                Reviewed by {{ $submission->reviewed_by_name ?? 'Unit Head' }} on {{ $submission->reviewed_at ? $submission->reviewed_at->format('d M Y, g:i A') : 'N/A' }}
                             </span>
                         </div>
                         @endif
@@ -432,7 +432,7 @@
                             </div>
                             <div>
                                 <h3 class="text-sm font-black text-green-950">Active Case Rollback &mdash; Requested Corrections</h3>
-                                <p class="text-xs text-green-800">Returned to {{ $submission->submitted_by_name ?? 'Staff Officer' }} on {{ optional($submission->rolled_back_at)->format('d M Y, H:i') }}</p>
+                                <p class="text-xs text-green-800">Returned to {{ $submission->submitted_by_name ?? 'Staff Officer' }} on {{ optional($submission->rolled_back_at)->format('d M Y, g:i A') }}</p>
                             </div>
                         </div>
                         <span class="px-3 py-1 rounded-full bg-green-200 text-green-950 font-mono-code font-bold text-xs shrink-0 self-start sm:self-auto border-none">
@@ -781,7 +781,7 @@
                                     </div>
                                     <div>
                                         <div class="font-bold text-green-950">Awaiting Staff Corrections &amp; Resubmission</div>
-                                        <div class="text-[11px] text-green-800 mt-0.5">This case docket was returned to <strong>{{ $submission->submitted_by_name ?? 'Staff Officer' }}</strong> on {{ optional($submission->rolled_back_at)->format('d M Y, H:i') }}. Case Rollback and Approval buttons are locked until the staff officer updates the docket and resubmits to your unit.</div>
+                                        <div class="text-[11px] text-green-800 mt-0.5">This case docket was returned to <strong>{{ $submission->submitted_by_name ?? 'Staff Officer' }}</strong> on {{ optional($submission->rolled_back_at)->format('d M Y, g:i A') }}. Case Rollback and Approval buttons are locked until the staff officer updates the docket and resubmits to your unit.</div>
                                     </div>
                                 </div>
                                 <a href="{{ $reviewsIndexUrl }}" class="px-3.5 py-1.5 rounded-lg bg-white border-none text-green-900 hover:bg-green-200 font-bold text-xs transition shadow-2xs shrink-0">
@@ -815,7 +815,7 @@
                         </div>
                     @else
                         <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 font-semibold flex items-center justify-between">
-                            <span>This submission was finalized by <strong>{{ $submission->reviewed_by_name ?? 'Unit Head' }}</strong> on {{ $submission->reviewed_at ? $submission->reviewed_at->format('d M Y, H:i') : 'N/A' }}.</span>
+                            <span>This submission was finalized by <strong>{{ $submission->reviewed_by_name ?? 'Unit Head' }}</strong> on {{ $submission->reviewed_at ? $submission->reviewed_at->format('d M Y, g:i A') : 'N/A' }}.</span>
                             <a href="{{ $reviewsIndexUrl }}" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 underline">Return to Reviews Directory &rarr;</a>
                         </div>
                     @endif

@@ -36,5 +36,9 @@ class AppServiceProvider extends ServiceProvider
         if (file_exists(app_path('Helpers/LabExaminationHelper.php'))) {
             require_once app_path('Helpers/LabExaminationHelper.php');
         }
+
+        if (file_exists(app_path('Helpers/DateFormatHelper.php'))) {
+            require_once app_path('Helpers/DateFormatHelper.php');
+        }
     }
 }

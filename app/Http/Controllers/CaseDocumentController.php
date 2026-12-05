@@ -235,6 +235,7 @@ class CaseDocumentController extends Controller
             $path = $photo->store('evidence_photos', 'public');
 
             if ($path) {
+                app(\App\Services\FileCompressionService::class)->compressDiskFile('public', $path);
                 $stored[] = Storage::url($path);
             }
         }

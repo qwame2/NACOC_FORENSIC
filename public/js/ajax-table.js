@@ -24,15 +24,11 @@
     class AjaxTable {
         constructor(config = {}) {
             if (!config.container) {
-                console.error('[AjaxTable] "container" selector is required.');
                 return;
             }
 
             this.containerSelector = config.container;
             this.container = document.querySelector(this.containerSelector);
-            if (!this.container) {
-                console.warn(`[AjaxTable] Container element "${this.containerSelector}" not found in DOM yet.`);
-            }
 
             this.tableSelector = config.table || (this.containerSelector + ' table');
             this.formSelector = config.form || null;
@@ -349,7 +345,6 @@
                     return;
                 }
 
-                console.error('[AjaxTable] Request failed:', err);
                 this.showError(err.message, () => this.fetchData(urlStr, pushHistory));
             } finally {
                 this.isLoading = false;
@@ -567,7 +562,7 @@
                     }
                 }
             } catch (e) {
-                console.warn('[AjaxTable] Failed to sync inputs from URL:', e);
+                // Ignore URL sync errors
             }
         }
     }

@@ -661,7 +661,7 @@
             }
             @page {
                 size: A4 portrait;
-                margin: 10mm 12mm 12mm 12mm;
+                margin: 6mm 12mm 12mm 12mm;
             }
             .avoid-break {
                 break-inside: avoid;
@@ -688,7 +688,7 @@
 <body class="p-4 sm:p-8 min-h-screen flex flex-col items-center justify-start bg-white text-slate-900">
 
     <!-- TOP TOOLBAR (EXCLUDED FROM PRINT) -->
-    <div class="w-full max-w-4xl flex items-center justify-between mb-6 no-print">
+    <div class="w-full max-w-4xl flex items-center justify-between mb-3 no-print">
         <a href="/cases/{{ $case->case_number }}/review" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 rounded-xl text-xs font-bold border border-slate-300 transition-all flex items-center gap-2 cursor-pointer no-underline shadow-sm">
             <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             <span>Back to Case Review</span>
@@ -702,7 +702,7 @@
     </div>
 
     <!-- MAIN A4 PRINT CONTAINER -->
-    <div class="print-container w-full max-w-4xl p-6 sm:p-8 space-y-6 text-slate-900 relative overflow-hidden">
+    <div class="print-container w-full max-w-4xl px-6 pb-6 pt-2 sm:px-8 sm:pb-8 sm:pt-3 space-y-6 text-slate-900 relative overflow-hidden">
 
         <!-- OFFICIAL NACOC WATERMARK LOGO BACKGROUND -->
         <div class="pdf-watermark-container pointer-events-none select-none" aria-hidden="true">
@@ -713,12 +713,13 @@
         </div>
 
         <!-- OFFICIAL GHANA EMBLEM & LETTERHEAD (TOP CENTER) -->
-        <div class="text-center space-y-2 border-b-2 border-slate-900 pb-4 relative z-10">
-            <div class="flex justify-center mb-2">
-                <div class="relative w-24 h-24 flex items-center justify-center">
-                    <img src="{{ asset('NACOC_LOGO.PNG') }}" 
+        <div class="text-center space-y-1.5 border-b-2 border-slate-900 pb-4 relative z-10" style="margin-top: 0;">
+            <div class="flex justify-center -mt-2 mb-1">
+                <div class="relative flex items-center justify-center" style="width: 260px; height: 200px;">
+                    <img src="{{ asset('NACOC_LOGO.png') }}" 
                          onerror="this.onerror=null; this.src='{{ asset('nacoc.jfif') }}';" 
-                         class="max-h-24 max-w-24 object-contain mx-auto" 
+                         style="width: 100%; height: 100%; object-fit: contain;"
+                         class="mx-auto" 
                          alt="NACOC Emblem Logo">
                 </div>
             </div>
@@ -748,7 +749,7 @@
             </div>
             <div class="pt-1 flex items-center justify-center">
                 <div class="text-[10px] font-mono-code text-slate-500 font-bold">
-                    DATE: {{ date('Y-m-d H:i') }} UTC
+                    DATE: {{ date('d-m-Y g:i A') }} UTC
                 </div>
             </div>
         </div>
@@ -1309,7 +1310,7 @@
                         <tr>
                             <td class="pdf-label-cell">Examining Authority:</td>
                             <td class="pdf-value-cell text-[10px] text-slate-600" colspan="3">
-                                NACOC Forensic Chemistry &amp; Toxicology Laboratory &bull; Logged: {{ $pdfDrugScreening->created_at ? $pdfDrugScreening->created_at->format('d M Y, H:i') : 'Active' }}
+                                NACOC Forensic Chemistry &amp; Toxicology Laboratory &bull; Logged: {{ $pdfDrugScreening->created_at ? $pdfDrugScreening->created_at->format('d M Y, g:i A') : 'Active' }}
                             </td>
                         </tr>
                     </tbody>
@@ -1819,9 +1820,9 @@
                                 </thead>
                                 <tbody class="bg-white font-bold font-mono-code text-slate-900">
                                     <tr>
-                                        <td class="px-2 py-1 border-r border-slate-300 text-blue-900">{{ $labDateReceived }}</td>
-                                        <td class="px-2 py-1 border-r border-slate-300 text-amber-900">{{ $labDateStarted }}</td>
-                                        <td class="px-2 py-1 text-emerald-900">{{ $labDateCompleted }}</td>
+                                        <td class="px-2 py-1 border-r border-slate-300 text-blue-900">{{ format_date_dmy($labDateReceived) }}</td>
+                                        <td class="px-2 py-1 border-r border-slate-300 text-amber-900">{{ format_date_dmy($labDateStarted) }}</td>
+                                        <td class="px-2 py-1 text-emerald-900">{{ format_date_dmy($labDateCompleted) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -2250,9 +2251,9 @@
                                         </thead>
                                         <tbody class="bg-white font-bold font-mono-code text-slate-900">
                                             <tr>
-                                                <td class="px-2 py-1 border-r border-amber-200 text-blue-900">{{ $assocDateReceivedPdf }}</td>
-                                                <td class="px-2 py-1 border-r border-amber-200 text-amber-900">{{ $assocDateStartedPdf }}</td>
-                                                <td class="px-2 py-1 text-emerald-900">{{ $assocDateCompletedPdf }}</td>
+                                                <td class="px-2 py-1 border-r border-amber-200 text-blue-900">{{ format_date_dmy($assocDateReceivedPdf) }}</td>
+                                                <td class="px-2 py-1 border-r border-amber-200 text-amber-900">{{ format_date_dmy($assocDateStartedPdf) }}</td>
+                                                <td class="px-2 py-1 text-emerald-900">{{ format_date_dmy($assocDateCompletedPdf) }}</td>
                                             </tr>
                                         </tbody>
                                     </table>

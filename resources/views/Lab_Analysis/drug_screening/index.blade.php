@@ -122,7 +122,7 @@
                 <!-- TOPBAR ACTIONS & ANALYST BADGE -->
                 <div class="flex items-center gap-2.5 shrink-0">
                     <div class="hidden lg:flex items-center px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/90 text-[11px] font-mono-code font-bold text-slate-700 tnum" id="liveClock">
-                        {{ gmdate('Y-m-d H:i:s') }} UTC
+                        {{ gmdate('d-m-Y g:i:s A') }} UTC
                     </div>
 
                     <button type="button"
@@ -156,7 +156,7 @@
             </header>
 
             <!-- MAIN CONTENT AREA -->
-            <main class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 custom-scrollbar">
+            <main class="flex-1 overflow-y-auto px-4 sm:px-6 pb-5 space-y-4 custom-scrollbar">
 
                 {{-- TOP RIGHT FLASH NOTIFICATION (WHITE BACKGROUND) --}}
                 @if(session('success') || session('status'))
@@ -320,9 +320,10 @@
                     </div>
                 @endif
 
-                <!-- 1. LABORATORY DRUG SCREENING OVERVIEW & 4-CELL INTERACTIVE KPI STRIP -->
-                <section aria-label="Laboratory Analysis Drug Screening Overview" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-                    <div class="px-5 py-4 sm:px-6 bg-slate-100/90 border-b border-slate-200/80 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- 1. LABORATORY DRUG SCREENING OVERVIEW & 4-CELL INTERACTIVE KPI STRIP (STATIC / STICKY ON SCROLL) -->
+                <div class="sticky top-0 z-40 bg-[#F4F6F8] pt-5 pb-2">
+                <section aria-label="Laboratory Analysis Drug Screening Overview" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 sm:px-6 bg-slate-100 border-b border-slate-200 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <div class="text-[10.5px] font-mono-code font-bold uppercase tracking-widest text-emerald-700">
                                 Laboratory Analysis Drug Screening Overview
@@ -394,6 +395,7 @@
                         </button>
                     </div>
                 </section>
+                </div>
 
                 <!-- 2. REPORT GENERATION & PERIOD FILTER CONSOLE -->
                 <section aria-label="Report Generation & Filter Console" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
@@ -415,29 +417,29 @@
                         </div>
 
                         <!-- PERIOD PRESETS -->
-                        <div class="flex flex-wrap items-center gap-1 bg-slate-200/75 p-1 rounded-xl text-[11px] font-bold font-mono-code">
+                        <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200 text-xs font-bold">
                             <button type="button" onclick="setConsolePeriod('general')"
-                                    class="console-period-btn px-2.5 py-1 rounded-lg transition-all {{ request('period', 'general') === 'general' && !request()->filled('from') && !request()->filled('to') ? 'bg-white text-emerald-800 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900' }}"
+                                    class="console-period-btn px-3.5 py-1.5 rounded-xl border transition-all {{ request('period', 'general') === 'general' && !request()->filled('from') && !request()->filled('to') ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}"
                                     data-period="general">
                                 General
                             </button>
                             <button type="button" onclick="setConsolePeriod('weekly')"
-                                    class="console-period-btn px-2.5 py-1 rounded-lg transition-all {{ in_array(request('period'), ['weekly', 'week']) ? 'bg-white text-emerald-800 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900' }}"
+                                    class="console-period-btn px-3.5 py-1.5 rounded-xl border transition-all {{ in_array(request('period'), ['weekly', 'week']) ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}"
                                     data-period="weekly">
                                 Weekly
                             </button>
                             <button type="button" onclick="setConsolePeriod('monthly')"
-                                    class="console-period-btn px-2.5 py-1 rounded-lg transition-all {{ in_array(request('period'), ['monthly', 'month']) ? 'bg-white text-emerald-800 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900' }}"
+                                    class="console-period-btn px-3.5 py-1.5 rounded-xl border transition-all {{ in_array(request('period'), ['monthly', 'month']) ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}"
                                     data-period="monthly">
                                 Monthly
                             </button>
                             <button type="button" onclick="setConsolePeriod('annually')"
-                                    class="console-period-btn px-2.5 py-1 rounded-lg transition-all {{ in_array(request('period'), ['annually', 'annual', 'yearly', 'year']) ? 'bg-white text-emerald-800 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900' }}"
+                                    class="console-period-btn px-3.5 py-1.5 rounded-xl border transition-all {{ in_array(request('period'), ['annually', 'annual', 'yearly', 'year']) ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}"
                                     data-period="annually">
                                 Annually
                             </button>
                             <button type="button" onclick="setConsolePeriod('custom')"
-                                    class="console-period-btn px-2.5 py-1 rounded-lg transition-all {{ (request()->filled('from') || request()->filled('to')) ? 'bg-white text-emerald-800 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900' }}"
+                                    class="console-period-btn px-3.5 py-1.5 rounded-xl border transition-all {{ (request()->filled('from') || request()->filled('to')) ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}"
                                     data-period="custom">
                                 Custom Range
                             </button>
@@ -539,53 +541,53 @@
 
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <!-- TYPE FILTER PILLS -->
-                                <div class="flex items-center gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl text-xs font-semibold" id="tableTypeFilterGroup">
-                                    <span class="px-2 text-[10px] uppercase font-mono-code font-bold text-slate-500">Type:</span>
+                                <div class="inline-flex items-center gap-1.5 p-1 bg-slate-200/70 border border-slate-200 rounded-2xl text-xs font-bold" id="tableTypeFilterGroup">
+                                    <span class="px-2.5 text-[10px] uppercase font-mono-code font-bold text-slate-500">Type:</span>
                                     <a href="{{ request()->fullUrlWithQuery(['type' => null, 'page' => null]) }}"
                                        data-filter-type=""
                                        onclick="setScreeningTypeFilter(event, '')"
-                                       class="filter-type-pill px-2.5 py-1 rounded-lg transition-colors {{ !request()->filled('type') ? 'bg-slate-200 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-type-pill px-3.5 py-1.5 rounded-xl border transition-all {{ !request()->filled('type') ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         All (<span id="typePillAllCount">{{ $totalCount }}</span>)
                                     </a>
                                     <a href="{{ request()->fullUrlWithQuery(['type' => 'suspects', 'page' => null]) }}"
                                        data-filter-type="suspects"
                                        onclick="setScreeningTypeFilter(event, 'suspects')"
-                                       class="filter-type-pill px-2.5 py-1 rounded-lg transition-colors {{ in_array(strtolower(request()->query('type', '')), ['suspects', 'suspect']) ? 'bg-sky-600 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-type-pill px-3.5 py-1.5 rounded-xl border transition-all {{ in_array(strtolower(request()->query('type', '')), ['suspects', 'suspect']) ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         Suspects (<span id="typePillSuspectsCount">{{ $suspectsCount ?? 0 }}</span>)
                                     </a>
                                     <a href="{{ request()->fullUrlWithQuery(['type' => 'civilians', 'page' => null]) }}"
                                        data-filter-type="civilians"
                                        onclick="setScreeningTypeFilter(event, 'civilians')"
-                                       class="filter-type-pill px-2.5 py-1 rounded-lg transition-colors {{ in_array(strtolower(request()->query('type', '')), ['civilians', 'civilian']) ? 'bg-teal-700 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-type-pill px-3.5 py-1.5 rounded-xl border transition-all {{ in_array(strtolower(request()->query('type', '')), ['civilians', 'civilian']) ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         Civilians (<span id="typePillCiviliansCount">{{ $civiliansCount ?? 0 }}</span>)
                                     </a>
                                 </div>
 
                                 <!-- RESULT FILTER PILLS -->
-                                <div class="flex items-center gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl text-xs font-semibold" id="tableResultFilterGroup">
-                                    <span class="px-2 text-[10px] uppercase font-mono-code font-bold text-slate-500">Result:</span>
+                                <div class="inline-flex items-center gap-1.5 p-1 bg-slate-200/70 border border-slate-200 rounded-2xl text-xs font-bold" id="tableResultFilterGroup">
+                                    <span class="px-2.5 text-[10px] uppercase font-mono-code font-bold text-slate-500">Result:</span>
                                     <a href="{{ request()->fullUrlWithQuery(['result' => null, 'page' => null]) }}"
                                        data-filter-result=""
                                        onclick="setScreeningResultFilter(event, '')"
-                                       class="filter-result-pill px-2.5 py-1 rounded-lg transition-colors {{ !request()->filled('result') ? 'bg-slate-200 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-result-pill px-3.5 py-1.5 rounded-xl border transition-all {{ !request()->filled('result') ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         All
                                     </a>
                                     <a href="{{ request()->fullUrlWithQuery(['result' => 'positive', 'page' => null]) }}"
                                        data-filter-result="positive"
                                        onclick="setScreeningResultFilter(event, 'positive')"
-                                       class="filter-result-pill px-2.5 py-1 rounded-lg transition-colors {{ strtolower(request()->query('result', '')) === 'positive' ? 'bg-rose-600 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-result-pill px-3.5 py-1.5 rounded-xl border transition-all {{ strtolower(request()->query('result', '')) === 'positive' ? 'bg-white text-rose-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         Positive
                                     </a>
                                     <a href="{{ request()->fullUrlWithQuery(['result' => 'negative', 'page' => null]) }}"
                                        data-filter-result="negative"
                                        onclick="setScreeningResultFilter(event, 'negative')"
-                                       class="filter-result-pill px-2.5 py-1 rounded-lg transition-colors {{ strtolower(request()->query('result', '')) === 'negative' ? 'bg-emerald-600 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-result-pill px-3.5 py-1.5 rounded-xl border transition-all {{ strtolower(request()->query('result', '')) === 'negative' ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         Negative
                                     </a>
                                     <a href="{{ request()->fullUrlWithQuery(['result' => 'pending', 'page' => null]) }}"
                                        data-filter-result="pending"
                                        onclick="setScreeningResultFilter(event, 'pending')"
-                                       class="filter-result-pill px-2.5 py-1 rounded-lg transition-colors {{ strtolower(request()->query('result', '')) === 'pending' ? 'bg-amber-600 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900' }}">
+                                       class="filter-result-pill px-3.5 py-1.5 rounded-xl border transition-all {{ strtolower(request()->query('result', '')) === 'pending' ? 'bg-white text-amber-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
                                         Pending
                                     </a>
                                 </div>
@@ -657,11 +659,11 @@
          aria-modal="true"
          class="fixed inset-0 z-50 bg-slate-500/50 backdrop-blur-xs hidden flex items-center justify-center p-4"
          onclick="if(event.target && event.target.id === 'screeningDetailModal') closeScreeningModal()">
-        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-            <div class="px-6 py-4 bg-slate-100 border-b border-slate-200 text-slate-900 flex items-center justify-between">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] min-h-[72vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-4 bg-slate-100 border-b border-slate-200 text-slate-900 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-xs font-mono-code font-extrabold uppercase tracking-wider text-slate-800">
-                        Screening Dossier #<span id="modalScreeningId">001</span>
+                        Screening Summary #<span id="modalScreeningId">001</span>
                     </span>
                     <span id="modalTypeBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono-code font-bold bg-teal-600 text-white">
                         Suspect
@@ -669,7 +671,7 @@
                 </div>
                 <button type="button"
                         onclick="closeScreeningModal()"
-                        aria-label="Close screening dossier modal"
+                        aria-label="Close screening summary modal"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/80 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -677,7 +679,7 @@
                 </button>
             </div>
 
-            <div class="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto custom-scrollbar bg-white">
+            <div class="p-6 space-y-4 text-xs flex-1 overflow-y-auto custom-scrollbar bg-white">
                 <!-- Subject Header -->
                 <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center gap-3">
                     <div id="modalAvatarContainer" class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-slate-200 text-slate-800 font-extrabold flex items-center justify-center shrink-0 uppercase font-mono-code text-sm">
@@ -954,7 +956,10 @@
 
         function updateScreeningClock() {
             const now = new Date();
-            const utcString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+            const d = String(now.getUTCDate()).padStart(2, '0');
+            const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+            const y = now.getUTCFullYear();
+            const utcString = `${d}-${m}-${y} ${now.toISOString().substring(11, 19)} UTC`;
             const clockEl = document.getElementById('liveClock');
             if (clockEl) clockEl.textContent = utcString;
         }
@@ -1093,21 +1098,13 @@
 
         function updateTypeFilterPillsUi(activeType) {
             const normalized = (activeType || '').toLowerCase();
+            const activePillCls = 'filter-type-pill px-3.5 py-1.5 rounded-xl border transition-all bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]';
+            const inactivePillCls = 'filter-type-pill px-3.5 py-1.5 rounded-xl border transition-all border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80';
+
             document.querySelectorAll('.filter-type-pill').forEach(pill => {
                 const pillType = (pill.getAttribute('data-filter-type') || '').toLowerCase();
                 const isMatch = (pillType === normalized) || (normalized === '' && pillType === '');
-
-                if (isMatch) {
-                    if (pillType === 'suspects' || pillType === 'suspect') {
-                        pill.className = 'filter-type-pill px-2.5 py-1 rounded-lg transition-colors bg-sky-600 text-white shadow-2xs font-bold';
-                    } else if (pillType === 'civilians' || pillType === 'civilian') {
-                        pill.className = 'filter-type-pill px-2.5 py-1 rounded-lg transition-colors bg-teal-700 text-white shadow-2xs font-bold';
-                    } else {
-                        pill.className = 'filter-type-pill px-2.5 py-1 rounded-lg transition-colors bg-slate-200 text-slate-900 shadow-2xs font-bold';
-                    }
-                } else {
-                    pill.className = 'filter-type-pill px-2.5 py-1 rounded-lg transition-colors text-slate-600 hover:text-slate-900';
-                }
+                pill.className = isMatch ? activePillCls : inactivePillCls;
             });
         }
 
@@ -1132,22 +1129,20 @@
 
         function updateResultFilterPillsUi(activeResult) {
             const normalized = (activeResult || '').toLowerCase();
+            const baseActive = 'filter-result-pill px-3.5 py-1.5 rounded-xl border transition-all bg-white border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]';
+            const inactivePillCls = 'filter-result-pill px-3.5 py-1.5 rounded-xl border transition-all border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80';
+
             document.querySelectorAll('.filter-result-pill').forEach(pill => {
                 const pillResult = (pill.getAttribute('data-filter-result') || '').toLowerCase();
                 const isMatch = (pillResult === normalized) || (normalized === '' && pillResult === '');
 
                 if (isMatch) {
-                    if (pillResult === 'positive') {
-                        pill.className = 'filter-result-pill px-2.5 py-1 rounded-lg transition-colors bg-rose-600 text-white shadow-2xs font-bold';
-                    } else if (pillResult === 'negative') {
-                        pill.className = 'filter-result-pill px-2.5 py-1 rounded-lg transition-colors bg-emerald-600 text-white shadow-2xs font-bold';
-                    } else if (pillResult === 'pending') {
-                        pill.className = 'filter-result-pill px-2.5 py-1 rounded-lg transition-colors bg-amber-600 text-white shadow-2xs font-bold';
-                    } else {
-                        pill.className = 'filter-result-pill px-2.5 py-1 rounded-lg transition-colors bg-slate-200 text-slate-900 shadow-2xs font-bold';
-                    }
+                    const colorCls = pillResult === 'positive'
+                        ? 'text-rose-600'
+                        : (pillResult === 'pending' ? 'text-amber-600' : 'text-emerald-600');
+                    pill.className = `${baseActive} ${colorCls}`;
                 } else {
-                    pill.className = 'filter-result-pill px-2.5 py-1 rounded-lg transition-colors text-slate-600 hover:text-slate-900';
+                    pill.className = inactivePillCls;
                 }
             });
         }
@@ -1202,9 +1197,9 @@
             currentConsolePeriod = period;
             document.querySelectorAll('.console-period-btn').forEach(btn => {
                 if (btn.getAttribute('data-period') === period) {
-                    btn.className = 'console-period-btn px-2.5 py-1 rounded-lg transition-all bg-white text-emerald-800 shadow-2xs font-extrabold';
+                    btn.className = 'console-period-btn px-3.5 py-1.5 rounded-xl border transition-all bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]';
                 } else {
-                    btn.className = 'console-period-btn px-2.5 py-1 rounded-lg transition-all text-slate-600 hover:text-slate-900';
+                    btn.className = 'console-period-btn px-3.5 py-1.5 rounded-xl border transition-all border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80';
                 }
             });
 

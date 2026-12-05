@@ -26,14 +26,14 @@
         'digital_forensics'   => url('/Digital_Forensics/permissions'),
         default               => url('/Forensic_Head/permissions'),
     };
-    $passwordRequestsUrl = $isDG ? null : match ($unitKey) {
+    $passwordRequestsUrl = ($isDG || $isForensicHead) ? null : match ($unitKey) {
         'crime_scene_support' => url('/Crime_Scene_Support/password-requests'),
         'lab_analysis'        => url('/Lab_Analysis/password-requests'),
         'evidence_management' => url('/Evidence_Management/password-requests'),
         'digital_forensics'   => url('/Digital_Forensics/password-requests'),
         default               => url('/Forensic_Head/password-requests'),
     };
-    $pendingPasswordRequestsCount = (!$isStaffShell && !$isDG && $authUser && $authUser->is_head)
+    $pendingPasswordRequestsCount = (!$isStaffShell && !$isDG && !$isForensicHead && $authUser && $authUser->is_head)
         ? \App\Models\StaffPasswordResetRequest::countPendingForContext((string) ($cfg['userUnit'] ?? ($authUser->unit ?? '')), $authUser)
         : 0;
     $approvalsUrl = $isDG ? null : match ($unitKey) {
@@ -265,17 +265,18 @@
         max-height: calc(100vh - 84px);
         max-height: calc(100dvh - 84px);
         width: 100%;
-        padding: 8px 16px 6px;
+        padding: 10px 16px 14px;
         margin: 0 !important;
         display: grid;
         grid-template-columns: minmax(0, 1.55fr) minmax(360px, 430px);
         gap: 12px;
         align-items: stretch;
-        overflow: hidden !important;
+        overflow: visible !important;
         box-sizing: border-box;
       }
       .map-shell {
         position: relative;
+        z-index: 2;
         width: 100%;
         height: 100%;
         min-height: 0;
@@ -283,7 +284,7 @@
         background: var(--navy-950);
         border-radius: var(--r-xl);
         overflow: hidden !important;
-        box-shadow: var(--e-hero);
+        box-shadow: 0 4px 18px rgba(6, 13, 28, 0.22);
         isolation: isolate;
       }
       .map-side-rail {
@@ -478,10 +479,12 @@
     @media (max-width: 640px) { .brand-text { display: none; } }
 
     /* Mobile Menu Drawer & Toggle */
+    .icon-btn.mobile-menu-toggle,
     .mobile-menu-toggle {
       display: none;
     }
     @media (max-width: 1023px) {
+      .icon-btn.mobile-menu-toggle,
       .mobile-menu-toggle {
         display: inline-flex;
       }
@@ -709,6 +712,7 @@
       height: 190px;
       min-height: 180px;
       padding: 10px 18px 14px;
+      margin-bottom: 12px;
       box-sizing: border-box;
       flex: 1;
     }
@@ -752,11 +756,42 @@
       text-transform: none;
       color: var(--ink-500);
     }
+    .scoreboard-chart-scroll,
+    #incidentScoreboardScroll {
+      max-height: 225px;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      padding-right: 4px;
+      margin-bottom: 8px;
+      scrollbar-width: thin !important;
+      scrollbar-color: #cbd5e1 transparent !important;
+      -ms-overflow-style: auto !important;
+    }
+    .scoreboard-chart-scroll::-webkit-scrollbar,
+    #incidentScoreboardScroll::-webkit-scrollbar {
+      display: block !important;
+      width: 6px !important;
+      height: 6px !important;
+    }
+    .scoreboard-chart-scroll::-webkit-scrollbar-track,
+    #incidentScoreboardScroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scoreboard-chart-scroll::-webkit-scrollbar-thumb,
+    #incidentScoreboardScroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .scoreboard-chart-scroll::-webkit-scrollbar-thumb:hover,
+    #incidentScoreboardScroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
     .scoreboard-chart-wrap {
       position: relative;
       width: 100%;
       height: 195px;
       min-height: 185px;
+      margin-bottom: 12px;
       cursor: pointer;
       box-sizing: border-box;
       flex: 1;
@@ -796,6 +831,7 @@
       justify-content: space-between;
       gap: 16px;
       padding-top: 4px;
+      margin-bottom: 12px;
       flex: 1;
     }
     @media (max-width: 580px) {
@@ -928,10 +964,10 @@
 
     .map-title-block {
       display: inline-flex; align-items: center; gap: 10px;
-      background: rgba(6, 13, 28, .55);
+      background: rgba(6, 13, 28, .75);
       backdrop-filter: blur(20px) saturate(1.4);
       -webkit-backdrop-filter: blur(20px) saturate(1.4);
-      border: 1px solid rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
       border-radius: var(--r-pill);
       padding: 7px 14px 7px 10px;
       color: #fff;
@@ -942,8 +978,8 @@
       display: inline-flex; align-items: center; justify-content: center;
       box-shadow: 0 0 0 3px rgba(11,143,111,.22);
     }
-    .map-title-block .ttl { font-size: 13px; font-weight: 600; color: #fff; letter-spacing: .01em; }
-    .map-title-block .ttl-sub { font-size: 10.5px; color: #94a3b8; font-weight: 500; margin-top: 1px; }
+    .map-title-block .ttl { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: .01em; }
+    .map-title-block .ttl-sub { font-size: 11.5px; color: #f8fafc; font-weight: 600; margin-top: 2px; letter-spacing: .01em; }
     .map-title-block .count-pill {
       display: inline-flex; align-items: center; justify-content: center;
       background: rgba(255,255,255,.14); color: #fff;
@@ -1552,7 +1588,7 @@
             <span>Permissions</span>
           </a>
         @endif
-        @if(!$isStaffShell && !$isDG && $authUser && $authUser->is_head && $passwordRequestsUrl)
+        @if(!$isStaffShell && !$isDG && !$isForensicHead && $authUser && $authUser->is_head && $passwordRequestsUrl)
           <a href="{{ $passwordRequestsUrl }}" class="nav-link">
             <i data-lucide="key-round" style="width:15px;height:15px;"></i>
             <span>Password</span>
@@ -1683,7 +1719,7 @@
             <span>Permissions</span>
           </a>
         @endif
-        @if(!$isStaffShell && !$isDG && $authUser && $authUser->is_head && $passwordRequestsUrl)
+        @if(!$isStaffShell && !$isDG && !$isForensicHead && $authUser && $authUser->is_head && $passwordRequestsUrl)
           <a href="{{ $passwordRequestsUrl }}" class="mobile-nav-link">
             <i data-lucide="key-round" style="width:16px;height:16px;"></i>
             <span>Password</span>
@@ -1725,7 +1761,7 @@
             <i data-lucide="map-pin" style="width:13px;height:13px;color:#fff;"></i>
           </span>
           <div>
-            <div class="ttl">{{ $locationNoun === 'Cases' ? 'Cases' : $locationNoun . ' · Geospatial' }}</div>
+            <div class="ttl">Incident Coordinates</div>
             <div class="ttl-sub">Tracking {{ $totalCasesCount }} registered cases across Ghana</div>
           </div>
           <span class="count-pill" id="mappedCaseCountPill">{{ $totalCasesCount }}</span>
@@ -1745,11 +1781,17 @@
             <option value="Greater Accra">Greater Accra</option>
             <option value="Ashanti">Ashanti</option>
             <option value="Western">Western</option>
+            <option value="Western North">Western North</option>
             <option value="Eastern">Eastern</option>
             <option value="Central">Central</option>
             <option value="Volta">Volta</option>
+            <option value="Oti">Oti</option>
             <option value="Northern">Northern</option>
+            <option value="Savannah">Savannah</option>
+            <option value="North East">North East</option>
             <option value="Bono">Bono</option>
+            <option value="Bono East">Bono East</option>
+            <option value="Ahafo">Ahafo</option>
             <option value="Upper East">Upper East</option>
             <option value="Upper West">Upper West</option>
           </select>
@@ -1832,8 +1874,10 @@
             <div class="scoreboard-section-subhead" style="justify-content:flex-end;">
               <span class="subhead-meta" id="scoreboardChartLeaderLabel">Click location to pinpoint</span>
             </div>
-            <div class="scoreboard-chart-wrap" title="Click any location bar to pinpoint on map">
-              <canvas id="incidentLocationScoreboardChart" aria-label="Location case volume comparison chart"></canvas>
+            <div class="scoreboard-chart-scroll" id="incidentScoreboardScroll">
+              <div class="scoreboard-chart-wrap" id="incidentScoreboardChartWrap" title="Click any location bar to pinpoint on map">
+                <canvas id="incidentLocationScoreboardChart" aria-label="Location case volume comparison chart"></canvas>
+              </div>
             </div>
           </div>
         </div>
@@ -1964,6 +2008,7 @@
 
 </div>
 
+@include('partials.date_format_js')
 <script>
   (function () {
     const REALTIME_ENDPOINT = @json(url('/api/dashboard/realtime'));
@@ -2450,21 +2495,18 @@
 
       // 1. Render Horizontal Bar Chart
       const chartCanvas = document.getElementById('incidentLocationScoreboardChart');
+      const chartWrap = document.getElementById('incidentScoreboardChartWrap');
       if (chartCanvas && typeof window.Chart !== 'undefined') {
-        const topCount = Math.min(items.length, 6);
-        const topItems = items.slice(0, topCount);
+        const topItems = items;
+        if (chartWrap) {
+          chartWrap.style.height = Math.max(195, topItems.length * 36) + 'px';
+        }
         const labels = topItems.length ? topItems.map(h => h.name) : ['No Incidents'];
         const dataValues = topItems.length ? topItems.map(h => h.cases_count) : [0];
 
-        // Color palette for horizontal bars (gold for 1st, blue for 2nd, cyan for 3rd, emerald for 4th, indigo for 5th, purple for 6th)
-        const barColors = topItems.map((_, i) => {
-          if (i === 0) return '#f59e0b'; // Gold
-          if (i === 1) return '#3b82f6'; // Blue
-          if (i === 2) return '#06b6d4'; // Cyan
-          if (i === 3) return '#10b981'; // Emerald
-          if (i === 4) return '#6366f1'; // Indigo
-          return '#8b5cf6';             // Violet
-        });
+        // Color palette for horizontal bars
+        const palette = ['#f59e0b', '#3b82f6', '#06b6d4', '#10b981', '#6366f1', '#8b5cf6'];
+        const barColors = topItems.map((_, i) => palette[i % palette.length]);
 
         const triggerChartLocationClick = function (evt) {
           const chartInstance = sparkCharts['incidentLocationScoreboardChart'];
@@ -2507,6 +2549,7 @@
           chart.data.labels = labels;
           chart.data.datasets[0].data = dataValues;
           chart.data.datasets[0].backgroundColor = barColors;
+          chart.resize();
           chart.update('none');
         } else {
           const newChart = new window.Chart(chartCanvas, {
@@ -2765,7 +2808,7 @@
             <td>${esc(c.unit_name || 'Directorate')}</td>
             <td><span class="chip-status ${sCls}">${esc(c.status_badge || 'Active')}</span></td>
             <td><span class="priority-mark ${pCls}">${esc(pLabel)}</span></td>
-            <td class="mono" style="font-size:11px;color:var(--ink-500);">${esc(c.incident_date || 'N/A')}</td>
+            <td class="mono" style="font-size:11px;color:var(--ink-500);">${esc(window.nacocFormatDateDmy(c.incident_date))}</td>
             <td style="font-weight:500;">${esc(age)}</td>
             <td style="text-align:right;">
               <a href="${reviewHref}" onclick="event.stopPropagation()" class="btn-row">Inspect</a>

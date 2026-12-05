@@ -57,7 +57,7 @@
                     <td class="py-4 px-5 whitespace-nowrap">
                         <div class="font-extrabold font-mono-code text-blue-700 text-xs">{{ $personnel->service_id }}</div>
                         <div class="text-[10px] text-slate-500 font-mono-code mt-0.5">
-                            Joined {{ $personnel->created_at ? $personnel->created_at->format('Y-m-d') : 'N/A' }}
+                            Joined {{ $personnel->created_at ? $personnel->created_at->format('d-m-Y') : 'N/A' }}
                         </div>
                     </td>
                     <td class="py-3.5 px-5">

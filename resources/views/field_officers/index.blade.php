@@ -176,7 +176,7 @@
                 <!-- TOPBAR UTILITIES & COMMANDER BADGE -->
                 <div class="flex items-center gap-2.5 shrink-0">
                     <div class="hidden lg:flex items-center px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/90 text-[11px] font-mono-code font-bold text-slate-700 tnum" id="liveClock">
-                        {{ gmdate('Y-m-d H:i:s') }} UTC
+                        {{ gmdate('d-m-Y g:i:s A') }} UTC
                     </div>
 
                     @if(!empty($unitMeta['permissionsUrl']) && ($authUser?->is_head ?? false))
@@ -527,7 +527,10 @@
 
         function updateLiveClock() {
             const now = new Date();
-            const utcString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+            const d = String(now.getUTCDate()).padStart(2, '0');
+            const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+            const y = now.getUTCFullYear();
+            const utcString = `${d}-${m}-${y} ${now.toISOString().substring(11, 19)} UTC`;
             const clockEl = document.getElementById('liveClock');
             if (clockEl) clockEl.textContent = utcString;
         }

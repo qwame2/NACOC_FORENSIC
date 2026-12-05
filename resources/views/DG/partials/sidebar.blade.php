@@ -16,12 +16,8 @@
     <!-- NAVIGATION MENU -->
     <div class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         
-        <!-- SUPREME COMMAND -->
+        <!-- NAVIGATION LINKS -->
         <div>
-            <div class="px-3 text-[10px] font-bold font-mono-code uppercase text-amber-700 tracking-wider mb-2 flex items-center justify-between">
-                <span>Supreme Command</span>
-                <span class="text-[9px] text-slate-400 font-normal">Live Sync</span>
-            </div>
             <nav class="space-y-1 text-xs font-medium">
                 
                 <!-- DASHBOARD -->

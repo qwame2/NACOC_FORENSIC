@@ -92,7 +92,7 @@
 
                         $sceneLoc = $case->raid_location ?: ($case->incident_scene ?: ($case->seizure_location ?: '—'));
                         $rawDate = $case->incident_date ?: ($case->arrest_date ?: $case->created_at);
-                        $formattedDate = $rawDate ? date('d M Y, H:i', strtotime($rawDate)) : '—';
+                        $formattedDate = $rawDate ? date('d M Y, g:i A', strtotime($rawDate)) : '—';
                     @endphp
                     <tr>
                         <!-- Case Reference, Priority & Date -->

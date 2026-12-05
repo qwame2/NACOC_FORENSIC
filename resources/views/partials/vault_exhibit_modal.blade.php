@@ -139,6 +139,7 @@
     </div>
 </div>
 
+@include('partials.date_format_js')
 <script>
     /**
      * Open Vault Exhibit Modal with full details of exhibits belonging to the suspect
@@ -263,7 +264,7 @@
 
                     // Build Seizure & Intake Metrics Grid
                     const intakeGrid = [
-                        { label: 'Seizure Date & Time', val: (ex.seizure_date || '') + (ex.seizure_time ? ' ' + ex.seizure_time : '') },
+                        { label: 'Seizure Date & Time', val: (ex.seizure_date ? window.nacocFormatDateDmy(ex.seizure_date, '') : '') + (ex.seizure_time ? ' ' + ex.seizure_time : '') },
                         { label: 'Seizure Location', val: ex.seizure_location || payload.raid_location },
                         { label: 'Seizing Officer', val: ex.seizure_officer },
                         { label: 'Investigating Officer', val: ex.investigating_officer || ex.investigation_officer || payload.investigating_officer },
@@ -551,7 +552,7 @@
                                 <div class="text-[11px] text-slate-600 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-code">
                                     <span><strong>Suspect / Associated:</strong> <span class="text-slate-900 font-bold">${ex.suspect_name || payload.suspect_name || 'Primary Suspect'}</span></span>
                                     <span>&bull;</span>
-                                    <span><strong>Intake Date:</strong> <span class="text-slate-800">${ex.seizure_date || 'Logged at Intake'}</span></span>
+                                    <span><strong>Intake Date:</strong> <span class="text-slate-800">${window.nacocFormatDateDmy(ex.seizure_date, 'Logged at Intake')}</span></span>
                                     <span>&bull;</span>
                                     <span><strong>Seizing Officer:</strong> <span class="text-slate-800">${ex.seizure_officer || 'Officer Recorded'}</span></span>
                                 </div>

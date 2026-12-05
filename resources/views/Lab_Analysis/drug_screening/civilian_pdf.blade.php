@@ -720,7 +720,7 @@
                                         </td>
                                         <td class="font-mono-code" style="font-size: 8pt;">
                                             @if($med->last_dose_taken)
-                                                <div>{{ $med->last_dose_taken->format('d/m/Y H:i') }}</div>
+                                                <div>{{ $med->last_dose_taken->format('d/m/Y g:i A') }}</div>
                                             @else
                                                 —
                                             @endif

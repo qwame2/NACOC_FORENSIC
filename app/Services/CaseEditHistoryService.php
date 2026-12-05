@@ -112,7 +112,7 @@ class CaseEditHistoryService
                     'staff_name'  => $staffName,
                     'head_name'   => $headName,
                     'editor_name' => $staffName,
-                    'edited_at'   => $data['edited_at'] ?? $auditLog->created_at?->format('d M Y, H:i'),
+                    'edited_at'   => $data['edited_at'] ?? $auditLog->created_at?->format('d M Y, g:i A'),
                     'changes'     => $changes,
                 ];
             }
@@ -126,7 +126,7 @@ class CaseEditHistoryService
                 'sentence'    => $sentence,
                 'editor_name' => $editorName,
                 'head_name'   => null,
-                'edited_at'   => $data['edited_at'] ?? $auditLog->created_at?->format('d M Y, H:i'),
+                'edited_at'   => $data['edited_at'] ?? $auditLog->created_at?->format('d M Y, g:i A'),
                 'changes'     => $changes,
             ];
         }
@@ -170,7 +170,7 @@ class CaseEditHistoryService
                 'staff_name'  => $staffName,
                 'head_name'   => $headName,
                 'editor_name' => $staffName,
-                'edited_at'   => $editSub->reviewed_at?->format('d M Y, H:i') ?? $editSub->updated_at?->format('d M Y, H:i'),
+                'edited_at'   => $editSub->reviewed_at?->format('d M Y, g:i A') ?? $editSub->updated_at?->format('d M Y, g:i A'),
                 'changes'     => $changes,
             ];
         }

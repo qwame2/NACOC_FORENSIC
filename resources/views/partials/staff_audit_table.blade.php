@@ -54,7 +54,7 @@
                     <td class="py-3.5 px-5 whitespace-nowrap col-timestamp align-top">
                         <div class="flex flex-col">
                             <span class="font-extrabold text-slate-900 text-xs font-mono-code tnum">
-                                {{ $log->created_at ? $log->created_at->format('d M Y, H:i:s') : '—' }}
+                                {{ $log->created_at ? $log->created_at->format('d M Y, g:i:s A') : '—' }}
                             </span>
                             <span class="text-[10px] text-slate-400 font-mono-code mt-0.5 no-print">
                                 {{ $log->created_at ? $log->created_at->diffForHumans() : '' }}

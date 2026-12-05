@@ -1214,6 +1214,7 @@
     <div id="vaultToastContainer" class="fixed bottom-5 right-5 z-70 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Scripts -->
+    @include('partials.date_format_js')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) {
@@ -1563,7 +1564,8 @@
                 ? (!isNaN(Number(cleanVal)) && cleanVal !== '' ? 'GH₵ ' + Number(cleanVal).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : valRaw)
                 : 'Unspecified';
 
-            const seizureDate = exhibit.seizure_date || (exhibit.created_at ? exhibit.created_at.substring(0, 10) : 'N/A');
+            const rawSeizureDate = exhibit.seizure_date || (exhibit.created_at ? exhibit.created_at.substring(0, 10) : '');
+            const seizureDate = window.nacocFormatDateDmy(rawSeizureDate, 'N/A');
             const seizureTime = exhibit.seizure_time ? ' @ ' + exhibit.seizure_time : '';
             document.getElementById('modalDateTime').textContent = seizureDate + seizureTime;
             const seizureLocationVal = exhibit.source_of_exhibit || exhibit.source_of_exhibits || exhibit.seizure_location || 'N/A';
@@ -1909,7 +1911,8 @@
             const concealment = clean(exhibit.seizure_concealment || '', 100);
             const location = clean(exhibit.source_of_exhibit || exhibit.source_of_exhibits || exhibit.seizure_location || '', 100);
             const officer = clean(exhibit.seizure_officer || '', 120);
-            const sDate = exhibit.seizure_date || (exhibit.created_at ? exhibit.created_at.substring(0, 10) : '');
+            const rawSDate = exhibit.seizure_date || (exhibit.created_at ? exhibit.created_at.substring(0, 10) : '');
+            const sDate = window.nacocFormatDateDmy(rawSDate, '');
             const sTime = exhibit.seizure_time || '';
             const dateTime = clean((sDate + (sTime ? ' @ ' + sTime : '')).trim(), 40);
 

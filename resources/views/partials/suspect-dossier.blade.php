@@ -118,8 +118,7 @@
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">{{ $suspect['resolved_view']['sNat'] }}</div>
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="pob" data-rollback-target="Place of Birth">
-                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Hometown
-                                        / POB</div>
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Place Of Birth</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">{{ $suspect['resolved_view']['sPOB'] }}</div>
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" data-field-group="phone" data-rollback-target="Contact Phone">
@@ -283,8 +282,7 @@
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="raid_location" data-rollback-target="Raid Scene Location">
-                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Raid
-                                        Scene / Offence Location</div>
+                                    <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Place of Arrest</div>
                                     <div class="font-extrabold text-slate-900 text-sm">{{ $suspect['resolved_view']['sRaid'] }}</div>
                                 </div>
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1" data-field-group="arrest_date" data-rollback-target="Arrest Date & Time">

@@ -1755,7 +1755,7 @@ class SeizureWithoutSuspectViewsTest extends TestCase
             ->getContent();
 
         $this->assertMatchesRegularExpression(
-            '/Raid\s+Scene \/ Offence Location<\/div>\s*<div[^>]*>\s*N\/A\s*<\/div>/si',
+            '/(?:Raid\s+Scene \/ Offence Location|Place of Arrest)<\/div>\s*<div[^>]*>\s*N\/A\s*<\/div>/si',
             $noIncidentShowHtml
         );
         $wrappedNoIncident = ForensicCase::wrapRecord(
@@ -1811,7 +1811,7 @@ class SeizureWithoutSuspectViewsTest extends TestCase
             ->getContent();
 
         $this->assertMatchesRegularExpression(
-            '/Raid\s+Scene \/ Offence Location<\/div>\s*<div[^>]*>\s*East Legon Sector 4 Warehouse\s*<\/div>/si',
+            '/(?:Raid\s+Scene \/ Offence Location|Place of Arrest)<\/div>\s*<div[^>]*>\s*East Legon Sector 4 Warehouse\s*<\/div>/si',
             $withIncidentShowHtml
         );
 
@@ -1851,7 +1851,7 @@ class SeizureWithoutSuspectViewsTest extends TestCase
                 ->assertOk()
                 ->getContent();
             $this->assertMatchesRegularExpression(
-                '/Raid\s+Scene \/ Offence Location<\/div>\s*<div[^>]*>\s*N\/A\s*<\/div>/si',
+                '/(?:Raid\s+Scene \/ Offence Location|Place of Arrest)<\/div>\s*<div[^>]*>\s*N\/A\s*<\/div>/si',
                 $legacyReviewHtml
             );
         }

@@ -404,6 +404,7 @@
         }
     </style>
 <script>window.ACTIVE_UNIT_KEY = @json($activeUnitKey ?? "lab"); window.restoreDocketFormDraft = function() {}; window.saveDocketFormDraft = function() {};</script>
+@include('partials.date_format_js')
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased select-none">
 
@@ -645,7 +646,7 @@
                                                         <strong class="text-slate-800">
                                                             {{ $sGender ?: 'N/A' }}
                                                             {{ !empty($sAge) ? " ({$sAge} yrs)" : '' }}
-                                                            {{ !empty($sDOB) ? " • DOB: {$sDOB}" : '' }}
+                                                            {{ !empty($sDOB) ? ' • DOB: ' . format_date_dmy($sDOB) : '' }}
                                                         </strong>
                                                     </div>
                                                     <div>
@@ -721,7 +722,7 @@
                                                     <div>
                                                         <span class="text-slate-900 font-extrabold text-[11px] font-mono-code uppercase text-black block mb-0.5">Date &amp; Time of Arrest:</span>
                                                         <strong class="text-slate-800">
-                                                            {{ !empty($sArrestDate) ? $sArrestDate : 'N/A' }}
+                                                            {{ !empty($sArrestDate) ? format_date_dmy($sArrestDate) : 'N/A' }}
                                                             {{ !empty($sArrestTime) ? " @ {$sArrestTime}" : '' }}
                                                         </strong>
                                                     </div>
@@ -7025,7 +7026,7 @@
             if (cTitle) cTitle.innerText = mCase.title || 'Republic Vs Suspect';
             if (sName) sName.innerText = mCase.suspect_name || mCase.docket_data?.full_name || 'N/A';
             if (gCard) gCard.innerText = mCase.ghana_card || mCase.docket_data?.id_card || 'N/A';
-            if (aDate) aDate.innerText = mCase.arrest_date || 'N/A';
+            if (aDate) aDate.innerText = window.nacocFormatDateDmy(mCase.arrest_date);
             if (rLoc) rLoc.innerText = mCase.raid_location || mCase.location || 'N/A';
             if (offDesc) offDesc.innerText = mCase.offense_description || mCase.description || 'N/A';
             if (scoreEl) scoreEl.innerText = `${data.score || 0}% Match`;

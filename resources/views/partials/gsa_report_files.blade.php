@@ -58,7 +58,7 @@
                                 {{ $gsaF->original_filename }}</div>
                             <div class="text-[10px] text-slate-500 font-mono-code">
                                 {{ $gsaF->file_size_label }} @if(request()->is('*/staff*') || request()->is('staff*') || request()->is('*field-officers*'))|@else&bull;@endif
-                                {{ $gsaF->created_at ? $gsaF->created_at->format('M d, Y H:i') : 'Attached' }}
+                                {{ $gsaF->created_at ? $gsaF->created_at->format('M d, Y g:i A') : 'Attached' }}
                             </div>
                             @if (!empty($fileOwner))
                                 <div class="mt-0.5 flex items-center gap-1">

@@ -525,7 +525,7 @@
                         $vLoc = is_string($vLoc) ? $vLoc : 'N/A';
                         $vOfficer = $pEx['seizure_officer'] ?? ($pEx['officer'] ?? 'N/A');
                         $vOfficer = is_string($vOfficer) ? $vOfficer : 'N/A';
-                        $vDate = !empty($pEx['seizure_date']) && is_string($pEx['seizure_date']) ? $pEx['seizure_date'] : null;
+                        $vDate = !empty($pEx['seizure_date']) && is_string($pEx['seizure_date']) ? format_date_dmy($pEx['seizure_date'], '') : null;
                         $vTime = '';
                         if (!empty($pEx['seizure_time']) && is_string($pEx['seizure_time'])) {
                             try {

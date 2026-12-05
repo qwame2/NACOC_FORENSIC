@@ -2460,7 +2460,7 @@ class ForensicCase extends Model
             ], $options)
         );
 
-        return $paginator->withQueryString();
+        return $paginator->appends($request ? $request->except(['poll', 'page']) : []);
     }
 
     /**

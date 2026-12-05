@@ -358,9 +358,9 @@
             'exhibit_number' => $exhibitNo,
             'laboratory_number' => $lNo,
             'analyst' => $analyst,
-            'date_received' => $dateRec,
-            'date_started' => $dateStart,
-            'date_completed' => $dateComp,
+            'date_received' => format_date_dmy($dateRec),
+            'date_started' => format_date_dmy($dateStart),
+            'date_completed' => format_date_dmy($dateComp),
             'presumptive_raw' => $presumptiveText,
             'presumptive_rows' => $parsePresumptiveResult(
                 $presumptiveText,
