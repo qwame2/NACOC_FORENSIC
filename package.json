@@ -24,7 +24,7 @@
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.8",
         "chart.js": "^4.5.1",
-        "jquery": "^4.0.0",
+        "jquery": "^4.1.0",
         "pdf-lib": "^1.17.1",
         "pdfjs-dist": "^6.5.438",
         "select2": "^4.1.0"
