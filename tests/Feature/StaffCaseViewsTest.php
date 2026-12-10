@@ -1024,7 +1024,8 @@ class StaffCaseViewsTest extends TestCase
         $submission = StaffCaseSubmission::create([
             'user_id' => $staffUser->id,
             'unit_name' => 'Digital Forensics',
-            'submitted_by' => 'Mark Appiah',
+            'submitted_by' => $staffUser->id,
+            'submitted_by_name' => 'Mark Appiah',
             'title' => 'Republic vs HANNAH',
             'case_number_preview' => 'NCC-2026-3949',
             'status' => 'Rolled Back',
@@ -1449,7 +1450,8 @@ class StaffCaseViewsTest extends TestCase
         $submission = StaffCaseSubmission::create([
             'user_id' => $staffUser->id,
             'unit_name' => 'Lab Analysis',
-            'submitted_by' => 'Lab Analyst Staff',
+            'submitted_by' => $staffUser->id,
+            'submitted_by_name' => 'Lab Analyst Staff',
             'title' => 'Republic vs Narcotics Syndicate',
             'case_number_preview' => 'LAB-2026-0042',
             'status' => 'Rolled Back',
@@ -1568,7 +1570,8 @@ class StaffCaseViewsTest extends TestCase
         $submission = StaffCaseSubmission::create([
             'user_id' => $staffUser->id,
             'unit_name' => 'Lab Analysis',
-            'submitted_by' => 'Lab Analyst Staff Resubmit',
+            'submitted_by' => $staffUser->id,
+            'submitted_by_name' => 'Lab Analyst Staff Resubmit',
             'title' => 'State vs Contraband Courier',
             'case_number_preview' => 'LAB-2026-0888',
             'status' => 'Rolled Back',

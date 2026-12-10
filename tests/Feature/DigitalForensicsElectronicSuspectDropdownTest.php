@@ -747,13 +747,13 @@ class DigitalForensicsElectronicSuspectDropdownTest extends TestCase
         $suspectWithOrder = CaseSuspect::create([
             'multiple_suspect_case_id' => $multiCase->id,
             'suspect_name' => 'Suspect Granted Order',
-            'suspect_number' => 'SUSP-001',
+            'suspect_number' => 1,
         ]);
 
         $suspectWithoutOrder = CaseSuspect::create([
             'multiple_suspect_case_id' => $multiCase->id,
             'suspect_name' => 'Suspect No Order',
-            'suspect_number' => 'SUSP-002',
+            'suspect_number' => 2,
         ]);
 
         Exhibit::create([
@@ -863,13 +863,13 @@ class DigitalForensicsElectronicSuspectDropdownTest extends TestCase
         $suspectWithReport = CaseSuspect::create([
             'multiple_suspect_case_id' => $multiCase->id,
             'suspect_name' => 'Suspect With Report',
-            'suspect_number' => 'SUSP-RW-001',
+            'suspect_number' => 1,
         ]);
 
         $suspectWithoutReport = CaseSuspect::create([
             'multiple_suspect_case_id' => $multiCase->id,
             'suspect_name' => 'Suspect Without Report',
-            'suspect_number' => 'SUSP-RW-002',
+            'suspect_number' => 2,
         ]);
 
         Exhibit::create([

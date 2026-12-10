@@ -130,7 +130,7 @@ class CaseLifecycleIntegrationTest extends TestCase
         $this->assertEquals('ASC-002', $docketData['suspects'][2]['associate_id'] ?? null);
 
         // Assert review page renders only respective exhibit under each associate suspect
-        $reviewPage = $this->actingAs($user)->get('/cases/' . $case->id . '/review');
+        $reviewPage = $this->actingAs($user)->get('/cases/' . $case->case_number . '/review');
         $reviewPage->assertStatus(200);
         $html = $reviewPage->getContent();
 

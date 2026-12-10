@@ -247,7 +247,8 @@ class LabSuspectCreationAndMutualExclusivityTest extends TestCase
         $this->assertGreaterThan(0, $gsaReportsCount, 'GSA report should be saved and attached.');
 
         // Verify NLR examination was NOT created due to backend mutual exclusivity
-        $nlrRecordsCount = LaboratoryExaminationResult::where('case_number', $caseNumber)
+        $nlrRecordsCount = LaboratoryExaminationResult::where('multiple_suspect_case_id', $createdCase->id)
+            ->orWhere('single_suspect_case_id', $createdCase->id)
             ->orWhere('laboratory_number', 'Lab-GSA-TEST-99')
             ->count();
         $this->assertEquals(0, $nlrRecordsCount, 'Conflicting NLR LaboratoryExaminationResult must NOT be created when GSA file is uploaded.');

@@ -406,16 +406,63 @@ class ShowReviewCharacterizationTest extends TestCase
         $response->assertStatus(200);
         $html = $response->getContent();
 
-        $normalizeHtml = function (string $raw): string {
-            // Normalize non-deterministic DB auto-increment IDs inside JSON data payloads
-            $normalized = preg_replace('/"id":\s*\d+/', '"id":1', $raw);
+        $normalizeJsonKeys = function ($value) use (&$normalizeJsonKeys) {
+            if (!is_array($value)) {
+                return $value;
+            }
+            $isList = array_is_list($value);
+            foreach ($value as $k => $v) {
+                $value[$k] = $normalizeJsonKeys($v);
+            }
+            if (!$isList) {
+                ksort($value);
+            }
+            return $value;
+        };
+
+        $normalizeHtml = function (string $raw) use ($normalizeJsonKeys): string {
+            // Normalize Vite dev-server vs built manifest tags so CI and local dev match
+            $normalized = preg_replace(
+                '/(<!-- Tailwind \/ Vite & Barcode Engine -->\s*)(?:<script type="module" src="[^"]*@vite\/client"><\/script>.*?<\/script>|<link[^>]*\/build\/assets\/[^>]*>.*?<\/script>|<script src="[^"]*tailwind\.min\.js"><\/script>)/s',
+                '$1<!-- NORMALIZED_VITE_ASSETS -->',
+                $raw
+            );
+            // Normalize non-deterministic DB auto-increment IDs inside JSON data payloads and debug logs
+            $normalized = preg_replace('/"id":\s*\d+/', '"id":1', $normalized);
             $normalized = preg_replace('/"suspect_id":\s*\d+/', '"suspect_id":1', $normalized);
+            $normalized = preg_replace('/"exhibit_id":\s*\d+/', '"exhibit_id":1', $normalized);
+            $normalized = preg_replace('/"single_suspect_case_id":\s*\d+/', '"single_suspect_case_id":1', $normalized);
+            $normalized = preg_replace('/"multiple_suspect_case_id":\s*\d+/', '"multiple_suspect_case_id":1', $normalized);
+            $normalized = preg_replace('/"case_id":\s*\d+/', '"case_id":1', $normalized);
+            $normalized = preg_replace('/"forensic_case_id":\s*\d+/', '"forensic_case_id":1', $normalized);
             $normalized = preg_replace('/"controller_user_id":\s*\d+/', '"controller_user_id":1', $normalized);
             $normalized = preg_replace('/"user_id":\s*\d+/', '"user_id":1', $normalized);
-            $normalized = preg_replace('/"multiple_suspect_case_id":\s*\d+/', '"multiple_suspect_case_id":1', $normalized);
+            $normalized = preg_replace('/console\.log\(\'\[NACOC DEBUG\] Case ID:\',\s*\d+\);/', "console.log('[NACOC DEBUG] Case ID:', 1);", $normalized);
+            $normalized = preg_replace('/\bSCR-\d{3,}\b/', 'SCR-001', $normalized);
+            $normalized = preg_replace('/\bsuspect_id=\d+/', 'suspect_id=1', $normalized);
+            $normalized = preg_replace('/\bdata-id="\d+"/', 'data-id="1"', $normalized);
+            $normalized = preg_replace('/\bdata-ex-id="\d+"/', 'data-ex-id="1"', $normalized);
+            $normalized = preg_replace('/(<input[^>]*id="labFormExhibitId"[^>]*\s+value=")\d+(")/s', '${1}1$2', $normalized);
+            $normalized = preg_replace('/(<option\s+value=")\d+("\s+selected\s+data-ex-id=")/s', '${1}1$2', $normalized);
+            $normalized = preg_replace('/\bconst caseId = \d+;/', 'const caseId = 1;', $normalized);
+            $normalized = preg_replace('/\bconst caseId = \'\d+\';/', "const caseId = '1';", $normalized);
+            $normalized = preg_replace('/(\bconst caseId = "[^"]+"\s*\|\|\s*)\d+;/', '${1}1;', $normalized);
+            $normalized = preg_replace('/\blet targetSuspectId = \'\d+\';/', "let targetSuspectId = '1';", $normalized);
             $normalized = preg_replace('/HASH-[A-F0-9]{8}-VERIFIED/', 'HASH-FIXED-VERIFIED', $normalized);
             $normalized = preg_replace('/"phones":\s*null/', '"phones":[]', $normalized);
             $normalized = preg_replace('/"phones":\s*"\[\]"/', '"phones":[]', $normalized);
+            // Canonicalize embedded JSON key ordering across SQLite migrations vs mysql-schema.sql column order
+            $normalized = preg_replace_callback(
+                '/(window\.(?:_savedCaseExhibitsData|activeSuspectDrugExhibitsJson)\s*=\s*)(\[.*?\])(;)/',
+                function ($m) use ($normalizeJsonKeys) {
+                    $decoded = json_decode($m[2], true);
+                    if (!is_array($decoded)) {
+                        return $m[0];
+                    }
+                    return $m[1] . json_encode($normalizeJsonKeys($decoded)) . $m[3];
+                },
+                $normalized
+            );
             return $normalized;
         };
 
@@ -424,7 +471,7 @@ class ShowReviewCharacterizationTest extends TestCase
             file_put_contents($snapshotFile, $normalizeHtml($html));
         }
 
-        $expectedHtml = file_get_contents($snapshotFile);
+        $expectedHtml = $normalizeHtml(file_get_contents($snapshotFile));
         $actualHtml = $normalizeHtml($html);
         if ($expectedHtml !== $actualHtml) {
             $this->fail("Characterization HTML snapshot mismatch for unit [{$unitKey}] at URI [{$uri}]. Expected length: " . strlen($expectedHtml) . ", Actual length: " . strlen($actualHtml));

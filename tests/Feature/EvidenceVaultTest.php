@@ -81,7 +81,7 @@ class EvidenceVaultTest extends TestCase
 
         $primarySuspect = CaseSuspect::create([
             'multiple_suspect_case_id' => $multiCase->id,
-            'suspect_number' => 'SUS-001',
+            'suspect_number' => 1,
             'role' => 'Primary Suspect',
             'suspect_name' => 'Alhaji Ibrahim',
             'suspect_alias' => 'Don',
@@ -90,7 +90,7 @@ class EvidenceVaultTest extends TestCase
 
         $coSuspect = CaseSuspect::create([
             'multiple_suspect_case_id' => $multiCase->id,
-            'suspect_number' => 'SUS-002',
+            'suspect_number' => 2,
             'role' => 'Co-Suspect',
             'suspect_name' => 'Kojo Antwi',
             'ghana_card' => 'GHA-555555555-5',

@@ -67,8 +67,10 @@ class StaffAssociateSuspectApprovalTest extends TestCase
             ],
         ]);
 
+        $submission = StaffCaseSubmission::where('case_number_preview', $case->case_number)->firstOrFail();
+
         $res->assertRedirect();
-        $res->assertSessionHas('status', "Your associate suspect request has been sent to your Head of Unit for review and approval (Submission #1).");
+        $res->assertSessionHas('status', "Your associate suspect request has been sent to your Head of Unit for review and approval (Submission #{$submission->id}).");
 
         // Follow redirect to verify the flash message actually renders on the staff review page
         $followRes = $this->actingAs($staff)->get($res->headers->get('Location'));
@@ -82,7 +84,6 @@ class StaffAssociateSuspectApprovalTest extends TestCase
             'status'              => 'Pending Approval',
         ]);
 
-        $submission = StaffCaseSubmission::where('case_number_preview', $case->case_number)->firstOrFail();
         $this->assertTrue((bool) ($submission->payload['is_associate_submission'] ?? false));
         $this->assertSame('associate_suspect', $submission->payload['submission_type'] ?? null);
 
