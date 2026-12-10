@@ -474,11 +474,6 @@
                                 <span class="w-2.5 h-2.5 bg-blue-700 rounded-xs inline-block"></span>
                                 Executive Summary &amp; Operational Overview
                             </h2>
-                            @if(!$isIndividualCase)
-                                <span class="text-xs font-mono-code font-bold text-slate-700 uppercase">
-                                    Analysis &bull; {{ $totalCases }} Registered Case{{ $totalCases === 1 ? '' : 's' }}
-                                </span>
-                            @endif
                         </div>
                         <p class="text-xs text-slate-600 font-mono-code mt-1">
                             @if($isIndividualCase)
@@ -548,7 +543,10 @@
                             @if($isIndividualCase)
                                 Search, seizure, and custodial intake protocols executed in connection with <strong class="font-black text-slate-900">{{ $indivName }}</strong> yielded a total of <strong class="font-black text-slate-900">Custodial Exhibits: {{ $indivExhibitCount }} Item{{ $indivExhibitCount === 1 ? '' : 's' }}</strong> securely logged into evidence vault custody. @if(!empty($indivExhibitNames)) Recovered physical property includes <strong class="font-black text-slate-900">{{ implode(', ', $indivExhibitNames) }}</strong>, all tagged under tamper-evident barcoded seals. @else No secondary contraband or physical property was impounded at the scene. @endif @if(!empty($currencyStrings)) Financial asset interdiction recovered physical currency amounting to <strong class="font-black text-emerald-900">{{ implode(' and ', $currencyStrings) }}</strong>. @endif All physical evidence and seized exhibits connected to this individual remain preserved under strict chain of custody pending formal judicial proceedings.
                             @else
-                                A total of <strong class="font-black text-slate-900">Custodial Exhibits: {{ $totalExhibits }} Items</strong> were seized and placed into the central evidence vault. The most commonly seized item was <strong class="font-black text-slate-900">{{ $mostExhibit }}</strong> (recorded in <strong class="font-black text-slate-900">{{ $mostExhibitCount }} exhibit entries</strong>), along with pure cocaine bricks, mobile phones, and vehicles. When cash was seized during operations, officers recovered physical money in two currencies: <strong class="font-black text-emerald-900">{{ !empty($currencyStrings) ? implode(' and ', $currencyStrings) : 'USD 10,000.00 and GHS 78,500.00' }}</strong> (reflecting the exact amounts in the exhibits table amount column in the database). All seized funds and property are safely locked in vault custody under strict chain of custody.
+                                @php
+                                    $otherCommodities = array_slice(array_keys(array_filter($summaryData['commodityCounts'] ?? [], fn($v, $k) => $k !== $mostExhibit, ARRAY_FILTER_USE_BOTH)), 0, 3);
+                                @endphp
+                                A total of <strong class="font-black text-slate-900">Custodial Exhibits: {{ $totalExhibits }} Item{{ $totalExhibits === 1 ? '' : 's' }}</strong> were seized and placed into the central evidence vault. The most commonly seized item was <strong class="font-black text-slate-900">{{ $mostExhibit }}</strong> (recorded in <strong class="font-black text-slate-900">{{ $mostExhibitCount }} exhibit entr{{ $mostExhibitCount === 1 ? 'y' : 'ies' }}</strong>)@if(!empty($otherCommodities)), alongside <strong class="font-black text-slate-900">{{ implode(', ', $otherCommodities) }}</strong>@endif. @if(!empty($currencyStrings)) When cash was seized during operations, officers recovered physical currency across {{ count($currencyStrings) }} {{ count($currencyStrings) === 1 ? 'currency' : 'currencies' }}: <strong class="font-black text-emerald-900">{{ implode(' and ', $currencyStrings) }}</strong>. @else No monetary currency seizures were recorded in the exhibits database for this reporting scope. @endif All seized funds and property are safely locked in vault custody under strict chain of custody.
                             @endif
                         </p>
                     </div>

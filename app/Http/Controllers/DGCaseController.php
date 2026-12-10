@@ -772,28 +772,36 @@ class DGCaseController extends Controller
                     $commName = !empty($exItem['commodity_name']) && $exItem['commodity_name'] !== 'Unnamed Property' ? $exItem['commodity_name'] : (!empty($exItem['name']) && $exItem['name'] !== 'Unnamed Property' ? $exItem['name'] : ($exItem['category'] ?? 'General Seized Property'));
                     $commodityCounts[$commName] = ($commodityCounts[$commName] ?? 0) + 1;
 
-                    // Check for monetary seizures directly from the exhibit amount column in database
+                    // Only aggregate monetary currency seizures for actual Currency / Cash exhibits
                     $dbExhibit = !empty($exItem['id']) ? \App\Models\Exhibit::find($exItem['id']) : (!empty($exItem['exhibit_number']) ? \App\Models\Exhibit::where('exhibit_number', $exItem['exhibit_number'])->first() : null);
 
-                    $rawAmt = !empty($dbExhibit->amount) ? trim((string)$dbExhibit->amount) : (!empty($exItem['amount']) ? trim((string)$exItem['amount']) : '');
+                    $catText = strtolower(trim((string)($dbExhibit->exhibit_category ?? ($exItem['category'] ?? ($exItem['exhibit_category'] ?? '')))));
+                    $nameText = strtolower(trim((string)($dbExhibit->commodity_name ?? ($exItem['commodity_name'] ?? ($exItem['name'] ?? '')))));
+                    $isStrictCurrency = str_contains($catText, 'currency')
+                        || str_contains($catText, 'cash')
+                        || str_contains($catText, 'money')
+                        || (bool) preg_match('/\b(ghana cedi|ghs|us dollar|usd|euro|eur|british pound|gbp|cfa|xof|naira|ngn|currency notes|counterfeit currency)\b/i', $nameText);
+
+                    $rawAmt = $isStrictCurrency
+                        ? (!empty($dbExhibit->amount) ? trim((string)$dbExhibit->amount) : (!empty($exItem['amount']) ? trim((string)$exItem['amount']) : ''))
+                        : '';
 
                     if ($rawAmt !== '') {
                         $numVal = floatval(preg_replace('/[^\d.]/', '', $rawAmt));
                         if ($numVal > 0) {
-                            $fullExText = ($commName . ' ' .
-                                ($exItem['category'] ?? '') . ' ' .
-                                ($dbExhibit->commodity_name ?? '') . ' ' .
-                                ($dbExhibit->exhibit_category ?? '') . ' ' .
-                                ($dbExhibit->exhibit_type ?? '') . ' ' .
-                                $rawAmt);
+                            $detectText = $catText . ' ' . $nameText . ' ' . $rawAmt;
 
                             $cur = 'GHS';
-                            if (stripos($rawAmt, 'USD') !== false || stripos($rawAmt, '$') !== false || stripos($fullExText, 'usd') !== false || stripos($fullExText, 'dollar') !== false) {
+                            if (stripos($rawAmt, 'USD') !== false || stripos($rawAmt, '$') !== false || preg_match('/\b(usd|us dollar|dollar)\b/i', $detectText)) {
                                 $cur = 'USD';
-                            } elseif (stripos($rawAmt, 'EUR') !== false || stripos($rawAmt, '€') !== false || stripos($fullExText, 'euro') !== false) {
+                            } elseif (stripos($rawAmt, 'EUR') !== false || stripos($rawAmt, '€') !== false || preg_match('/\b(eur|euro)\b/i', $detectText)) {
                                 $cur = 'EUR';
-                            } elseif (stripos($rawAmt, 'GBP') !== false || stripos($rawAmt, '£') !== false || stripos($fullExText, 'pound') !== false) {
+                            } elseif (stripos($rawAmt, 'GBP') !== false || stripos($rawAmt, '£') !== false || preg_match('/\b(gbp|british pound|pound sterling)\b/i', $detectText)) {
                                 $cur = 'GBP';
+                            } elseif (stripos($rawAmt, 'XOF') !== false || preg_match('/\b(xof|cfa)\b/i', $detectText)) {
+                                $cur = 'XOF';
+                            } elseif (stripos($rawAmt, 'NGN') !== false || preg_match('/\b(ngn|naira)\b/i', $detectText)) {
+                                $cur = 'NGN';
                             }
                             $currencyTotals[$cur] = ($currencyTotals[$cur] ?? 0) + $numVal;
                         }

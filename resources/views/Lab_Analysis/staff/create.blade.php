@@ -388,20 +388,6 @@
                                         </div>
                                     </button>
 
-                                    <button type="button"
-                                        onclick="selectOperationType('Cargo/Parcel', 'Cargo / Parcel', event)"
-                                        class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-amber-50 rounded-xl flex items-center justify-between transition-all group cursor-pointer">
-                                        <div>
-                                            <div
-                                                class="font-extrabold text-slate-900 group-hover:text-amber-800 transition-colors">
-                                                Cargo / Parcel</div>
-                                            <div class="text-[10px] text-slate-500 font-normal mt-0.5">Freight, courier
-                                                &amp; airport cargo seizures</div>
-                                        </div>
-                                        <span
-                                            class="px-2 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-mono-code font-bold rounded-lg border border-amber-200 uppercase">Cargo</span>
-                                    </button>
-
                                     <button type="button" onclick="selectOperationType('Raid', 'Raid', event)"
                                         class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-red-50 rounded-xl flex items-center justify-between transition-all group cursor-pointer">
                                         <div>
@@ -455,6 +441,20 @@
                                         </div>
                                         <span
                                             class="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-mono-code font-bold rounded-lg border border-purple-200 uppercase">Transfer</span>
+                                    </button>
+
+                                    <button type="button"
+                                        onclick="selectOperationType('Cargo/Parcel', 'Cargo / Parcel', event)"
+                                        class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-amber-50 rounded-xl flex items-center justify-between transition-all group cursor-pointer">
+                                        <div>
+                                            <div
+                                                class="font-extrabold text-slate-900 group-hover:text-amber-800 transition-colors">
+                                                Cargo / Parcel</div>
+                                            <div class="text-[10px] text-slate-500 font-normal mt-0.5">Freight, courier
+                                                &amp; airport cargo seizures</div>
+                                        </div>
+                                        <span
+                                            class="px-2 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-mono-code font-bold rounded-lg border border-amber-200 uppercase">Cargo</span>
                                     </button>
                                 </div>
                             </div>
@@ -6262,7 +6262,11 @@
 
             const isSec5RollbackLocked = window.IS_ROLLBACK_MODE && (!window.ROLLBACK_CORRECTIONS || !window.ROLLBACK_CORRECTIONS.some(c => {
                 const f = (c.field || '').toLowerCase();
-                return f.includes('lab') || f.includes('forensic') || f.includes('examination') || f.includes('section 5') || f.includes('presumptive') || f.includes('confirmatory') || f.includes('sample');
+                return f.includes('lab') || f.includes('forensic') || f.includes('examination') || f.includes('section 5') ||
+                       f.includes('presumptive') || f.includes('confirmatory') || f.includes('sample') || f.includes('screening') ||
+                       f.includes('test method') || f.includes('specification') || f.includes('disposition') ||
+                       f.includes('analyst') || f.includes('examiner') || f.includes('remark') || f.includes('purity') ||
+                       f.includes('detected') || f === 'nlr' || f === 'nla';
             }));
 
             // 1. Show NLR Section and re-enable its controls (if not rollback locked)
@@ -12560,6 +12564,22 @@
             }
         }
 
+        function syncLabCreateYesNoPillStyles(yesBtnId, noBtnId, isYes) {
+            const yesBtn = document.getElementById(yesBtnId);
+            const noBtn = document.getElementById(noBtnId);
+            const activeYes = ['bg-white', 'text-emerald-600', 'border-slate-200', 'shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]'];
+            const activeNo = ['bg-white', 'text-red-600', 'border-slate-200', 'shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]'];
+            const inactive = ['border-transparent', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-100/80'];
+            if (yesBtn) {
+                yesBtn.classList.remove(...activeYes, ...activeNo, ...inactive);
+                yesBtn.classList.add(...(isYes ? activeYes : inactive));
+            }
+            if (noBtn) {
+                noBtn.classList.remove(...activeYes, ...activeNo, ...inactive);
+                noBtn.classList.add(...(!isYes ? activeNo : inactive));
+            }
+        }
+
         function togglePresumptiveTestForExhibit(idx, choice) {
             const yesBox = document.getElementById(`presumptiveTestYes_${idx}`);
             const noBox = document.getElementById(`presumptiveTestNo_${idx}`);
@@ -12577,6 +12597,7 @@
                 if (detailsContainer) detailsContainer.classList.add('hidden');
                 if (resultInput) resultInput.value = 'NO (Negative Reaction)';
             }
+            syncLabCreateYesNoPillStyles(`presumptiveTestYesBtn_${idx}`, `presumptiveTestNoBtn_${idx}`, choice === 'YES');
 
             if (idx === 1) {
                 const legacyYes = document.getElementById('presumptiveTestYes');
@@ -12711,6 +12732,7 @@
                 if (weightContainer) weightContainer.classList.add('hidden');
                 if (resultInput) resultInput.value = 'NO';
             }
+            syncLabCreateYesNoPillStyles(`confirmatoryTestYesBtn_${idx}`, `confirmatoryTestNoBtn_${idx}`, choice === 'YES');
 
             if (idx === 1) {
                 const legacyYes = document.getElementById('confirmatoryTestYes');
@@ -12903,19 +12925,19 @@
                         <label class="block text-slate-800 font-extrabold text-[11px] tracking-wider uppercase mb-2">
                             Presumptive Test Reaction Result <span class="text-red-600 font-bold">*</span>
                         </label>
-                        <div class="flex items-center space-x-3">
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="presumptiveTestYes_${idx}" name="presumptive_test_yes_${idx}" value="YES"
-                                    onchange="togglePresumptiveTestForExhibit(${idx}, 'YES')"
-                                    class="presumptive-yes-box w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
-                                <span class="font-black text-xs text-slate-900 font-mono-code uppercase">YES</span>
-                            </label>
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-red-300 bg-red-50/60 hover:bg-red-100/70 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="presumptiveTestNo_${idx}" name="presumptive_test_no_${idx}" value="NO" checked
-                                    onchange="togglePresumptiveTestForExhibit(${idx}, 'NO')"
-                                    class="presumptive-no-box w-4 h-4 text-red-600 rounded border-slate-300 focus:ring-red-500 cursor-pointer">
-                                <span class="font-black text-xs text-red-900 font-mono-code uppercase">NO</span>
-                            </label>
+                        <div class="inline-flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200">
+                            <input type="checkbox" id="presumptiveTestYes_${idx}" name="presumptive_test_yes_${idx}" value="YES" class="presumptive-yes-box hidden">
+                            <input type="checkbox" id="presumptiveTestNo_${idx}" name="presumptive_test_no_${idx}" value="NO" checked class="presumptive-no-box hidden">
+                            <button type="button" id="presumptiveTestYesBtn_${idx}" onclick="togglePresumptiveTestForExhibit(${idx}, 'YES')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>YES</span>
+                            </button>
+                            <button type="button" id="presumptiveTestNoBtn_${idx}" onclick="togglePresumptiveTestForExhibit(${idx}, 'NO')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-red-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]">
+                                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>NO</span>
+                            </button>
                         </div>
 
                         <input type="hidden" id="presumptiveReactionResultInput_${idx}" name="presumptive_reaction_result_input_${idx}" value="">
@@ -12999,19 +13021,19 @@
                         <label class="block text-slate-800 font-extrabold text-[11px] tracking-wider uppercase mb-2">
                             Confirmatory Test Conducted <span class="text-red-600 font-bold">*</span>
                         </label>
-                        <div class="flex items-center space-x-3">
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="confirmatoryTestYes_${idx}" name="confirmatory_test_yes_${idx}" value="YES"
-                                    onchange="toggleConfirmatoryTestForExhibit(${idx}, 'YES')"
-                                    class="confirmatory-yes-box w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
-                                <span class="font-black text-xs text-slate-900 font-mono-code uppercase">YES</span>
-                            </label>
-                            <label class="relative inline-flex items-center px-4 py-2 rounded-xl border-2 border-red-300 bg-red-50/60 hover:bg-red-100/70 transition-all cursor-pointer select-none space-x-2 group">
-                                <input type="checkbox" id="confirmatoryTestNo_${idx}" name="confirmatory_test_no_${idx}" value="NO" checked
-                                    onchange="toggleConfirmatoryTestForExhibit(${idx}, 'NO')"
-                                    class="confirmatory-no-box w-4 h-4 text-red-600 rounded border-slate-300 focus:ring-red-500 cursor-pointer">
-                                <span class="font-black text-xs text-red-900 font-mono-code uppercase">NO</span>
-                            </label>
+                        <div class="inline-flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200">
+                            <input type="checkbox" id="confirmatoryTestYes_${idx}" name="confirmatory_test_yes_${idx}" value="YES" class="confirmatory-yes-box hidden">
+                            <input type="checkbox" id="confirmatoryTestNo_${idx}" name="confirmatory_test_no_${idx}" value="NO" checked class="confirmatory-no-box hidden">
+                            <button type="button" id="confirmatoryTestYesBtn_${idx}" onclick="toggleConfirmatoryTestForExhibit(${idx}, 'YES')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>YES</span>
+                            </button>
+                            <button type="button" id="confirmatoryTestNoBtn_${idx}" onclick="toggleConfirmatoryTestForExhibit(${idx}, 'NO')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-red-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]">
+                                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>NO</span>
+                            </button>
                         </div>
 
                         <input type="hidden" id="confirmatoryTestResultInput_${idx}" name="confirmatory_test_result_${idx}" value="NO">

@@ -533,7 +533,7 @@ class StaffCaseViewsTest extends TestCase
         $reviewPage = $this->actingAs($headUser)->get('/Crime_Scene_Support/reviews-approvals');
         $reviewPage->assertStatus(200);
         $reviewPage->assertSee('Kofi Mensah');
-        $reviewPage->assertSee('Review Dossier');
+        $reviewPage->assertSee('Review Case');
         $reviewPage->assertSee("/Crime_Scene_Support/reviews-approvals/{$submission->id}", false);
         $reviewPage->assertDontSee('Quick Inspect');
 

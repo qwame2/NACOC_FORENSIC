@@ -7,6 +7,7 @@
 --}}@props([
     'suspect' => [],
     'case' => null,
+    'showTravelDetails' => false,
 ])
                     <!-- SUSPECT BOOKING & PERSONAL DETAILS FOR SUSPECT #{{ $suspect['resolved_view']['sNum'] }} -->
                                         <div class="dossier-card p-6 border border-slate-200 space-y-6">
@@ -148,7 +149,7 @@
                                         Residential Address / GPS</div>
                                     <div class="font-bold text-slate-800 text-sm mt-0.5">{{ $suspect['resolved_view']['sAddr'] }}</div>
                                 </div>
-                            </div>
+{!! !empty($showTravelDetails) ? view('partials.suspect-travel-expulsion', ['suspect' => $suspect, 'case' => $case])->render() : '' !!}                            </div>
                         </div>
 
                         <!-- Physical Descriptors & Arrest Details -->

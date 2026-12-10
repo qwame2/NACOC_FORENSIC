@@ -606,12 +606,6 @@
                                 <div class="font-extrabold text-emerald-700 font-mono-code text-sm mt-1">{{ $dispLabNumber }}</div>
                             </div>
                         @endif
-                        @if (!empty($case->description_of_exhibits))
-                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 md:col-span-{{ !empty($dispLabNumber) ? '4' : '3' }}">
-                                <div class="text-[10px] font-mono-code font-bold text-slate-500 uppercase">Description of Exhibit(s)</div>
-                                <div class="font-bold text-slate-900 text-sm mt-1 leading-relaxed">{{ $case->description_of_exhibits }}</div>
-                            </div>
-                        @endif
                     </div>
                 </div>
 
@@ -625,6 +619,7 @@
                     @include('partials.suspect-dossier', [
                         'suspect' => $sItem,
                         'case' => $case,
+                        'showTravelDetails' => true,
                     ])
                 @endforeach
 

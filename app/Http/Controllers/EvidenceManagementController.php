@@ -260,9 +260,7 @@ class EvidenceManagementController extends Controller
                 $query->where(function ($q) {
                     $q->where('exhibit_category', 'LIKE', '%money%')
                       ->orWhere('exhibit_category', 'LIKE', '%cash%')
-                      ->orWhere('exhibit_category', 'LIKE', '%currency%')
-                      ->orWhere('commodity_name', 'LIKE', '%currency%')
-                      ->orWhere('commodity_name', 'LIKE', '%cash%');
+                      ->orWhere('exhibit_category', 'LIKE', '%currency%');
                 });
             } elseif (str_contains($catLower, 'general') || str_contains($catLower, 'other')) {
                 $query->where(function ($q) {
@@ -417,9 +415,7 @@ class EvidenceManagementController extends Controller
         $currencyCount = Exhibit::where(function($q) {
             $q->where('exhibit_category', 'LIKE', '%money%')
               ->orWhere('exhibit_category', 'LIKE', '%cash%')
-              ->orWhere('exhibit_category', 'LIKE', '%currency%')
-              ->orWhere('commodity_name', 'LIKE', '%currency%')
-              ->orWhere('commodity_name', 'LIKE', '%cash%');
+              ->orWhere('exhibit_category', 'LIKE', '%currency%');
         })->count();
 
         $totalSuspectsCount = SingleSuspectCase::count() + CaseSuspect::count();

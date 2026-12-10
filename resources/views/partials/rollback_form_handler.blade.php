@@ -99,6 +99,13 @@
         if (f.includes('case name') || f.includes('legal title') || f.includes('case title') || f === 'title') {
             return 'case_title';
         }
+        // 1b. Operation Type & Priority
+        if (f.includes('operation type') || f.includes('operation classification') || f === 'operation') {
+            return 'operation_type';
+        }
+        if (f.includes('priority')) {
+            return 'priority';
+        }
         // 2. Suspect Name
         if (f.includes('suspect full name') || f.includes('suspect name') || f === 'full name' || f.includes('suspect_name')) {
             return 'suspect_name';
@@ -107,9 +114,24 @@
         if (f.includes('alias')) {
             return 'suspect_alias';
         }
-        // 4. Ghana Card / ID
+        // 4. Ghana Card / ID & Travel / Expelled Details
         if (f.includes('ghana card') || f.includes('id card') || f.includes('id number') || f.includes('card')) {
             return 'ghana_card';
+        }
+        if (f.includes('passport')) {
+            return 'passport_number';
+        }
+        if (f.includes('flight')) {
+            return 'flight_number';
+        }
+        if (f.includes('airline')) {
+            return 'airline';
+        }
+        if (f.includes('destination')) {
+            return 'destination';
+        }
+        if (f.includes('substance expelled') || f.includes('expelled')) {
+            return 'substance_expelled';
         }
         // 5. Gender
         if (f.includes('gender') || f.includes('sex')) {
@@ -160,11 +182,18 @@
             return 'location';
         }
         // 15. Arrest Date & Time
-        if (f.includes('arrest date') || f.includes('date of arrest')) {
+        if (f.includes('date') && f.includes('time') && f.includes('arrest')) {
+            return 'arrest_datetime';
+        }
+        if (f.includes('arrest date') || f.includes('date of arrest') || f.includes('incident date') || f.includes('raid date')) {
             return 'arrest_date';
         }
-        if (f.includes('arrest time') || f.includes('time of arrest')) {
+        if (f.includes('arrest time') || f.includes('time of arrest') || f.includes('incident time')) {
             return 'arrest_time';
+        }
+        // 15b. Arresting / Seizing Officer(s)
+        if (f.includes('arresting officer') || f.includes('seizing officer') || f.includes('investigating officer') || f.includes('officer')) {
+            return 'officer';
         }
         // 16. Holding facility / Custody
         if (f.includes('holding facility') || f.includes('custody') || f.includes('facility')) {
@@ -254,8 +283,9 @@
         }
 
         // 35. Section 5: Forensic Examination & Laboratory Analysis
-        if (f.includes('forensic examination') || f.includes('laboratory analysis') || f.includes('lab analysis') ||
-            f.includes('lab examination') || f.includes('section 5') || f.includes('examination information') || f === 'nlr') {
+        if (f.includes('forensic examination') || f.includes('laboratory analysis') || f.includes('laboratory examination') ||
+            f.includes('lab analysis') || f.includes('lab examination') || f.includes('lab result') ||
+            f.includes('section 5') || f.includes('examination information') || f === 'nlr' || f === 'nla') {
             return 'lab_examination';
         }
 
@@ -265,12 +295,12 @@
         }
 
         // 37. Presumptive Test
-        if (f.includes('presumptive') || f.includes('screening analysis')) {
+        if (f.includes('presumptive') || f.includes('screening analysis') || f.includes('presence of')) {
             return 'presumptive';
         }
 
         // 38. Confirmatory Test
-        if (f.includes('confirmatory') || f.includes('laboratory verification')) {
+        if (f.includes('confirmatory') || f.includes('laboratory verification') || f.includes('detected substance') || f.includes('purity')) {
             return 'confirmatory';
         }
 
@@ -309,21 +339,48 @@
             return 'disposition';
         }
 
+        // 45b. Confirmatory Remark / Conclusion
+        if (f.includes('remark') || f.includes('conclusion')) {
+            return 'confirmatory_remark';
+        }
+
         // 46. Lab Analyst / Examiner
         if (f.includes('analyst') || f.includes('examiner')) {
             return 'lab_analyst';
         }
 
-        // 47. Lab Number / Reference
+        // 47. Lab Number / Reference / Exhibit Number
         if (f.includes('lab number') || f.includes('laboratory number')) {
             return 'lab_number';
+        }
+        if (f.includes('lab exhibit') || f.includes('exhibit number')) {
+            return 'lab_exhibit_number';
+        }
+        if (f.includes('description of exhibit')) {
+            return 'description_of_exhibits';
+        }
+        if (f.includes('exhibit description')) {
+            return 'lab_exhibit_description';
+        }
+        if (f.includes('case reference')) {
+            return 'lab_case_reference';
+        }
+        if (f.includes('date received')) {
+            return 'lab_date_received';
+        }
+        if (f.includes('date started')) {
+            return 'lab_date_started';
+        }
+        if (f.includes('date completed')) {
+            return 'lab_date_completed';
         }
         if (f.includes('exam reference') || f.includes('examination reference') || f.includes('analysis reference')) {
             return 'lab_exam_reference';
         }
 
         // 48. Section 4 General (Seizures / Exhibits / Commodities)
-        if (f.includes('section 4') || f.includes('seizures') || f.includes('seizure') || f.includes('exhibits') || f.includes('exhibit manifest') || f.includes('manifest')) {
+        if (f.includes('section 4') || f.includes('seizures') || f.includes('seizure') || f.includes('seized exhibit') ||
+            f.includes('seized item') || f.includes('exhibits') || f.includes('exhibit manifest') || f.includes('manifest')) {
             return 'seizures';
         }
 
@@ -332,13 +389,24 @@
 
     function isSection5Element(el) {
         if (!el) return false;
-        if (el.closest && (el.closest('#labAnalysisExclusiveSections') || el.closest('#section5FormContainer'))) return true;
+        if (el.closest && (
+            el.closest('#labAnalysisExclusiveSections') ||
+            el.closest('#section5FormContainer') ||
+            el.closest('#presumptiveTestExhibitsContainer') ||
+            el.closest('#confirmatoryTestExhibitsContainer') ||
+            el.closest('#labExhibitCardsContainer') ||
+            el.closest('#screeningMethodsContainer')
+        )) return true;
         const id = (el.id || '').toLowerCase();
         const name = (el.name || '').toLowerCase();
         return id.startsWith('lab') || id.startsWith('presumptive') || id.startsWith('confirmatory') ||
                id.startsWith('sampleweight') || id.startsWith('screeningmethod') ||
                name.startsWith('lab_') || name.startsWith('confirmatory_') || name.startsWith('presumptive_') ||
-               name.startsWith('sample_weight') || name.startsWith('screening_method');
+               name.startsWith('sample_weight') || name.startsWith('screening_method') ||
+               el.classList.contains('presumptive-presence-input') || el.classList.contains('presumptive-percentage-input') ||
+               el.classList.contains('detected-substance-name') || el.classList.contains('detected-substance-purity') ||
+               el.classList.contains('detected-substance-percent') ||
+               el.classList.contains('screening-method-input') || el.classList.contains('card-exhibit-no-input');
     }
 
     function isGsaElement(el) {
@@ -363,8 +431,10 @@
         const name = (el.name || '').toLowerCase();
         const dataField = (el.getAttribute('data-field') || '').toLowerCase();
 
-        // 1. Case Title
+        // 1. Case Title, Operation Type & Priority
         if (id === 'casetitleinput' || name === 'title' || name === 'case_title') return 'case_title';
+        if (id === 'operationtypeselect' || id === 'operationtypedropdowntrigger' || name === 'operation_type' || name === 'operation_code') return 'operation_type';
+        if (id === 'casepriorityselect' || id === 'prioritydropdowntrigger' || name === 'priority') return 'priority';
 
         // 2. Suspect Name
         if (id === 'newarrestedname' || name === 'suspect_name' || name === 'full_name' || dataField === 'name') return 'suspect_name';
@@ -372,8 +442,13 @@
         // 3. Alias
         if (id === 'newarrestedalias' || name === 'suspect_alias' || name === 'alias' || dataField === 'alias') return 'suspect_alias';
 
-        // 4. Ghana Card
+        // 4. Ghana Card & Travel / Expelled Details
         if (id === 'newarrestedid' || name === 'ghana_card' || name === 'id_card' || dataField === 'ghana_card') return 'ghana_card';
+        if (id === 'newarrestedpassportnumber' || name === 'passport_number' || dataField === 'passport_number') return 'passport_number';
+        if (id === 'newarrestedflightnumber' || name === 'flight_number' || dataField === 'flight_number') return 'flight_number';
+        if (id === 'newarrestedairline' || name === 'airline' || dataField === 'airline') return 'airline';
+        if (id === 'newarresteddestination' || name === 'destination' || dataField === 'destination') return 'destination';
+        if (id === 'newarrestedsubstanceexpelled' || name === 'substance_expelled' || dataField === 'substance_expelled') return 'substance_expelled';
 
         // 5. Gender
         if (id === 'newarrestedgender' || id === 'genderdropdowntrigger' || name === 'gender' || dataField === 'gender') return 'gender';
@@ -433,10 +508,12 @@
         // 18. Commodity Name
         if (id === 'devicesearchinput' || id === 'newseizurenamedevice' || id === 'drugsearchinput' || id === 'newseizurenamedrug' ||
             id === 'weaponsearchinput' || id === 'newseizurenameweapon' || id === 'currencysearchinput' || id === 'newseizurenamecurrency' ||
-            id === 'ammosearchinput' || id === 'newseizurenameammo' || id === 'newseizurename' || id === 'newotherexhibitdescription') return 'commodity_name';
+            id === 'ammosearchinput' || id === 'newseizurenameammo' || id === 'newseizurename' || id === 'newotherexhibitdescription' ||
+            el.classList.contains('newSeizureName') || el.classList.contains('commodity-name-input')) return 'commodity_name';
 
         // 19. Exhibit Category
-        if (id === 'newseizurecategory' || id === 'exhibitsearchinput' || name === 'exhibit_category') return 'category';
+        if (id === 'newseizurecategory' || id === 'exhibitsearchinput' || name === 'exhibit_category' ||
+            el.classList.contains('newSeizureCategory') || el.classList.contains('exhibitSearchInput')) return 'category';
 
         // 20-26. Device specs
         if (id === 'newdevmodel' || name === 'dev_model') return 'dev_model';
@@ -448,17 +525,21 @@
         if (id === 'newdevmarks' || name === 'dev_marks') return 'dev_marks';
 
         // 27. Concealment
-        if (id === 'newseizureconcealment' || name === 'seizure_concealment') return 'concealment';
+        if (id === 'newseizureconcealment' || name === 'seizure_concealment' || el.classList.contains('newSeizureConcealment')) return 'concealment';
 
         // 28-30. Quantity, Weight, Unit, Value
-        if (id === 'newseizurequantity' || name === 'seizure_quantity') return 'quantity';
-        if (id === 'newseizureweight' || name === 'seizure_weight') return 'weight';
-        if (id === 'newseizureunit' || id === 'unitsearchinput' || name === 'seizure_unit') return 'unit';
-        if (id === 'newseizurepackaging' || id === 'pkgsearchinput' || name === 'seizure_packaging') return 'packaging';
-        if (id === 'newseizurevalue' || name === 'seizure_value') return 'value';
+        if (id === 'newseizurequantity' || name === 'seizure_quantity' || el.classList.contains('newSeizureQuantity')) return 'quantity';
+        if (id === 'newseizureweight' || name === 'seizure_weight' || el.classList.contains('newSeizureWeight')) return 'weight';
+        if (id === 'newseizureunit' || id === 'unitsearchinput' || name === 'seizure_unit' || el.classList.contains('newSeizureUnit')) return 'unit';
+        if (id === 'newseizurepackaging' || id === 'pkgsearchinput' || name === 'seizure_packaging' || el.classList.contains('newSeizurePackaging')) return 'packaging';
+        if (id === 'newseizurevalue' || name === 'seizure_value' || el.classList.contains('newSeizureValue')) return 'value';
 
-        // 31. Reason
-        if (id === 'newseizurereason' || name === 'seizure_reason') return 'seizure_reason';
+        // 31. Reason & Officers
+        if (id === 'newseizurereason' || name === 'seizure_reason' || el.classList.contains('newSeizureReason')) return 'seizure_reason';
+        if (id === 'newseizureinvestigatingofficer' || name === 'investigating_officer' ||
+            name.includes('officer') || id.includes('officer') ||
+            el.classList.contains('seizing-officer-name') || el.classList.contains('seizing-officer-id') ||
+            el.classList.contains('officer-name-input') || el.classList.contains('officer-id-input')) return 'officer';
 
         // 32. Remark
         if (id === 'newseizureremark' || id === 'newseizureexhibitremark' || name === 'exhibit_remark' || el.classList.contains('newSeizureExhibitRemark')) return 'remark';
@@ -481,6 +562,7 @@
         if (id === 'labexamreferenceinput' || name === 'lab_exam_reference' || name === 'exam_reference') return 'lab_exam_reference';
         if (id === 'labcasereferenceinput' || name === 'lab_case_reference') return 'lab_case_reference';
         if (id === 'labexhibitnumberinput' || id.startsWith('labcardexhibitno_') || name === 'lab_exhibit_number' || name === 'lab_exhibit_nos[]' || dataField === 'lab_exhibit_no' || el.classList.contains('card-exhibit-no-input')) return 'lab_exhibit_number';
+        if (id === 'manifestdescriptionofexhibits' || name === 'description_of_exhibits') return 'description_of_exhibits';
         if (id === 'labexhibitdescriptioninput' || name === 'lab_exhibit_description' || name === 'exhibit_description') return 'lab_exhibit_description';
         if (id === 'labnumberinput' || name === 'laboratory_number') return 'lab_number';
         if (id === 'labanalystinput' || name === 'lab_analyst') return 'lab_analyst';
@@ -499,7 +581,7 @@
         if (id.startsWith('presumptivetest') || id.startsWith('presumptivereaction') || el.classList.contains('presumptive-presence-input') || el.classList.contains('presumptive-percentage-input') || el.classList.contains('presumptive-yes-box') || el.classList.contains('presumptive-no-box')) return 'presumptive';
 
         // 37. Confirmatory Test & Sample Weight
-        if (id.startsWith('confirmatorytest') || id.startsWith('confirmatorysubstance') || el.classList.contains('confirmatory-yes-box') || el.classList.contains('confirmatory-no-box') || el.classList.contains('detected-substance-name') || el.classList.contains('detected-substance-purity')) return 'confirmatory';
+        if (id.startsWith('confirmatorytest') || id.startsWith('confirmatorysubstance') || el.classList.contains('confirmatory-yes-box') || el.classList.contains('confirmatory-no-box') || el.classList.contains('detected-substance-name') || el.classList.contains('detected-substance-purity') || el.classList.contains('detected-substance-percent')) return 'confirmatory';
         if (id.startsWith('sampleweight')) return 'sample_weight';
 
         // 38. GSA fields
@@ -526,6 +608,14 @@
                 return { matched: true, note: c.note || rawField };
             }
 
+            // 1b. Combined key matches
+            if (corrKey === 'arrest_datetime' && (elKey === 'arrest_date' || elKey === 'arrest_time')) {
+                return { matched: true, note: c.note || rawField };
+            }
+            if (corrKey === 'confirmatory' && elKey === 'sample_weight') {
+                return { matched: true, note: c.note || rawField };
+            }
+
             // 2. Parent-group matching
             if (corrKey === 'lab_examination' && isSection5Element(el)) {
                 return { matched: true, note: c.note || rawField };
@@ -541,6 +631,20 @@
             const rawLower = rawField.toLowerCase();
             if (rawLower && (rawLower === elId || rawLower === elName)) {
                 return { matched: true, note: c.note || rawField };
+            }
+
+            // 4. Associated label text fallback so any specific flagged field matches its form input
+            if (rawLower && rawLower.length >= 3 && el.closest) {
+                const wrapper = el.closest('div');
+                const labelEl = (el.id ? document.querySelector(`label[for="${el.id}"]`) : null)
+                    || (wrapper ? wrapper.querySelector('label') : null)
+                    || (wrapper && wrapper.parentElement ? wrapper.parentElement.querySelector(':scope > label') : null);
+                if (labelEl) {
+                    const labelText = (labelEl.textContent || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    if (labelText && (labelText === rawLower || labelText.includes(rawLower) || rawLower.includes(labelText) || (corrKey && getCorrectionFieldKey(labelText) === corrKey))) {
+                        return { matched: true, note: c.note || rawField };
+                    }
+                }
             }
         }
 
@@ -596,6 +700,7 @@
         // Case Entry Mode
         const modeVal = payload.suspect_docket_mode || docketData.suspect_docket_mode || 'SINGLE';
         setVal('caseEntryTypeSelect', modeVal);
+        setVal('manifestDescriptionOfExhibits', payload.description_of_exhibits || docketData.description_of_exhibits);
         const modeLabel = document.getElementById('selectedCaseTypeLabel');
         if (modeLabel) {
             modeLabel.innerText = modeVal === 'MULTIPLE' ? 'Multiple Suspects (Joint Docket)' : 'Single Suspect (Sole Docket)';
@@ -673,6 +778,11 @@
         setVal('newArrestedName', payload.suspect_name || payload.full_name || docketData.full_name);
         setVal('newArrestedAlias', payload.suspect_alias || payload.alias || docketData.alias);
         setVal('newArrestedID', payload.ghana_card || payload.id_card || docketData.id_card);
+        setVal('newArrestedPassportNumber', payload.passport_number || docketSuspect0.passport_number || docketData.passport_number);
+        setVal('newArrestedFlightNumber', payload.flight_number || docketSuspect0.flight_number || docketData.flight_number);
+        setVal('newArrestedAirline', payload.airline || docketSuspect0.airline || docketData.airline);
+        setVal('newArrestedDestination', payload.destination || docketSuspect0.destination || docketData.destination);
+        setVal('newArrestedSubstanceExpelled', payload.substance_expelled || docketSuspect0.substance_expelled || docketData.substance_expelled);
         
         // Gender
         const genderVal = payload.gender || docketData.gender;
@@ -1073,24 +1183,78 @@
                 setBlockVal('#newSeizureSourceRequestingUnit', item.source_requesting_unit || payload.source_requesting_unit);
                 setBlockVal('#newSeizureSourceOfExhibits', item.source_of_exhibits || payload.source_of_exhibits);
 
-                // Evidence Photos (Exhibits)
-                const photos = (Array.isArray(item.evidence_photos) && item.evidence_photos.length > 0)
-                    ? item.evidence_photos
-                    : ((dItem && Array.isArray(dItem.evidence_photos) && dItem.evidence_photos.length > 0)
-                        ? dItem.evidence_photos
-                        : ((Array.isArray(payload.evidence_photos) && payload.evidence_photos.length > 0)
-                            ? payload.evidence_photos
-                            : ((docketData && Array.isArray(docketData.evidence_photos) && docketData.evidence_photos.length > 0)
-                                ? docketData.evidence_photos
-                                : [])));
+                // Evidence Photos (Exhibits) — normalize relative storage paths and support all photo payload keys
+                const normalizeExhibitPhotoUrl = (raw) => {
+                    if (!raw) return '';
+                    let val = raw;
+                    if (typeof val === 'object') {
+                        val = val.url || val.path || val.src || val.image || '';
+                    }
+                    const p = String(val || '').trim();
+                    if (!p) return '';
+                    if (p.startsWith('http://') || p.startsWith('https://') || p.startsWith('data:') || p.startsWith('blob:')) {
+                        return p;
+                    }
+                    const clean = p.replace(/^\/+/, '');
+                    return clean.startsWith('storage/') ? '/' + clean : '/storage/' + clean;
+                };
 
-                if (Array.isArray(photos) && photos.length > 0) {
-                    block._seizurePhotos = [...photos];
-                    window.seizedExhibitDataUrls = [...photos];
+                const parsePhotoCollection = (src) => {
+                    if (!src) return [];
+                    if (Array.isArray(src)) return src;
+                    if (typeof src === 'string') {
+                        const trimmed = src.trim();
+                        if (!trimmed) return [];
+                        if (trimmed.startsWith('[')) {
+                            try {
+                                const parsed = JSON.parse(trimmed);
+                                if (Array.isArray(parsed)) return parsed;
+                            } catch (e) {}
+                        }
+                        return [trimmed];
+                    }
+                    return [];
+                };
+
+                const rawPhotoCandidates = [
+                    ...parsePhotoCollection(item.evidence_photos),
+                    ...parsePhotoCollection(item.seizure_photos),
+                    ...parsePhotoCollection(item.exhibit_photos),
+                    ...parsePhotoCollection(item.photos),
+                    ...parsePhotoCollection(item.images),
+                    ...parsePhotoCollection(item.photo),
+                    ...parsePhotoCollection(dItem && dItem.evidence_photos),
+                    ...parsePhotoCollection(dItem && dItem.seizure_photos),
+                    ...parsePhotoCollection(dItem && dItem.exhibit_photos),
+                    ...parsePhotoCollection(dItem && dItem.photos),
+                ];
+
+                if (rawPhotoCandidates.length === 0) {
+                    rawPhotoCandidates.push(
+                        ...parsePhotoCollection(payload.evidence_photos),
+                        ...parsePhotoCollection(payload.seizure_photos),
+                        ...parsePhotoCollection(payload.exhibit_photos),
+                        ...parsePhotoCollection(payload.photos),
+                        ...parsePhotoCollection(docketData && docketData.evidence_photos),
+                        ...parsePhotoCollection(docketData && docketData.seizure_photos),
+                        ...parsePhotoCollection(docketData && docketData.exhibit_photos),
+                        ...parsePhotoCollection(docketData && docketData.photos)
+                    );
+                }
+
+                const photos = Array.from(new Set(rawPhotoCandidates.map(normalizeExhibitPhotoUrl).filter(Boolean)));
+
+                if (photos.length > 0) {
+                    if (typeof window.setBlockSeizurePhotos === 'function') {
+                        window.setBlockSeizurePhotos(block, photos);
+                    } else {
+                        block._seizurePhotos = [...photos];
+                        window.seizedExhibitDataUrls = [...photos];
+                    }
 
                     const grid = block.querySelector('#seizurePhotosGrid, .seizurePhotosGrid, .seizure-photos-grid') || document.querySelector('#seizurePhotosGrid, .seizurePhotosGrid');
                     const countBadge = block.querySelector('#seizurePhotosCount, .seizurePhotosCount, .seizure-photos-count') || document.querySelector('#seizurePhotosCount, .seizurePhotosCount');
-                    
+
                     if (grid) {
                         grid.classList.remove('hidden');
                         grid.style.display = 'grid';
@@ -1236,22 +1400,25 @@
                 // Populate Section 5 main fields
                 setVal('labExamReferenceInput', payload.lab_exam_reference || payload.exam_reference || labExamData.exam_reference || labExamData.lab_exam_reference);
                 setVal('labCaseReferenceInput', payload.lab_case_reference || payload.case_reference || docketData.case_number || payload.case_number);
-                setVal('labExhibitNumberInput', payload.lab_exhibit_number || payload.lab_exhibit_no || labExamData.lab_exhibit_number);
-                setVal('labExhibitDescriptionInput', payload.lab_exhibit_description || payload.exhibit_description || labExamData.lab_exhibit_description);
-                setVal('labNumberInput', payload.laboratory_number || payload.lab_number || labExamData.laboratory_number);
+                setVal('labExhibitNumberInput', payload.lab_exhibit_number || payload.lab_exhibit_no || labExamData.lab_exhibit_number || labExamData.lab_exhibit_no);
+                setVal('labExhibitDescriptionInput', payload.lab_exhibit_description || payload.exhibit_description || labExamData.lab_exhibit_description || labExamData.exhibit_description);
+                setVal('labNumberInput', payload.laboratory_number || payload.lab_number || labExamData.laboratory_number || labExamData.lab_number);
                 setVal('labAnalystInput', payload.lab_analyst || labExamData.lab_analyst);
                 setVal('labDateReceivedInput', payload.lab_date_received || labExamData.lab_date_received);
                 setVal('labDateStartedInput', payload.lab_date_started || labExamData.lab_date_started);
                 setVal('labDateCompletedInput', payload.lab_date_completed || labExamData.lab_date_completed);
                 setVal('labPurposeOfExaminationInput', payload.purpose_of_examination || labExamData.purpose_of_examination);
                 setVal('labPreliminaryExamProcedureInput', payload.preliminary_exam_procedure || labExamData.preliminary_exam_procedure);
-                setVal('confirmatoryTestMethods', payload.confirmatory_test_methods || payload.test_methods || labExamData.test_methods);
-                setVal('confirmatorySpecifications', payload.confirmatory_specifications || payload.specifications || labExamData.specifications);
-                setVal('confirmatoryRemark', payload.confirmatory_remark || payload.remark || labExamData.remark);
+                setVal('confirmatoryTestMethods', payload.confirmatory_test_methods || payload.test_methods || labExamData.confirmatory_test_methods || labExamData.test_methods);
+                setVal('confirmatorySpecifications', payload.confirmatory_specifications || payload.specifications || labExamData.confirmatory_specifications || labExamData.specifications);
+                setVal('confirmatoryRemark', payload.confirmatory_remark || payload.remark || labExamData.confirmatory_remark || labExamData.remark);
                 setVal('confirmatoryDispositionOfExhibit', payload.disposition_of_exhibit || labExamData.disposition_of_exhibit);
 
                 // Screening methods
-                const screeningMethods = payload.screening_method || labExamData.screening_method || [];
+                let screeningMethods = payload.screening_method || labExamData.screening_method || [];
+                if (typeof screeningMethods === 'string' && screeningMethods.trim() !== '') {
+                    screeningMethods = screeningMethods.split(',').map(s => s.trim()).filter(Boolean);
+                }
                 if (Array.isArray(screeningMethods) && screeningMethods.length > 0) {
                     screeningMethods.forEach((methodVal, mIdx) => {
                         let methodInputs = document.querySelectorAll('.screening-method-input');
@@ -1263,8 +1430,6 @@
                             if (methodInputs[mIdx]) methodInputs[mIdx].value = methodVal;
                         }
                     });
-                } else if (typeof screeningMethods === 'string' && screeningMethods.trim() !== '') {
-                    setVal('screeningMethodInput', screeningMethods);
                 }
 
                 // Populate per-exhibit card data, presumptive reactions, and confirmatory tests
@@ -1277,7 +1442,10 @@
                 seizureItems.forEach((rawItem, sIdx) => {
                     const itemNum = sIdx + 1;
                     const dItem = docketSeizures[sIdx] || {};
-                    const item = Object.assign({}, payload, dItem, rawItem);
+                    const labListItem = (Array.isArray(docketData.lab_examinations_list) && docketData.lab_examinations_list[sIdx])
+                        ? docketData.lab_examinations_list[sIdx]
+                        : {};
+                    const item = Object.assign({}, payload, labListItem, dItem, rawItem);
 
                     // Exhibit Card Number
                     const exhNo = item.lab_exhibit_no || item.lab_exhibit_number || (Array.isArray(payload.lab_exhibit_nos) ? payload.lab_exhibit_nos[sIdx] : '') || '';
@@ -1286,44 +1454,91 @@
                         cardInp.value = exhNo;
                     }
 
-                    // Presumptive Result
-                    const presResult = ((item.presumptive_result || item.presumptive_test_reaction || payload.presumptive_result || labExamData.presumptive_result || 'NO') + '').toUpperCase();
-                    const presYesBox = document.getElementById(`presumptiveTestYes_${itemNum}`);
-                    const presNoBox = document.getElementById(`presumptiveTestNo_${itemNum}`);
-                    const presCont = document.getElementById(`presumptiveReactionDetailsContainer_${itemNum}`);
-                    const presInp = document.getElementById(`presumptiveReactionResultInput_${itemNum}`);
-                    if (presResult === 'YES') {
-                        if (presYesBox) presYesBox.checked = true;
-                        if (presNoBox) presNoBox.checked = false;
-                        if (presCont) presCont.classList.remove('hidden');
-                        if (presInp) presInp.value = 'YES';
+                    // Presumptive Result (handles 'YES', 'YES (...)', 'POSITIVE', or presence/tests array)
+                    const presTests = item.presumptive_tests || payload[`presumptive_tests_${itemNum}`] || labExamData.presumptive_tests || [];
+                    const rawPresStr = String(
+                        item.presumptive_result
+                        || item.presumptive_test_reaction
+                        || payload[`presumptive_test_yes_${itemNum}`]
+                        || payload[`presumptive_reaction_result_input_${itemNum}`]
+                        || payload.presumptive_result
+                        || payload.presumptive_reaction_result
+                        || labExamData.presumptive_result
+                        || labExamData.presumptive_reaction_result
+                        || ''
+                    ).trim();
+                    const presUpper = rawPresStr.toUpperCase();
+                    const presenceFallback = item.presumptive_presence || payload.presumptive_presence || labExamData.presumptive_presence || '';
+                    const percentFallback = item.presumptive_percentage || payload.presumptive_percentage || labExamData.presumptive_percentage || '';
+                    const isPresYes = presUpper.startsWith('YES') || presUpper.startsWith('POSITIVE') ||
+                        (Array.isArray(presTests) && presTests.length > 0) ||
+                        (rawPresStr !== '' && !presUpper.startsWith('NO'));
 
-                        const presence = item.presumptive_presence || payload.presumptive_presence || labExamData.presumptive_presence || '';
-                        const percent = item.presumptive_percentage || payload.presumptive_percentage || labExamData.presumptive_percentage || '';
-                        const presenceInput = presCont?.querySelector('.presumptive-presence-input');
-                        const percentInput = presCont?.querySelector('.presumptive-percentage-input');
-                        if (presenceInput && presence) presenceInput.value = presence;
-                        if (percentInput && percent) percentInput.value = percent;
-                    } else {
-                        if (presYesBox) presYesBox.checked = false;
-                        if (presNoBox) presNoBox.checked = true;
-                        if (presCont) presCont.classList.add('hidden');
-                        if (presInp) presInp.value = 'NO';
+                    if (typeof window.togglePresumptiveTestForExhibit === 'function') {
+                        window.togglePresumptiveTestForExhibit(itemNum, isPresYes ? 'YES' : 'NO');
                     }
 
-                    // Confirmatory Result
-                    const confResult = ((item.confirmatory_test_result || item.confirmatory_result || payload.confirmatory_test_result || payload.confirmatory_result || labExamData.confirmatory_result || 'NO') + '').toUpperCase();
-                    const confYesBox = document.getElementById(`confirmatoryTestYes_${itemNum}`);
-                    const confNoBox = document.getElementById(`confirmatoryTestNo_${itemNum}`);
-                    const confCont = document.getElementById(`sampleWeightContainer_${itemNum}`);
-                    const confInp = document.getElementById(`confirmatoryTestResultInput_${itemNum}`);
-                    if (confResult === 'YES') {
-                        if (confYesBox) confYesBox.checked = true;
-                        if (confNoBox) confNoBox.checked = false;
-                        if (confCont) confCont.classList.remove('hidden');
-                        if (confInp) confInp.value = 'YES';
+                    const presCont = document.getElementById(`presumptiveReactionDetailsContainer_${itemNum}`);
+                    if (isPresYes && presCont) {
+                        const rowsCont = document.getElementById(`presumptiveTestRowsContainer_${itemNum}`);
+                        if (Array.isArray(presTests) && presTests.length > 0 && rowsCont) {
+                            const existingRows = rowsCont.querySelectorAll('.presumptive-test-row');
+                            presTests.forEach((pt, ptIdx) => {
+                                if (ptIdx >= existingRows.length && typeof window.addPresumptiveTestRowForExhibit === 'function') {
+                                    window.addPresumptiveTestRowForExhibit(itemNum);
+                                }
+                                const updatedRows = rowsCont.querySelectorAll('.presumptive-test-row');
+                                const rowEl = updatedRows[ptIdx];
+                                if (rowEl) {
+                                    const pInp = rowEl.querySelector('.presumptive-presence-input');
+                                    const pctInp = rowEl.querySelector('.presumptive-percentage-input');
+                                    if (pInp) pInp.value = pt.presence || pt.substance || '';
+                                    if (pctInp) pctInp.value = String(pt.percentage || pt.purity || '').replace(/%+$/, '').trim();
+                                }
+                            });
+                        } else if (presenceFallback || percentFallback) {
+                            const presenceInput = presCont.querySelector('.presumptive-presence-input');
+                            const percentInput = presCont.querySelector('.presumptive-percentage-input');
+                            if (presenceInput && presenceFallback) presenceInput.value = presenceFallback;
+                            if (percentInput && percentFallback) percentInput.value = String(percentFallback).replace(/%+$/, '').trim();
+                        }
+                        if (typeof window.updatePresumptiveReactionTextForExhibit === 'function') {
+                            window.updatePresumptiveReactionTextForExhibit(itemNum);
+                        }
+                    }
 
-                        const taken = item.sample_weight_taken || item.sample_taken || payload.sample_weight_taken || payload.sample_taken || labExamData.sample_taken || '';
+                    // Confirmatory Result (handles 'YES' or non-empty detected_substances)
+                    const detSubs = item.detected_substances || payload[`detected_substances_${itemNum}`] || payload.detected_substances || labExamData.detected_substances;
+                    const rawConfStr = String(
+                        item.confirmatory_test_result
+                        || item.confirmatory_result
+                        || payload[`confirmatory_test_result_${itemNum}`]
+                        || payload[`confirmatory_test_yes_${itemNum}`]
+                        || payload.confirmatory_test_result
+                        || payload.confirmatory_result
+                        || labExamData.confirmatory_result
+                        || ''
+                    ).trim().toUpperCase();
+                    const isConfYes = rawConfStr.startsWith('YES') || (Array.isArray(detSubs) && detSubs.length > 0);
+
+                    if (typeof window.toggleConfirmatoryTestForExhibit === 'function') {
+                        window.toggleConfirmatoryTestForExhibit(itemNum, isConfYes ? 'YES' : 'NO');
+                    }
+
+                    if (isConfYes) {
+                        const grossVal = item.sample_weight_gross || item.gross_weight || payload[`sample_weight_gross_${itemNum}`] || payload.sample_weight_gross || '';
+                        const grossInp = document.getElementById(`sampleWeightGross_${itemNum}`);
+                        if (grossInp && grossVal) grossInp.value = grossVal;
+
+                        const unitsVal = item.sample_weight_units || payload[`sample_weight_units_${itemNum}`] || payload.sample_weight_units || '';
+                        const unitsInp = document.getElementById(`sampleWeightUnits_${itemNum}`);
+                        if (unitsInp && unitsVal) unitsInp.value = unitsVal;
+
+                        const descVal = item.sample_weight_description || payload[`sample_weight_description_${itemNum}`] || payload.sample_weight_description || '';
+                        const descInp = document.getElementById(`sampleWeightDescription_${itemNum}`);
+                        if (descInp && descVal) descInp.value = descVal;
+
+                        const taken = item.sample_weight_taken || item.sample_taken || payload[`sample_weight_taken_${itemNum}`] || payload.sample_weight_taken || payload.sample_taken || labExamData.sample_taken || '';
                         const takenInp = document.getElementById(`sampleWeightTaken_${itemNum}`);
                         if (takenInp && taken) {
                             takenInp.value = taken;
@@ -1331,27 +1546,45 @@
                                 updateSampleWeightReservedForExhibit(itemNum);
                             }
                         }
-                        const reserved = item.sample_weight_reserved || item.sample_reserved || payload.sample_weight_reserved || payload.sample_reserved || labExamData.sample_reserved || '';
+                        const reserved = item.sample_weight_reserved || item.sample_reserved || payload[`sample_weight_reserved_${itemNum}`] || payload.sample_weight_reserved || payload.sample_reserved || labExamData.sample_reserved || '';
                         const resInp = document.getElementById(`sampleWeightReserved_${itemNum}`);
                         if (resInp && reserved) resInp.value = reserved;
 
-                        const detSubs = item.detected_substances || payload.detected_substances || labExamData.detected_substances;
-                        if (Array.isArray(detSubs) && detSubs.length > 0) {
+                        const parseDetSubs = (val) => {
+                            if (Array.isArray(val) && val.length > 0) return val;
+                            if (typeof val === 'string' && val.trim().startsWith('[')) {
+                                try {
+                                    const parsed = JSON.parse(val);
+                                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                                } catch (e) {}
+                            }
+                            return [];
+                        };
+                        const detSubsCandidates = [
+                            parseDetSubs(rawItem.detected_substances),
+                            parseDetSubs(dItem.detected_substances),
+                            parseDetSubs(labListItem.detected_substances),
+                            parseDetSubs(payload[`detected_substances_${itemNum}`]),
+                            parseDetSubs(payload.detected_substances),
+                            parseDetSubs(labExamData.detected_substances),
+                        ].filter(arr => arr.length > 0);
+                        const resolvedDetSubs = detSubsCandidates.find(arr => arr.some(s => (s.purity || s.percentage || s.percent || '') !== ''))
+                            || detSubsCandidates[0]
+                            || [];
+
+                        if (resolvedDetSubs.length > 0) {
                             const listContainer = document.getElementById(`detectedSubstancesListContainer_${itemNum}`);
                             if (listContainer) {
                                 listContainer.innerHTML = '';
-                                detSubs.forEach(sub => {
+                                resolvedDetSubs.forEach(sub => {
+                                    const subName = sub.name || sub.substance || '';
+                                    const subPct = sub.purity || sub.percentage || sub.percent || '';
                                     if (typeof addDetectedSubstanceRowForExhibit === 'function') {
-                                        addDetectedSubstanceRowForExhibit(itemNum, sub.name || sub.substance || '', sub.purity || sub.percentage || '');
+                                        addDetectedSubstanceRowForExhibit(itemNum, subName, subPct);
                                     }
                                 });
                             }
                         }
-                    } else {
-                        if (confYesBox) confYesBox.checked = false;
-                        if (confNoBox) confNoBox.checked = true;
-                        if (confCont) confCont.classList.add('hidden');
-                        if (confInp) confInp.value = 'NO';
                     }
                 });
             }
@@ -1369,8 +1602,11 @@
             btn.style.display = 'none';
         });
 
-        // 2. Populate values from payload into form fields thoroughly across all sections
-        populateFieldValues(payload);
+        // 2. Populate values from payload into form fields once so user edits are not overwritten on subsequent passes
+        if (!window._rollbackFieldsPopulated) {
+            populateFieldValues(payload);
+            window._rollbackFieldsPopulated = true;
+        }
 
         // 3. Lock all inputs except the ones that match flagged corrections
         const allInputs = form.querySelectorAll('input:not([type="hidden"]):not([name="_token"]):not(#rollbackSubmissionIdInput), textarea, select');
@@ -1684,13 +1920,19 @@
         }
 
         // 8b. Handle Section 5 (Forensic Examination & Lab Analysis) and GSA Report Locking
-        const isSection5Flagged = corrections.some(c => {
-            const k = getCorrectionFieldKey(c.field);
-            return k === 'lab_examination' || k === 'presumptive' || k === 'confirmatory' || k === 'sample_weight' ||
-                   k === 'screening_method' || k === 'purpose_of_examination' || k === 'preliminary_exam_procedure' ||
-                   k === 'test_methods' || k === 'specifications' || k === 'confirmatory_remark' || k === 'disposition' ||
-                   k === 'lab_analyst' || k === 'lab_number' || k === 'lab_exam_reference';
-        });
+        const section5Keys = [
+            'lab_examination', 'presumptive', 'confirmatory', 'sample_weight',
+            'screening_method', 'purpose_of_examination', 'preliminary_exam_procedure',
+            'test_methods', 'specifications', 'confirmatory_remark', 'disposition',
+            'lab_analyst', 'lab_number', 'lab_exam_reference', 'lab_case_reference',
+            'lab_exhibit_number', 'lab_exhibit_description', 'lab_date_received',
+            'lab_date_started', 'lab_date_completed'
+        ];
+        const isSection5Flagged = corrections.some(c => section5Keys.includes(getCorrectionFieldKey(c.field)));
+        const isFullSec5Flagged = corrections.some(c => getCorrectionFieldKey(c.field) === 'lab_examination');
+        const isPresumptiveFlagged = isFullSec5Flagged || corrections.some(c => getCorrectionFieldKey(c.field) === 'presumptive');
+        const isConfirmatoryFlagged = isFullSec5Flagged || corrections.some(c => getCorrectionFieldKey(c.field) === 'confirmatory');
+        const isScreeningMethodFlagged = isFullSec5Flagged || corrections.some(c => getCorrectionFieldKey(c.field) === 'screening_method');
 
         const isGsaFlagged = corrections.some(c => {
             const k = getCorrectionFieldKey(c.field);
@@ -1705,6 +1947,42 @@
                    k === 'dev_storage' || k === 'dev_colour' || k === 'dev_marks';
         });
 
+        // Lock or unlock Section 5 YES/NO segmented pill buttons & dynamic row buttons individually
+        document.querySelectorAll('button[id^="presumptiveTestYesBtn_"], button[id^="presumptiveTestNoBtn_"]').forEach(btn => {
+            btn.disabled = !isPresumptiveFlagged;
+            btn.style.pointerEvents = isPresumptiveFlagged ? 'auto' : 'none';
+            btn.classList.toggle('opacity-70', !isPresumptiveFlagged);
+            btn.classList.toggle('cursor-not-allowed', !isPresumptiveFlagged);
+            btn.classList.toggle('cursor-pointer', isPresumptiveFlagged);
+        });
+        document.querySelectorAll('button[onclick*="addPresumptiveTestRowForExhibit"], button[onclick*="removePresumptiveTestRowForExhibit"]').forEach(btn => {
+            btn.style.display = isPresumptiveFlagged ? '' : 'none';
+        });
+
+        document.querySelectorAll('button[id^="confirmatoryTestYesBtn_"], button[id^="confirmatoryTestNoBtn_"]').forEach(btn => {
+            btn.disabled = !isConfirmatoryFlagged;
+            btn.style.pointerEvents = isConfirmatoryFlagged ? 'auto' : 'none';
+            btn.classList.toggle('opacity-70', !isConfirmatoryFlagged);
+            btn.classList.toggle('cursor-not-allowed', !isConfirmatoryFlagged);
+            btn.classList.toggle('cursor-pointer', isConfirmatoryFlagged);
+        });
+        document.querySelectorAll('button[onclick*="addDetectedSubstanceRowForExhibit"], button[onclick*="removeDetectedSubstanceRowForExhibit"]').forEach(btn => {
+            btn.style.display = isConfirmatoryFlagged ? '' : 'none';
+        });
+
+        document.querySelectorAll('button[onclick*="addScreeningMethodRow"], button[onclick*="removeScreeningMethodRow"]').forEach(btn => {
+            btn.style.display = isScreeningMethodFlagged ? '' : 'none';
+        });
+
+        if (isSection5Flagged) {
+            const nlrSec = document.getElementById('labAnalysisExclusiveSections');
+            if (nlrSec) {
+                nlrSec.classList.remove('opacity-60', 'pointer-events-none', 'select-none');
+                nlrSec.removeAttribute('aria-disabled');
+                nlrSec.querySelectorAll('.rollback-section5-preview-pill').forEach(b => b.remove());
+            }
+        }
+
         if (!isSection5Flagged && !isGsaFlagged) {
             // Lock Module Switcher buttons in preview mode
             ['toggleGsaReportBtn', 'toggleNlrReportBtn', 'resetLabModulesBtn'].forEach(bId => {
@@ -1718,8 +1996,8 @@
                 }
             });
 
-            // Hide dynamic row and test buttons in Section 5 & GSA
-            document.querySelectorAll('button[onclick*="addScreeningMethodRow"], button[onclick*="removeScreeningMethodRow"], button[onclick*="addGsaExhibitTypeInput"], #gsaClearAllBtn, button[onclick*="addPresumptiveTestRowForExhibit"], button[onclick*="removePresumptiveTestRowForExhibit"], button[onclick*="addDetectedSubstanceRowForExhibit"], button[onclick*="removeDetectedSubstanceRowForExhibit"]').forEach(btn => {
+            // Hide GSA row buttons
+            document.querySelectorAll('button[onclick*="addGsaExhibitTypeInput"], #gsaClearAllBtn').forEach(btn => {
                 btn.style.display = 'none';
             });
 
@@ -1828,6 +2106,59 @@
         };
     }
 
+    function scrollToFirstRollbackTarget() {
+        if (window._rollbackScrolledToTarget) return;
+        const form = document.getElementById('arrestDocketForm');
+        const corrections = window.ROLLBACK_CORRECTIONS || [];
+        if (!form || corrections.length === 0) return;
+
+        // Pick the first unlocked/flagged element in DOM order
+        let targetEl = form.querySelector(
+            'input.border-amber-400:not([type="hidden"]), textarea.border-amber-400, select.border-amber-400, button.border-amber-400, .rollback-mugshot-pill, [id^="dropzone-"].border-emerald-500'
+        );
+
+        if (!targetEl) {
+            const firstPill = form.querySelector('.rollback-field-pill');
+            if (firstPill) {
+                targetEl = firstPill.parentElement?.querySelector('input:not([type="hidden"]), textarea, select') || firstPill;
+            }
+        }
+
+        if (!targetEl) {
+            const firstKey = getCorrectionFieldKey(corrections[0]?.field || '');
+            if (firstKey === 'gsa' || firstKey.startsWith('gsa_')) {
+                if (typeof window.switchToGsaReportSection === 'function') window.switchToGsaReportSection();
+                targetEl = document.getElementById('gsaUploadSection');
+            } else if (firstKey === 'lab_examination' || firstKey === 'presumptive' || firstKey === 'confirmatory' || firstKey === 'sample_weight' || firstKey.startsWith('lab_')) {
+                if (typeof window.switchToNlrExamSection === 'function') window.switchToNlrExamSection();
+                targetEl = document.getElementById('section5FormContainer') || document.getElementById('labAnalysisExclusiveSections');
+            } else if (firstKey === 'seizures' || firstKey === 'photos') {
+                targetEl = document.getElementById('seizuresDetailsContainer');
+            }
+        }
+
+        if (!targetEl) return;
+
+        // Ensure hidden Lab/GSA parent sections are visible if target lives inside one
+        const nlrSec = document.getElementById('labAnalysisExclusiveSections');
+        if (nlrSec && nlrSec.contains(targetEl) && nlrSec.classList.contains('hidden') && typeof window.switchToNlrExamSection === 'function') {
+            window.switchToNlrExamSection();
+        }
+        const gsaSec = document.getElementById('gsaUploadSection');
+        if (gsaSec && gsaSec.contains(targetEl) && gsaSec.classList.contains('hidden') && typeof window.switchToGsaReportSection === 'function') {
+            window.switchToGsaReportSection();
+        }
+
+        window._rollbackScrolledToTarget = true;
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        if (typeof targetEl.focus === 'function' && !targetEl.disabled && !targetEl.readOnly && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(targetEl.tagName)) {
+            setTimeout(() => {
+                try { targetEl.focus({ preventScroll: true }); } catch (e) {}
+            }, 350);
+        }
+    }
+
     function handleRollbackResubmit() {
         const form = document.getElementById('arrestDocketForm');
         if (!form) return;
@@ -1844,10 +2175,16 @@
         const suspectName = getVal('newArrestedName') || payload.suspect_name || payload.full_name || '';
         const alias = getVal('newArrestedAlias') || payload.alias || payload.suspect_alias || '';
         const idCard = getVal('newArrestedID') || payload.id_card || payload.ghana_card || '';
+        const passportNumber = getVal('newArrestedPassportNumber') || payload.passport_number || payload.docket_data?.passport_number || payload.suspects?.[0]?.passport_number || '';
+        const flightNumber = getVal('newArrestedFlightNumber') || payload.flight_number || payload.docket_data?.flight_number || payload.suspects?.[0]?.flight_number || '';
+        const airline = getVal('newArrestedAirline') || payload.airline || payload.docket_data?.airline || payload.suspects?.[0]?.airline || '';
+        const destination = getVal('newArrestedDestination') || payload.destination || payload.docket_data?.destination || payload.suspects?.[0]?.destination || '';
+        const substanceExpelled = getVal('newArrestedSubstanceExpelled') || payload.substance_expelled || payload.docket_data?.substance_expelled || payload.suspects?.[0]?.substance_expelled || '';
         const gender = getVal('newArrestedGender') || payload.gender || '';
         const dob = getVal('newArrestedDOB') || payload.dob || '';
         const age = getVal('newArrestedAge') || payload.age || '';
         const height = getVal('newArrestedHeight') || payload.height || '';
+        const heightUnit = getVal('newArrestedHeightUnit') || payload.height_unit || payload.docket_data?.height_unit || 'cm';
         const eyeColor = getVal('newArrestedEyeColor') || payload.eye_color || '';
         const nationality = getVal('nationalitySelect') || getVal('newArrestedNationality') || payload.nationality || 'Ghanaian';
         const pob = getVal('newArrestedPOB') || payload.pob || '';
@@ -1873,50 +2210,131 @@
         const title = getVal('caseTitleInput') || payload.title || 'Staff Case Submission';
         const priority = getVal('casePrioritySelect') || payload.priority || 'HIGH';
 
-        // Extract Seizures if blocks exist
+        const getBlockVal = (block, selectors) => {
+            for (const sel of selectors) {
+                const el = block.querySelector(sel);
+                if (el && el.value !== undefined && String(el.value).trim() !== '') {
+                    return String(el.value).trim();
+                }
+            }
+            return '';
+        };
+
+        // Extract Seizures if blocks exist, preserving all existing fields & photos
+        const docketSeizuresFallback = Array.isArray(payload.docket_data?.seizures) ? payload.docket_data.seizures : [];
+        const baseSeizuresList = (Array.isArray(payload.seizures) && payload.seizures.length > 0)
+            ? payload.seizures
+            : docketSeizuresFallback;
+
         const seizureBlocks = document.querySelectorAll('.seizure-block');
         let seizures = [];
         if (seizureBlocks.length > 0) {
             seizureBlocks.forEach((block, idx) => {
-                const baseS = (Array.isArray(payload.seizures) && payload.seizures[idx]) || {};
+                const topLevelFallback = idx === 0 ? {
+                    exhibit_category: payload.exhibit_category,
+                    seizure_name: payload.seizure_name,
+                    seizure_name_drug: payload.seizure_name_drug,
+                    seizure_name_weapon: payload.seizure_name_weapon,
+                    seizure_name_device: payload.seizure_name_device,
+                    seizure_name_currency: payload.seizure_name_currency,
+                    seizure_name_ammo: payload.seizure_name_ammo,
+                    seizure_weight: payload.seizure_weight,
+                    seizure_unit: payload.seizure_unit,
+                    seizure_quantity: payload.seizure_quantity,
+                    seizure_packaging: payload.seizure_packaging,
+                    seizure_value: payload.seizure_value,
+                    seizure_concealment: payload.seizure_concealment,
+                    seizure_reason: payload.seizure_reason,
+                    seizure_location: payload.seizure_location,
+                    seizure_officer: payload.seizure_officer,
+                    investigating_officer: payload.investigating_officer,
+                    source_requesting_unit: payload.source_requesting_unit,
+                    source_of_exhibits: payload.source_of_exhibits,
+                    exhibit_remark: payload.exhibit_remark,
+                    evidence_photos: Array.isArray(payload.evidence_photos) && payload.evidence_photos.length > 0 ? payload.evidence_photos : undefined
+                } : {};
+                const cleanTopFallback = Object.fromEntries(Object.entries(topLevelFallback).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+                const baseS = Object.assign({}, cleanTopFallback, docketSeizuresFallback[idx] || {}, baseSeizuresList[idx] || {});
                 const s = Object.assign({}, baseS);
-                const cat = block.querySelector('.exhibit-category-select')?.value;
+
+                const cat = getBlockVal(block, ['.exhibit-category-select', '.newSeizureCategory', '#newSeizureCategory', '#exhibitSearchInput', '.exhibitSearchInput']);
                 if (cat) s.exhibit_category = cat;
-                const dName = block.querySelector('.drug-name-select')?.value;
+
+                const dName = getBlockVal(block, ['.drug-name-select', '#newSeizureNameDrug', '#drugSearchInput']);
                 if (dName) s.seizure_name_drug = dName;
-                const wName = block.querySelector('.weapon-type-select')?.value;
+
+                const wName = getBlockVal(block, ['.weapon-type-select', '#newSeizureNameWeapon', '#weaponSearchInput']);
                 if (wName) s.seizure_name_weapon = wName;
-                const devName = block.querySelector('.device-type-select')?.value;
+
+                const devName = getBlockVal(block, ['.device-type-select', '#newSeizureNameDevice', '#deviceSearchInput']);
                 if (devName) s.seizure_name_device = devName;
-                const cName = block.querySelector('.commodity-name-input')?.value;
-                if (cName) s.commodity_name = cName;
-                const wt = block.querySelector('.seizure-weight-input')?.value;
+
+                const cName = getBlockVal(block, ['.commodity-name-input', '.newSeizureName', '#newSeizureName', '#newOtherExhibitDescription']);
+                if (cName) {
+                    s.commodity_name = cName;
+                    s.seizure_name = cName;
+                }
+
+                const wt = getBlockVal(block, ['.seizure-weight-input', '.newSeizureWeight', '#newSeizureWeight']);
                 if (wt) s.seizure_weight = wt;
-                const qty = block.querySelector('.seizure-quantity-input')?.value;
+
+                const unit = getBlockVal(block, ['.newSeizureUnit', '#newSeizureUnit', '#unitSearchInput']);
+                if (unit) s.seizure_unit = unit;
+
+                const pkg = getBlockVal(block, ['.newSeizurePackaging', '#newSeizurePackaging', '#pkgSearchInput']);
+                if (pkg) s.seizure_packaging = pkg;
+
+                const qty = getBlockVal(block, ['.seizure-quantity-input', '.newSeizureQuantity', '#newSeizureQuantity']);
                 if (qty) s.seizure_quantity = qty;
-                const val = block.querySelector('.seizure-value-input')?.value;
+
+                const val = getBlockVal(block, ['.seizure-value-input', '.newSeizureValue', '#newSeizureValue']);
                 if (val) s.seizure_value = val;
-                const loc = block.querySelector('.seizure-location-input')?.value;
+
+                const conc = getBlockVal(block, ['.newSeizureConcealment', '#newSeizureConcealment']);
+                if (conc) s.seizure_concealment = conc;
+
+                const rsn = getBlockVal(block, ['.newSeizureReason', '#newSeizureReason']);
+                if (rsn) s.seizure_reason = rsn;
+
+                const loc = getBlockVal(block, ['.seizure-location-input', '#newArrestedIncidentLocation', '#newArrestedRaidLocation']);
                 if (loc) s.seizure_location = loc;
-                const off = block.querySelector('.seizure-officer-input')?.value;
+
+                const off = getBlockVal(block, ['.seizure-officer-input', '#newSeizureInvestigatingOfficer']);
                 if (off) s.seizure_officer = off;
-                const rem = block.querySelector('.seizure-remark-input, #newSeizureRemark')?.value;
+
+                const rem = getBlockVal(block, ['.seizure-remark-input', '.newSeizureExhibitRemark', '#newSeizureRemark', '#newSeizureExhibitRemark']);
                 if (rem) s.exhibit_remark = rem;
+
+                // Preserve or update exhibit evidence photos
+                if (Array.isArray(block._seizurePhotos) && block._seizurePhotos.length > 0) {
+                    s.evidence_photos = [...block._seizurePhotos];
+                } else if (idx === 0 && Array.isArray(window.seizedExhibitDataUrls) && window.seizedExhibitDataUrls.length > 0) {
+                    s.evidence_photos = [...window.seizedExhibitDataUrls];
+                }
+
                 seizures.push(s);
             });
-        } else if (Array.isArray(payload.seizures)) {
-            seizures = payload.seizures;
+        } else if (baseSeizuresList.length > 0) {
+            seizures = baseSeizuresList;
         }
 
+        const getValidImgAttrSrc = (imgId) => {
+            const img = document.getElementById(imgId);
+            if (!img || img.classList.contains('hidden')) return '';
+            const rawAttr = (img.getAttribute('src') || '').trim();
+            if (!rawAttr || rawAttr === '#' || rawAttr.startsWith('javascript:')) return '';
+            return rawAttr;
+        };
+
         const mugFront = getVal('hidden-front')
-            || (document.getElementById('preview-front')?.src || '')
+            || getValidImgAttrSrc('preview-front')
             || payload.mugshot_front
             || payload.docket_data?.mugshot_front
             || payload.docket_data?.suspects?.[0]?.mugshot_front
             || payload.suspects?.[0]?.mugshot_front
             || '';
         const mugLeft = getVal('hidden-left-profile')
-            || (document.getElementById('preview-left-profile')?.src || '')
+            || getValidImgAttrSrc('preview-left-profile')
             || payload.mugshot_left
             || payload.mugshot_left_profile
             || payload.docket_data?.mugshot_left
@@ -1924,13 +2342,25 @@
             || payload.suspects?.[0]?.mugshot_left
             || '';
         const mugRight = getVal('hidden-right-profile')
-            || (document.getElementById('preview-right-profile')?.src || '')
+            || getValidImgAttrSrc('preview-right-profile')
             || payload.mugshot_right
             || payload.mugshot_right_profile
             || payload.docket_data?.mugshot_right
             || payload.docket_data?.suspects?.[0]?.mugshot_right
             || payload.suspects?.[0]?.mugshot_right
             || '';
+
+        const operationType = getVal('operationTypeSelect') || payload.operation_code_name || payload.operation_code || payload.operation_type || '';
+        const arrestingOfficer = getVal('arrestingOfficerInput') || getVal('newArrestedOfficer') || payload.arresting_officer || payload.docket_data?.arresting_officer || '';
+        const supervisingOfficer = getVal('supervisingOfficerInput') || payload.supervising_officer || payload.docket_data?.supervising_officer || '';
+        const investigatingOfficer = getVal('newSeizureInvestigatingOfficer') || payload.investigating_officer || payload.docket_data?.investigating_officer || '';
+        const descOfExhibits = getVal('manifestDescriptionOfExhibits') || getVal('labExhibitDescriptionInput') || payload.description_of_exhibits || payload.docket_data?.description_of_exhibits || '';
+
+        const resolvedEvidencePhotos = (seizures[0] && Array.isArray(seizures[0].evidence_photos) && seizures[0].evidence_photos.length > 0)
+            ? seizures[0].evidence_photos
+            : (Array.isArray(payload.evidence_photos) && payload.evidence_photos.length > 0
+                ? payload.evidence_photos
+                : (Array.isArray(payload.docket_data?.evidence_photos) ? payload.docket_data.evidence_photos : []));
 
         const requestBody = {
             suspect_name: suspectName,
@@ -1939,10 +2369,16 @@
             suspect_alias: alias,
             id_card: idCard,
             ghana_card: idCard,
+            passport_number: passportNumber,
+            flight_number: flightNumber,
+            airline: airline,
+            destination: destination,
+            substance_expelled: substanceExpelled,
             gender: gender,
             dob: dob,
             age: age,
             height: height,
+            height_unit: heightUnit,
             eye_color: eyeColor,
             nationality: nationality,
             pob: pob,
@@ -1960,13 +2396,21 @@
             partner_info: partnerInfo,
             offense_description: offense,
             offense: offense,
+            description: offense,
             location: location,
             raid_location: location,
             holding_facility: facility,
             arrest_date: arrestDate,
             arrest_time: arrestTime,
+            arresting_officer: arrestingOfficer,
+            supervising_officer: supervisingOfficer,
+            investigating_officer: investigatingOfficer,
+            description_of_exhibits: descOfExhibits,
             title: title,
             priority: priority,
+            operation_type: operationType,
+            operation_code: operationType,
+            operation_code_name: operationType,
             mugshot_front: mugFront,
             mugshot_left: mugLeft,
             mugshot_right: mugRight,
@@ -1974,9 +2418,14 @@
                 front: mugFront,
                 left: mugLeft,
                 right: mugRight
-            },
-            seizures: seizures
+            }
         };
+        if (resolvedEvidencePhotos.length > 0) {
+            requestBody.evidence_photos = resolvedEvidencePhotos;
+        }
+        if (seizures.length > 0) {
+            requestBody.seizures = seizures;
+        }
 
         // Extract Section 5 Lab Examination & GSA details if present
         const labWorkflowMode = window.activeLabWorkflowMode || getVal('labWorkflowModeInput') || payload.lab_workflow_mode || '';
@@ -2017,13 +2466,134 @@
             gsaExhibitTypes = payload.exhibit_type;
         }
 
-        // Per-exhibit lab examination data
+        // Per-exhibit lab examination data (Exhibit #, Presumptive & Confirmatory)
         let labExhibitNos = [];
         document.querySelectorAll('.card-exhibit-no-input').forEach(inp => {
             labExhibitNos.push(inp.value || '');
         });
         if (labExhibitNos.length === 0 && Array.isArray(payload.lab_exhibit_nos)) {
             labExhibitNos = payload.lab_exhibit_nos;
+        }
+
+        const existingLabExam = (payload.docket_data && payload.docket_data.lab_examination) || payload.lab_examination || {};
+        const existingLabList = (payload.docket_data && Array.isArray(payload.docket_data.lab_examinations_list))
+            ? payload.docket_data.lab_examinations_list
+            : (Array.isArray(payload.lab_examinations_list) ? payload.lab_examinations_list : []);
+
+        const updatedLabList = [];
+        const loopCount = Math.max(Array.isArray(requestBody.seizures) ? requestBody.seizures.length : 0, existingLabList.length, 1);
+        for (let sIdx = 0; sIdx < loopCount; sIdx++) {
+            const itemNum = sIdx + 1;
+            const sItem = (Array.isArray(requestBody.seizures) && requestBody.seizures[sIdx]) ? requestBody.seizures[sIdx] : {};
+            const baseListEntry = Object.assign({}, existingLabList[sIdx] || {});
+
+            if (labExhibitNos[sIdx]) {
+                sItem.lab_exhibit_no = labExhibitNos[sIdx];
+                baseListEntry.lab_exhibit_no = labExhibitNos[sIdx];
+            }
+
+            const presYesEl = document.getElementById(`presumptiveTestYes_${itemNum}`);
+            const presNoEl = document.getElementById(`presumptiveTestNo_${itemNum}`);
+            if (presYesEl || presNoEl) {
+                const isPresYes = Boolean(presYesEl?.checked);
+                if (isPresYes) {
+                    const ptRows = [];
+                    document.querySelectorAll(`#presumptiveTestRowsContainer_${itemNum} .presumptive-test-row`).forEach(row => {
+                        const pres = row.querySelector('.presumptive-presence-input')?.value?.trim() || '';
+                        const pct = (row.querySelector('.presumptive-percentage-input')?.value || '').replace(/%+$/, '').trim();
+                        if (pres || pct) ptRows.push({ presence: pres, percentage: pct });
+                    });
+                    const formattedPres = ptRows.length > 0
+                        ? 'YES: ' + ptRows.map((r, rIdx) => `Test #${rIdx + 1}: Presence of ${r.presence}${r.percentage ? ` (${r.percentage}%)` : ''}`).join(', ')
+                        : (getVal(`presumptiveReactionResultInput_${itemNum}`) || baseListEntry.presumptive_result || 'YES');
+                    sItem.presumptive_result = formattedPres;
+                    baseListEntry.presumptive_result = formattedPres;
+                    if (ptRows.length > 0) {
+                        sItem.presumptive_tests = ptRows;
+                        sItem.presumptive_presence = ptRows[0].presence;
+                        sItem.presumptive_percentage = ptRows[0].percentage;
+                        baseListEntry.presumptive_tests = ptRows;
+                        baseListEntry.presumptive_presence = ptRows[0].presence;
+                        baseListEntry.presumptive_percentage = ptRows[0].percentage;
+                    }
+                } else {
+                    sItem.presumptive_result = 'NO';
+                    baseListEntry.presumptive_result = 'NO';
+                }
+            }
+
+            const confYesEl = document.getElementById(`confirmatoryTestYes_${itemNum}`);
+            const confNoEl = document.getElementById(`confirmatoryTestNo_${itemNum}`);
+            if (confYesEl || confNoEl) {
+                const isConfYes = Boolean(confYesEl?.checked);
+                sItem.confirmatory_test_result = isConfYes ? 'YES' : 'NO';
+                sItem.confirmatory_result = isConfYes ? 'YES' : 'NO';
+                baseListEntry.confirmatory_test_result = isConfYes ? 'YES' : 'NO';
+                baseListEntry.confirmatory_result = isConfYes ? 'YES' : 'NO';
+                if (isConfYes) {
+                    const takenVal = document.getElementById(`sampleWeightTaken_${itemNum}`)?.value?.trim();
+                    const resVal = document.getElementById(`sampleWeightReserved_${itemNum}`)?.value?.trim();
+                    const grossVal = document.getElementById(`sampleWeightGross_${itemNum}`)?.value?.trim();
+                    const unitsVal = document.getElementById(`sampleWeightUnits_${itemNum}`)?.value?.trim();
+                    const descVal = document.getElementById(`sampleWeightDescription_${itemNum}`)?.value?.trim();
+                    if (takenVal) {
+                        sItem.sample_weight_taken = takenVal;
+                        baseListEntry.sample_weight_taken = takenVal;
+                        baseListEntry.sample_taken = takenVal;
+                    }
+                    if (resVal) {
+                        sItem.sample_weight_reserved = resVal;
+                        baseListEntry.sample_weight_reserved = resVal;
+                        baseListEntry.sample_reserved = resVal;
+                    }
+                    if (grossVal) baseListEntry.sample_weight_gross = grossVal;
+                    if (unitsVal) baseListEntry.sample_weight_units = unitsVal;
+                    if (descVal) baseListEntry.sample_weight_description = descVal;
+
+                    const detSubs = [];
+                    document.querySelectorAll(`#detectedSubstancesListContainer_${itemNum} .detected-substance-row`).forEach(row => {
+                        const subName = row.querySelector('.detected-substance-name')?.value?.trim() || '';
+                        const subPurity = (row.querySelector('.detected-substance-percent, .detected-substance-purity')?.value || '').trim();
+                        if (subName || subPurity) {
+                            detSubs.push({ name: subName, purity: subPurity, substance: subName, percentage: subPurity });
+                        }
+                    });
+                    if (detSubs.length > 0) {
+                        sItem.detected_substances = detSubs;
+                        baseListEntry.detected_substances = detSubs;
+                    }
+                }
+            }
+
+            if (Object.keys(baseListEntry).length > 0) {
+                updatedLabList.push(baseListEntry);
+            }
+        }
+
+        const primaryLabItem = updatedLabList[0] || {};
+        if (primaryLabItem.presumptive_result) requestBody.presumptive_result = primaryLabItem.presumptive_result;
+        if (primaryLabItem.presumptive_presence) requestBody.presumptive_presence = primaryLabItem.presumptive_presence;
+        if (primaryLabItem.presumptive_percentage) requestBody.presumptive_percentage = primaryLabItem.presumptive_percentage;
+        if (Array.isArray(primaryLabItem.presumptive_tests) && primaryLabItem.presumptive_tests.length > 0) {
+            requestBody.presumptive_tests = primaryLabItem.presumptive_tests;
+        }
+        if (primaryLabItem.confirmatory_result) {
+            requestBody.confirmatory_result = primaryLabItem.confirmatory_result;
+            requestBody.confirmatory_test_result = primaryLabItem.confirmatory_result;
+        }
+        if (primaryLabItem.sample_weight_taken) {
+            requestBody.sample_weight_taken = primaryLabItem.sample_weight_taken;
+            requestBody.sample_taken = primaryLabItem.sample_weight_taken;
+        }
+        if (primaryLabItem.sample_weight_reserved) {
+            requestBody.sample_weight_reserved = primaryLabItem.sample_weight_reserved;
+            requestBody.sample_reserved = primaryLabItem.sample_weight_reserved;
+        }
+        if (Array.isArray(primaryLabItem.detected_substances) && primaryLabItem.detected_substances.length > 0) {
+            requestBody.detected_substances = primaryLabItem.detected_substances;
+        }
+        if (updatedLabList.length > 0) {
+            requestBody.lab_examinations_list = updatedLabList;
         }
 
         // Merge Section 5 and GSA into requestBody
@@ -2069,7 +2639,6 @@
         if (labExhibitNos.length > 0) requestBody.lab_exhibit_nos = labExhibitNos;
 
         // Preserve and build complete lab_examination object
-        const existingLabExam = (payload.docket_data && payload.docket_data.lab_examination) || payload.lab_examination || {};
         requestBody.lab_examination = Object.assign({}, existingLabExam, {
             exam_reference: labExamRef || existingLabExam.exam_reference,
             case_reference: labCaseRef || existingLabExam.case_reference,
@@ -2085,6 +2654,15 @@
             specifications: labSpecs || existingLabExam.specifications,
             remark: labRemark || existingLabExam.remark,
             disposition_of_exhibit: labDisposition || existingLabExam.disposition_of_exhibit,
+            presumptive_result: requestBody.presumptive_result || existingLabExam.presumptive_result,
+            presumptive_presence: requestBody.presumptive_presence || existingLabExam.presumptive_presence,
+            presumptive_percentage: requestBody.presumptive_percentage || existingLabExam.presumptive_percentage,
+            confirmatory_result: requestBody.confirmatory_result || existingLabExam.confirmatory_result,
+            detected_substances: requestBody.detected_substances || existingLabExam.detected_substances,
+            sample_taken: requestBody.sample_taken || existingLabExam.sample_taken,
+            sample_reserved: requestBody.sample_reserved || existingLabExam.sample_reserved,
+            sample_weight_taken: requestBody.sample_weight_taken || existingLabExam.sample_weight_taken,
+            sample_weight_reserved: requestBody.sample_weight_reserved || existingLabExam.sample_weight_reserved,
             gsa_lab_number: gsaLabNum || existingLabExam.gsa_lab_number,
             gsa_case_reference: gsaCaseRef || existingLabExam.gsa_case_reference,
             gsa_status: gsaStatus || existingLabExam.gsa_status
@@ -2176,12 +2754,18 @@
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             setTimeout(applyRollbackDocketMode, 50);
-            setTimeout(applyRollbackDocketMode, 200);
+            setTimeout(() => {
+                applyRollbackDocketMode();
+                scrollToFirstRollbackTarget();
+            }, 250);
             setTimeout(applyRollbackDocketMode, 500);
         });
     } else {
         setTimeout(applyRollbackDocketMode, 50);
-        setTimeout(applyRollbackDocketMode, 200);
+        setTimeout(() => {
+            applyRollbackDocketMode();
+            scrollToFirstRollbackTarget();
+        }, 250);
         setTimeout(applyRollbackDocketMode, 500);
     }
 })();

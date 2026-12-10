@@ -80,28 +80,27 @@
             box-shadow: inset 0 -2px 0 #059669;
         }
 
-        /* Vault Category Filter Pills (Grey Container + Backshadow when Inactive) */
+        /* Vault Category Filter Pills (Segmented Pill Bar Design) */
         .vault-pill-active {
-            background-color: #059669;
-            color: #ffffff;
-            border: 1px solid #047857;
-            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28), 0 2px 4px rgba(15, 23, 42, 0.12);
+            background-color: #ffffff;
+            color: #059669;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
         }
         .vault-pill-active:hover {
-            background-color: #047857;
-            color: #ffffff;
+            background-color: #ffffff;
+            color: #059669;
         }
         .vault-pill-inactive {
-            background-color: #e2e8f0;
-            color: #334155;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.08);
+            background-color: transparent;
+            color: #64748b;
+            border: 1px solid transparent;
+            box-shadow: none;
         }
         .vault-pill-inactive:hover {
-            background-color: #cbd5e1;
+            background-color: rgba(241, 245, 249, 0.8);
             color: #0f172a;
-            border-color: #94a3b8;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16), 0 2px 4px rgba(15, 23, 42, 0.10);
+            border-color: transparent;
         }
 
         /* Responsive 3-Column Exhibit Grid */
@@ -401,10 +400,10 @@
                             @php
                                 $vaultPillActiveClass = 'vault-pill-active';
                                 $vaultPillInactiveClass = 'vault-pill-inactive';
-                                $vaultBadgeActiveClass = 'bg-white/20 text-white';
-                                $vaultBadgeInactiveClass = 'bg-slate-300 text-slate-800';
+                                $vaultBadgeActiveClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+                                $vaultBadgeInactiveClass = 'bg-slate-200/80 text-slate-700';
                             @endphp
-                            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 custom-scrollbar text-xs font-mono-code font-bold" id="categoryPillsContainer">
+                            <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200 text-xs font-bold" id="categoryPillsContainer">
                                 <button type="button" data-cat="all" onclick="selectCategory('all')" class="category-pill-btn px-3 py-1.5 rounded-xl transition-all shrink-0 flex items-center gap-1.5 cursor-pointer {{ $category === 'all' ? $vaultPillActiveClass : $vaultPillInactiveClass }}">
                                     <span>All</span>
                                     <span class="category-count-badge text-[10px] px-1.5 py-0.5 rounded-full {{ $category === 'all' ? $vaultBadgeActiveClass : $vaultBadgeInactiveClass }} font-mono-code font-extrabold tnum" data-metric="total">{{ $totalExhibitsCount }}</span>
@@ -1221,10 +1220,25 @@
                 window.lucide.createIcons();
             }
             bindPaginationLinks();
+            startVaultPolling();
         });
 
         let searchDebounceTimer = null;
         let currentVaultAbortController = null;
+        let vaultPollingTimer = null;
+        let lastVaultHtmlSnapshot = null;
+
+        function startVaultPolling() {
+            if (vaultPollingTimer) clearInterval(vaultPollingTimer);
+            vaultPollingTimer = setInterval(() => {
+                if (document.hidden) return;
+                const searchEl = document.getElementById('vaultSearchInput');
+                if (searchEl && document.activeElement === searchEl) return;
+                const openModal = document.querySelector('#exhibitDetailModal:not(.hidden), #qrTagModal:not(.hidden), #handoverModal:not(.hidden)');
+                if (openModal && openModal.style.display !== 'none') return;
+                fetchVaultContent(window.location.href, false, true);
+            }, 15000);
+        }
 
         function showVaultSkeleton() {
             const currentMode = document.getElementById('viewModeInput')?.value || 'grid';
@@ -1253,13 +1267,15 @@
             if (contentContainer) contentContainer.classList.remove('hidden');
         }
 
-        async function fetchVaultContent(customUrl = null, updateHistory = true) {
+        async function fetchVaultContent(customUrl = null, updateHistory = true, silent = false) {
             if (currentVaultAbortController) {
                 currentVaultAbortController.abort();
             }
             currentVaultAbortController = new AbortController();
 
-            showVaultSkeleton();
+            if (!silent) {
+                showVaultSkeleton();
+            }
 
             let targetUrl;
             if (customUrl) {
@@ -1295,8 +1311,10 @@
 
                 if (data.success && data.html !== undefined) {
                     const contentContainer = document.getElementById('vaultExhibitsContent');
-                    if (contentContainer) {
+                    const hasChanged = !silent || lastVaultHtmlSnapshot !== data.html;
+                    if (contentContainer && hasChanged) {
                         contentContainer.innerHTML = data.html;
+                        lastVaultHtmlSnapshot = data.html;
                     }
 
                     if (updateHistory) {
@@ -1304,19 +1322,24 @@
                     }
 
                     syncFilterControlStates(targetUrl, data.metrics);
-                    bindPaginationLinks();
-
-                    if (window.lucide) {
-                        window.lucide.createIcons();
+                    if (hasChanged) {
+                        bindPaginationLinks();
+                        if (window.lucide) {
+                            window.lucide.createIcons();
+                        }
                     }
                 }
             } catch (error) {
                 if (error.name !== 'AbortError') {
                     console.error('Failed to load vault content:', error);
-                    showVaultToast('Failed to update evidence vault. Please try again.', 'error');
+                    if (!silent) {
+                        showVaultToast('Failed to update evidence vault. Please try again.', 'error');
+                    }
                 }
             } finally {
-                hideVaultSkeleton();
+                if (!silent) {
+                    hideVaultSkeleton();
+                }
             }
         }
 
@@ -1370,10 +1393,10 @@
 
                 if (isSelected) {
                     pill.className = 'category-pill-btn px-3 py-1.5 rounded-xl transition-all shrink-0 flex items-center gap-1.5 cursor-pointer vault-pill-active';
-                    if (badge) badge.className = 'category-count-badge text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-mono-code font-extrabold tnum';
+                    if (badge) badge.className = 'category-count-badge text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono-code font-extrabold tnum';
                 } else {
                     pill.className = 'category-pill-btn px-3 py-1.5 rounded-xl transition-all shrink-0 flex items-center gap-1.5 cursor-pointer vault-pill-inactive';
-                    if (badge) badge.className = 'category-count-badge text-[10px] px-1.5 py-0.5 rounded-full bg-slate-300 text-slate-800 font-mono-code font-extrabold tnum';
+                    if (badge) badge.className = 'category-count-badge text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-mono-code font-extrabold tnum';
                 }
             });
 

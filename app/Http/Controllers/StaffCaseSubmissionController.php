@@ -259,11 +259,11 @@ class StaffCaseSubmissionController extends Controller
             $case->priority = ForensicCase::normalizePriority($payload['priority'] ?? $submission->priority, 'LOW');
             $case->suspect_name = $submission->suspect_name ?? ($payload['suspect_name'] ?? null);
             $case->ghana_card = $payload['ghana_card'] ?? null;
-            $case->passport_number = $payload['passport_number'] ?? null;
-            $case->flight_number = $payload['flight_number'] ?? null;
-            $case->airline = $payload['airline'] ?? null;
-            $case->destination = $payload['destination'] ?? null;
-            $case->substance_expelled = $payload['substance_expelled'] ?? null;
+            $case->passport_number = $payload['passport_number'] ?? ($docketSuspect0['passport_number'] ?? ($docketData['passport_number'] ?? null));
+            $case->flight_number = $payload['flight_number'] ?? ($docketSuspect0['flight_number'] ?? ($docketData['flight_number'] ?? null));
+            $case->airline = $payload['airline'] ?? ($docketSuspect0['airline'] ?? ($docketData['airline'] ?? null));
+            $case->destination = $payload['destination'] ?? ($docketSuspect0['destination'] ?? ($docketData['destination'] ?? null));
+            $case->substance_expelled = $payload['substance_expelled'] ?? ($docketSuspect0['substance_expelled'] ?? ($docketData['substance_expelled'] ?? null));
             $case->location = $payload['location'] ?? ($payload['raid_location'] ?? null);
             $case->description = $payload['description'] ?? ($payload['offense_description'] ?? null);
             $case->arresting_officer = $payload['arresting_officer'] ?? null;
@@ -422,9 +422,24 @@ class StaffCaseSubmissionController extends Controller
             }
             $case->docket_data = $docketData;
 
-            $case->seizures = (is_array($payload['seizures'] ?? null) && !empty($payload['seizures']))
+            $resolvedSeizures = (is_array($payload['seizures'] ?? null) && !empty($payload['seizures']))
                 ? $payload['seizures']
                 : ($docketData['seizures'] ?? []);
+            if (isset($resolvedSeizures[0]) && is_array($resolvedSeizures[0])) {
+                foreach ([
+                    'exhibit_category', 'seizure_name', 'seizure_name_drug', 'seizure_name_weapon',
+                    'seizure_name_device', 'seizure_name_currency', 'seizure_name_ammo',
+                    'seizure_weight', 'seizure_unit', 'seizure_quantity', 'seizure_packaging',
+                    'seizure_value', 'seizure_concealment', 'seizure_reason', 'seizure_location',
+                    'seizure_officer', 'investigating_officer', 'source_requesting_unit',
+                    'source_of_exhibits', 'exhibit_remark', 'evidence_photos'
+                ] as $sKey) {
+                    if (empty($resolvedSeizures[0][$sKey]) && !empty($payload[$sKey])) {
+                        $resolvedSeizures[0][$sKey] = $payload[$sKey];
+                    }
+                }
+            }
+            $case->seizures = $resolvedSeizures;
             $case->search_warrant_document = $payload['search_warrant_document'] ?? null;
             $case->description_of_exhibits = $payload['description_of_exhibits'] ?? ($docketData['description_of_exhibits'] ?? null);
             $case->laboratory_number = $payload['laboratory_number'] ?? ($docketData['lab_examination']['laboratory_number'] ?? null);
@@ -574,6 +589,12 @@ class StaffCaseSubmissionController extends Controller
                 ? $targetCase
                 : \App\Models\ForensicCase::wrapRecord($targetCase);
 
+            $auditChanges = !empty($payload['changes']) && is_array($payload['changes']) ? $payload['changes'] : [];
+            if (empty($auditChanges)) {
+                $detectedDiff = app(\App\Http\Controllers\CaseController::class)->detectEditedFields($wrappedCase, $replayRequest);
+                $auditChanges = $detectedDiff['changes'] ?? [];
+            }
+
             $result = app(CaseDocketService::class)->updateCase($wrappedCase, $replayRequest);
             if (empty($result['success'])) {
                 return back()->with('error', $result['message'] ?? 'Failed to apply approved edits to case.');
@@ -593,7 +614,7 @@ class StaffCaseSubmissionController extends Controller
                 'user'       => $head,
                 'staff_name' => $submission->submitted_by_name ?? ($payload['staff_editor_name'] ?? 'Staff Officer'),
                 'head_name'  => $head->fullname ?? $head->name ?? 'Unit Head',
-                'changes'    => !empty($payload['changes']) ? $payload['changes'] : [],
+                'changes'    => $auditChanges,
             ]);
 
             $targetUnitKey = $this->normalizeUnitKey($submission->unit_name) ?: ($this->normalizeUnitKey($head->unit) ?: 'crime_scene_support');
@@ -900,13 +921,14 @@ class StaffCaseSubmissionController extends Controller
         }
 
         foreach ([
-            'gender', 'dob', 'age', 'height', 'eye_color', 'nationality', 'pob', 'phone', 'address',
+            'gender', 'dob', 'age', 'height', 'height_unit', 'eye_color', 'nationality', 'pob', 'phone', 'address',
             'passport_number', 'flight_number', 'airline', 'destination', 'substance_expelled',
             'marital_status', 'children_count',
             'spouse_name', 'spouse_phone', 'spouse_info',
             'partner_name', 'partner_phone', 'partner_info',
-            'offense_description', 'raid_location', 'holding_facility',
-            'arrest_date', 'arrest_time', 'arresting_officer', 'supervising_officer', 'investigating_officer'
+            'offense_description', 'description', 'raid_location', 'location', 'holding_facility',
+            'arrest_date', 'arrest_time', 'arresting_officer', 'supervising_officer', 'investigating_officer',
+            'submitting_officer', 'description_of_exhibits'
         ] as $field) {
             if ($request->has($field) && $request->input($field) !== null && $request->input($field) !== '') {
                 $fVal = $request->input($field);
@@ -967,9 +989,53 @@ class StaffCaseSubmissionController extends Controller
             }
         }
 
-        if ($request->has('seizures') && is_array($request->input('seizures'))) {
-            $payload['seizures'] = $request->input('seizures');
-            $docketData['seizures'] = $request->input('seizures');
+        if ($request->has('seizures') && is_array($request->input('seizures')) && count($request->input('seizures')) > 0) {
+            $existingSeizures = is_array($payload['seizures'] ?? null)
+                ? $payload['seizures']
+                : (is_array($docketData['seizures'] ?? null) ? $docketData['seizures'] : []);
+            $mergedSeizures = [];
+            foreach ($request->input('seizures') as $idx => $incomingSeizure) {
+                if (!is_array($incomingSeizure)) {
+                    continue;
+                }
+                $prevSeizure = is_array($existingSeizures[$idx] ?? null) ? $existingSeizures[$idx] : [];
+                $filteredIncoming = array_filter($incomingSeizure, function ($val) {
+                    if (is_array($val)) {
+                        return count($val) > 0;
+                    }
+                    return $val !== null && $val !== '';
+                });
+                $mergedSeizures[$idx] = array_merge($prevSeizure, $filteredIncoming);
+            }
+            if (!empty($mergedSeizures[0]) && is_array($mergedSeizures[0])) {
+                foreach ([
+                    'exhibit_category', 'seizure_name', 'seizure_name_drug', 'seizure_name_weapon',
+                    'seizure_name_device', 'seizure_name_currency', 'seizure_name_ammo',
+                    'seizure_weight', 'seizure_unit', 'seizure_quantity', 'seizure_packaging',
+                    'seizure_value', 'seizure_concealment', 'seizure_reason', 'seizure_location',
+                    'seizure_officer', 'investigating_officer', 'source_requesting_unit',
+                    'source_of_exhibits', 'exhibit_remark', 'evidence_photos'
+                ] as $sFallbackKey) {
+                    if (empty($mergedSeizures[0][$sFallbackKey]) && !empty($payload[$sFallbackKey])) {
+                        $mergedSeizures[0][$sFallbackKey] = $payload[$sFallbackKey];
+                    }
+                }
+            }
+            $payload['seizures'] = array_values($mergedSeizures);
+            $docketData['seizures'] = array_values($mergedSeizures);
+        }
+
+        if ($request->has('evidence_photos') && is_array($request->input('evidence_photos')) && count($request->input('evidence_photos')) > 0) {
+            $payload['evidence_photos'] = $request->input('evidence_photos');
+            $docketData['evidence_photos'] = $request->input('evidence_photos');
+        }
+
+        foreach (['operation_type', 'operation_code', 'operation_code_name'] as $opKey) {
+            if ($request->filled($opKey)) {
+                $opVal = trim((string) $request->input($opKey));
+                $payload[$opKey] = $opVal;
+                $docketData[$opKey] = $opVal;
+            }
         }
 
         $labKeys = [
@@ -979,17 +1045,53 @@ class StaffCaseSubmissionController extends Controller
             'lab_date_started', 'lab_date_completed', 'purpose_of_examination', 'preliminary_exam_procedure',
             'screening_method', 'confirmatory_test_methods', 'test_methods', 'confirmatory_specifications',
             'specifications', 'confirmatory_remark', 'remark', 'disposition_of_exhibit',
+            'presumptive_result', 'presumptive_presence', 'presumptive_percentage', 'presumptive_tests',
+            'confirmatory_result', 'confirmatory_test_result', 'detected_substances',
+            'sample_weight_description', 'sample_weight_units', 'sample_weight_gross',
+            'sample_weight_taken', 'sample_weight_reserved', 'sample_taken', 'sample_reserved',
+            'confirmatory_substance_identification', 'lab_examinations_list',
             'gsa_lab_number', 'gsa_case_reference', 'gsa_status', 'exhibit_type', 'lab_exhibit_nos',
             'lab_examination'
         ];
         foreach ($labKeys as $lKey) {
             if ($request->has($lKey)) {
-                $payload[$lKey] = $request->input($lKey);
-                $docketData[$lKey] = $request->input($lKey);
+                $val = $request->input($lKey);
+                if ($lKey === 'lab_examination' && is_array($val)) {
+                    $prevLab = is_array($payload['lab_examination'] ?? null)
+                        ? $payload['lab_examination']
+                        : (is_array($docketData['lab_examination'] ?? null) ? $docketData['lab_examination'] : []);
+                    $filteredLab = array_filter($val, function ($v) {
+                        if (is_array($v)) {
+                            return count($v) > 0;
+                        }
+                        return $v !== null && $v !== '';
+                    });
+                    $mergedLab = array_merge($prevLab, $filteredLab);
+                    $payload['lab_examination'] = $mergedLab;
+                    $docketData['lab_examination'] = $mergedLab;
+                } elseif ($lKey === 'lab_examinations_list' && is_array($val) && count($val) > 0) {
+                    $prevList = is_array($docketData['lab_examinations_list'] ?? null) ? $docketData['lab_examinations_list'] : [];
+                    $mergedList = [];
+                    foreach ($val as $lIdx => $lEntry) {
+                        if (!is_array($lEntry)) {
+                            continue;
+                        }
+                        $prevEntry = is_array($prevList[$lIdx] ?? null) ? $prevList[$lIdx] : [];
+                        $filteredEntry = array_filter($lEntry, function ($v) {
+                            if (is_array($v)) {
+                                return count($v) > 0;
+                            }
+                            return $v !== null && $v !== '';
+                        });
+                        $mergedList[$lIdx] = array_merge($prevEntry, $filteredEntry);
+                    }
+                    $payload['lab_examinations_list'] = array_values($mergedList);
+                    $docketData['lab_examinations_list'] = array_values($mergedList);
+                } elseif ($val !== null && $val !== '') {
+                    $payload[$lKey] = $val;
+                    $docketData[$lKey] = $val;
+                }
             }
-        }
-        if (isset($payload['lab_examination']) && is_array($payload['lab_examination'])) {
-            $docketData['lab_examination'] = $payload['lab_examination'];
         }
 
         if (!empty($firstSuspect)) {

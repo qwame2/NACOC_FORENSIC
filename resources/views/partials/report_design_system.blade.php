@@ -179,6 +179,7 @@
         background: rgba(226, 232, 240, 0.7);
         border: 1px solid #e2e8f0;
     }
+    .rep-segmented > button,
     .rep-segmented .console-period-btn {
         border-radius: 0.75rem;
         padding: 0.45rem 0.9rem;
@@ -186,22 +187,26 @@
         font-weight: 700;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    .rep-segmented > button.rep-btn-green,
     .rep-segmented .console-period-btn.rep-btn-green {
         background-color: #ffffff;
         color: #059669;
         border: 1px solid #e2e8f0;
         box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
     }
+    .rep-segmented > button.rep-btn-green:hover:not(:disabled),
     .rep-segmented .console-period-btn.rep-btn-green:hover:not(:disabled) {
         background-color: #ffffff;
         color: #059669;
         border-color: #e2e8f0;
     }
+    .rep-segmented > button.rep-btn-green-soft,
     .rep-segmented .console-period-btn.rep-btn-green-soft {
         background-color: transparent;
         color: #64748b;
         border: 1px solid transparent;
     }
+    .rep-segmented > button.rep-btn-green-soft:hover:not(:disabled),
     .rep-segmented .console-period-btn.rep-btn-green-soft:hover:not(:disabled) {
         background-color: rgba(241, 245, 249, 0.8);
         color: #0f172a;

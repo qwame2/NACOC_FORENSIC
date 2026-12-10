@@ -5259,10 +5259,11 @@ class ForensicCase extends Model
             if ($v === '' || strtoupper($v) === 'N/A' || $v === '—') {
                 return null;
             }
-            if (is_numeric(str_replace('%', '', $v)) && !str_ends_with($v, '%')) {
-                return trim($v) . '%';
+            $numPart = trim((string) preg_replace('/%+$/', '', $v));
+            if ($numPart !== '' && is_numeric($numPart)) {
+                return $numPart . '%';
             }
-            return $v;
+            return preg_replace('/%{2,}/', '%', $v);
         };
 
         $splitList = function (mixed $val): array {
@@ -5307,10 +5308,18 @@ class ForensicCase extends Model
             $rows = [];
             $max = max(count($presList), count($pctList));
             for ($i = 0; $i < $max; $i++) {
+                $presItem = $presList[$i] ?? ($presList[0] ?? '—');
+                $purItem = $pctList[$i] ?? ($pctList[0] ?? '—');
+                if (is_string($presItem) && preg_match('/\(\s*(\d+(?:\.\d+)?%*)\s*\)\s*$/', $presItem, $mInline)) {
+                    $presItem = trim(substr($presItem, 0, -strlen($mInline[0])), " -;\t\n\r");
+                    if ($purItem === '—') {
+                        $purItem = $formatPct($mInline[1]) ?? '—';
+                    }
+                }
                 $rows[] = [
                     'result'   => $overallResult,
-                    'presence' => $presList[$i] ?? ($presList[0] ?? '—'),
-                    'purity'   => $pctList[$i] ?? ($pctList[0] ?? '—'),
+                    'presence' => $presItem !== '' ? $presItem : '—',
+                    'purity'   => $purItem,
                 ];
             }
             return [
@@ -5371,7 +5380,7 @@ class ForensicCase extends Model
             if (preg_match('/Purity(?:\/Percentage)?\s*:\s*([^;\)\|\n]+)/i', $seg, $mPur)) {
                 $purity = $formatPct($mPur[1]);
                 $seg = trim(str_replace($mPur[0], '', $seg), " -;\t\n\r");
-            } elseif (preg_match('/\(\s*(\d+(?:\.\d+)?%?)\s*\)\s*$/', $seg, $mPur)) {
+            } elseif (preg_match('/\(\s*(\d+(?:\.\d+)?%*)\s*\)\s*$/', $seg, $mPur)) {
                 $purity = $formatPct($mPur[1]);
                 $seg = trim(substr($seg, 0, -strlen($mPur[0])), " -;\t\n\r");
             }

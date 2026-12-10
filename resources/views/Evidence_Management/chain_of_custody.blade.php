@@ -14,7 +14,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Chain of Custody Master Register | Evidence Management | NACOC Forensic</title>
+    <title>Chain of Custody Register | Evidence Management | NACOC Forensic</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,7 @@
         <script src="{{ asset('vendor/tailwindcss/tailwind.min.js') }}"></script>
     @endif
     <script src="{{ asset('vendor/lucide.min.js') }}"></script>
+    @include('partials.report_design_system')
 
     <style>
         body {
@@ -59,6 +60,9 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover,
         ::-webkit-scrollbar-thumb:hover {
             background: #94A3B8;
+        }
+        .coc-pagination nav p {
+            display: none !important;
         }
         .coc-pagination nav {
             display: flex;
@@ -111,26 +115,23 @@
         @include('Crime_Scene_Support.partials.sidebar')
 
         <!-- MAIN WORKSPACE -->
-        <div class="flex-1 flex flex-col min-w-0 bg-[#F6F7F9] overflow-hidden">
+        <div class="flex-1 flex flex-col min-w-0 bg-[#f3f5f8] overflow-hidden">
 
-            <!-- SYSTEM TOP NAVBAR -->
-            <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4 shrink-0 shadow-2xs z-20">
-                <div class="flex items-center space-x-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-emerald-600 border border-slate-200/90 shadow-md shadow-slate-200/60 shrink-0">
-                        <i data-lucide="link-2" class="w-5 h-5"></i>
+            <!-- STICKY COMMAND HEADER -->
+            <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-emerald-700 border border-slate-200/90 flex items-center justify-center shrink-0 shadow-2xs">
+                        <i data-lucide="link-2" class="w-4 h-4"></i>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-sm font-extrabold text-slate-900 tracking-tight uppercase truncate">
-                                Chain of Custody Master Register
-                            </h1>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-slate-100 text-slate-700 border border-slate-200 tnum">
-                                {{ number_format($totalCustodyCount) }} Records
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[10px] font-extrabold font-mono-code uppercase tracking-widest text-emerald-700">
+                                Evidence Management Unit
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500 font-medium truncate">
-                            Evidence Management Unit &bull; Physical Exhibit Movements, Custody Transfers &amp; Handovers
-                        </p>
+                        <h1 class="text-sm font-extrabold text-slate-900 tracking-tight truncate">
+                            Chain of Custody Register
+                        </h1>
                     </div>
                 </div>
 
@@ -144,81 +145,108 @@
                         <span>Refresh</span>
                     </button>
 
-
-                    <div class="hidden lg:flex items-center space-x-2 pl-2 border-l border-slate-200">
-                        <div class="w-8 h-8 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">
+                    <div class="hidden lg:flex items-center gap-2.5 pl-2 border-l border-slate-200">
+                        <div class="text-right hidden md:block">
+                            <div class="text-xs font-bold text-slate-900 leading-tight truncate max-w-[160px]">{{ $officerName }}</div>
+                            <div class="text-[10px] font-mono-code font-semibold text-slate-500">Vault Custody</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/90 text-slate-800 flex items-center justify-center font-mono-code font-extrabold text-[11px]">
                             {{ strtoupper(substr($officerName, 0, 2)) }}
                         </div>
-                        <span class="text-xs font-bold text-slate-700 truncate max-w-[120px]">{{ $officerName }}</span>
                     </div>
                 </div>
             </header>
 
             <!-- MAIN WORKSPACE VIEW -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scrollbar">
+            <main class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 custom-scrollbar">
                 @include('partials.flash')
 
-                <!-- KPI METRICS SUMMARY -->
-                <div id="cocSummaryMetrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <!-- 1. TOTAL UNDER CUSTODY -->
-                    <div onclick="filterByStatusCard('all')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-emerald-300 transition-all cursor-pointer group flex flex-col justify-between">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider group-hover:text-emerald-700 transition-colors">Total Logged Exhibits</span>
-                            <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="layers" class="w-4 h-4"></i>
+                @php
+                    $vaultSharePct = $totalCustodyCount > 0 ? round(($inVaultCount / $totalCustodyCount) * 100) : 0;
+                    $transitSharePct = $totalCustodyCount > 0 ? round(($transferredCount / $totalCustodyCount) * 100) : 0;
+                @endphp
+
+                <!-- EXECUTIVE GREY COMMAND MASTHEAD + 4-COLUMN INTERACTIVE TELEMETRY MATRIX -->
+                <section class="rep-masthead" aria-label="Chain of Custody Overview">
+                    <div class="rep-masthead-hero px-6 py-5 sm:px-7 sm:py-6">
+                        <div class="rep-masthead-inner flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-1.5 max-w-3xl">
+                                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                                    Chain of Custody Register
+                                </h2>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Track physical exhibit movements, central vault allocations, laboratory examination transfers, and judicial handovers across all registered cases.
+                                </p>
                             </div>
-                        </div>
-                        <div>
-                            <div class="text-2xl font-extrabold text-slate-900 font-mono-code tracking-tight tnum leading-none">{{ number_format($totalCustodyCount) }}</div>
-                            <div class="text-[11px] font-medium text-slate-500 mt-1.5">Active custody records</div>
+
+                            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                                <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                                    <div class="text-[9.5px] font-mono-code uppercase tracking-wider text-slate-500">Logged Exhibits</div>
+                                    <div class="text-xs sm:text-sm font-mono-code font-extrabold text-slate-900 mt-0.5 tnum">
+                                        {{ number_format($totalCustodyCount) }} Records
+                                    </div>
+                                </div>
+
+                                <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/90 shadow-2xs">
+                                    <div class="text-[9.5px] font-mono-code uppercase tracking-wider text-emerald-700">Vault Custody Share</div>
+                                    <div class="text-xs sm:text-sm font-mono-code font-extrabold text-emerald-800 mt-0.5 tnum">
+                                        {{ number_format($inVaultCount) }} / {{ number_format($totalCustodyCount) }} ({{ $vaultSharePct }}%)
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- 2. IN VAULT CUSTODY -->
-                    <div onclick="filterByStatusCard('In Vault Custody')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-emerald-300 transition-all cursor-pointer group flex flex-col justify-between">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider group-hover:text-emerald-700 transition-colors">In Central Vault</span>
-                            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                                <i data-lucide="archive" class="w-4 h-4"></i>
+                    <!-- 4-COLUMN CLICKABLE TELEMETRY STRIP -->
+                    <div id="cocSummaryMetrics" class="rep-kpi-grid grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-slate-200/80">
+                        <button type="button" onclick="filterByStatusCard('all')" class="rep-kpi-tile p-4 text-left group cursor-pointer">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-slate-500 group-hover:text-emerald-700 truncate">Total Logged Exhibits</span>
+                                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 flex items-center justify-center shrink-0">
+                                    <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                </span>
                             </div>
-                        </div>
-                        <div>
-                            <div class="text-2xl font-extrabold text-emerald-700 font-mono-code tracking-tight tnum leading-none">{{ number_format($inVaultCount) }}</div>
-                            <div class="text-[11px] font-medium text-slate-500 mt-1.5">Secured in vault custody</div>
-                        </div>
-                    </div>
+                            <div class="text-xl font-black text-slate-900 font-mono-code tnum mt-2">{{ number_format($totalCustodyCount) }}</div>
+                            <div class="text-[10px] text-slate-500 font-semibold mt-1 truncate">Active custody records</div>
+                        </button>
 
-                    <!-- 3. TRANSFERRED / IN ANALYSIS -->
-                    <div onclick="filterByStatusCard('Transferred')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-indigo-300 transition-all cursor-pointer group flex flex-col justify-between">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider group-hover:text-indigo-700 transition-colors">Transferred / In Transit</span>
-                            <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-                                <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                        <button type="button" onclick="filterByStatusCard('In Vault Custody')" class="rep-kpi-tile p-4 text-left group cursor-pointer">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-emerald-700 truncate">In Central Vault</span>
+                                <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0">
+                                    <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+                                </span>
                             </div>
-                        </div>
-                        <div>
-                            <div class="text-2xl font-extrabold text-indigo-700 font-mono-code tracking-tight tnum leading-none">{{ number_format($transferredCount) }}</div>
-                            <div class="text-[11px] font-medium text-slate-500 mt-1.5">Lab analysis or court transit</div>
-                        </div>
-                    </div>
+                            <div class="text-xl font-black text-emerald-700 font-mono-code tnum mt-2">{{ number_format($inVaultCount) }}</div>
+                            <div class="text-[10px] text-emerald-700 font-semibold mt-1 truncate">Secured in vault ({{ $vaultSharePct }}%)</div>
+                        </button>
 
-                    <!-- 4. RELEASED / CONCLUDED -->
-                    <div onclick="filterByStatusCard('Released')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-slate-400 transition-all cursor-pointer group flex flex-col justify-between">
-                        <div class="flex items-center justify-between text-slate-500 mb-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider group-hover:text-slate-900 transition-colors">Released / Concluded</span>
-                            <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                                <i data-lucide="scale" class="w-4 h-4"></i>
+                        <button type="button" onclick="filterByStatusCard('Transferred')" class="rep-kpi-tile p-4 text-left group cursor-pointer">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-indigo-700 truncate">Transferred / In Transit</span>
+                                <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shrink-0">
+                                    <i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i>
+                                </span>
                             </div>
-                        </div>
-                        <div>
-                            <div class="text-2xl font-extrabold text-slate-800 font-mono-code tracking-tight tnum leading-none">{{ number_format($releasedCount) }}</div>
-                            <div class="text-[11px] font-medium text-slate-500 mt-1.5">Final legal disposition</div>
-                        </div>
+                            <div class="text-xl font-black text-indigo-700 font-mono-code tnum mt-2">{{ number_format($transferredCount) }}</div>
+                            <div class="text-[10px] text-indigo-700 font-semibold mt-1 truncate">Lab or court transit ({{ $transitSharePct }}%)</div>
+                        </button>
+
+                        <button type="button" onclick="filterByStatusCard('Released')" class="rep-kpi-tile p-4 text-left group cursor-pointer">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-slate-600 truncate">Released / Concluded</span>
+                                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 flex items-center justify-center shrink-0">
+                                    <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                                </span>
+                            </div>
+                            <div class="text-xl font-black text-slate-800 font-mono-code tnum mt-2">{{ number_format($releasedCount) }}</div>
+                            <div class="text-[10px] text-slate-500 font-semibold mt-1 truncate">Final legal disposition</div>
+                        </button>
                     </div>
-                </div>
+                </section>
 
                 <!-- SEARCH & FILTER CONTROL BAR -->
-                <div id="cocFiltersBar" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-3">
+                <div id="cocFiltersBar" class="rep-surface-card p-4 sm:px-5 space-y-3">
                     <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                         <!-- Search Input -->
                         <div class="relative flex-1">
@@ -232,7 +260,7 @@
                                 oninput="handleCocSearchInput()"
                                 autocomplete="off"
                                 placeholder="Search exhibit #, property ID, case reference, suspect, commodity, or custody pathway..."
-                                class="w-full pl-10 pr-20 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all font-mono-code"
+                                class="w-full pl-10 pr-20 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 transition-all font-mono-code"
                             >
                             <div class="absolute inset-y-0 right-0 pr-3 flex items-center gap-1.5">
                                 <button type="button" id="cocClearSearchBtn" onclick="clearCocSearch()" class="text-slate-400 hover:text-slate-600 {{ !empty($search) ? '' : 'hidden' }}" title="Clear search">
@@ -244,19 +272,16 @@
 
                         <!-- Filter Dropdowns -->
                         <div class="flex items-center gap-2 flex-wrap">
-                            <div class="flex items-center space-x-1.5">
-                                <label for="cocStatusSelect" class="text-[11px] font-mono-code text-slate-500 font-bold uppercase">Status:</label>
-                                <select id="cocStatusSelect" onchange="fetchCocData(false)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none cursor-pointer focus:bg-white focus:border-emerald-600">
-                                    <option value="all" {{ ($custodialStatus ?? 'all') === 'all' ? 'selected' : '' }}>All Statuses</option>
-                                    <option value="Seized" {{ ($custodialStatus ?? '') === 'Seized' ? 'selected' : '' }}>Seized</option>
-                                    <option value="In Vault Custody" {{ ($custodialStatus ?? '') === 'In Vault Custody' ? 'selected' : '' }}>In Vault Custody</option>
-                                    <option value="Under Laboratory Analysis" {{ ($custodialStatus ?? '') === 'Under Laboratory Analysis' ? 'selected' : '' }}>Under Laboratory Analysis</option>
-                                    <option value="Court Evidence" {{ ($custodialStatus ?? '') === 'Court Evidence' ? 'selected' : '' }}>Court Evidence</option>
-                                    <option value="Transferred" {{ ($custodialStatus ?? '') === 'Transferred' ? 'selected' : '' }}>Transferred</option>
-                                    <option value="Released" {{ ($custodialStatus ?? '') === 'Released' ? 'selected' : '' }}>Released</option>
-                                    <option value="Scheduled for Destruction" {{ ($custodialStatus ?? '') === 'Scheduled for Destruction' ? 'selected' : '' }}>Scheduled for Destruction</option>
-                                </select>
-                            </div>
+                            <select id="cocStatusSelect" onchange="syncCocStatusPills(this.value); fetchCocData(false);" class="hidden">
+                                <option value="all" {{ ($custodialStatus ?? 'all') === 'all' ? 'selected' : '' }}>All Statuses</option>
+                                <option value="Seized" {{ ($custodialStatus ?? '') === 'Seized' ? 'selected' : '' }}>Seized</option>
+                                <option value="In Vault Custody" {{ ($custodialStatus ?? '') === 'In Vault Custody' ? 'selected' : '' }}>In Vault Custody</option>
+                                <option value="Under Laboratory Analysis" {{ ($custodialStatus ?? '') === 'Under Laboratory Analysis' ? 'selected' : '' }}>Under Laboratory Analysis</option>
+                                <option value="Court Evidence" {{ ($custodialStatus ?? '') === 'Court Evidence' ? 'selected' : '' }}>Court Evidence</option>
+                                <option value="Transferred" {{ ($custodialStatus ?? '') === 'Transferred' ? 'selected' : '' }}>Transferred</option>
+                                <option value="Released" {{ ($custodialStatus ?? '') === 'Released' ? 'selected' : '' }}>Released</option>
+                                <option value="Scheduled for Destruction" {{ ($custodialStatus ?? '') === 'Scheduled for Destruction' ? 'selected' : '' }}>Scheduled for Destruction</option>
+                            </select>
 
                             <div class="flex items-center space-x-1.5">
                                 <label for="cocCategorySelect" class="text-[11px] font-mono-code text-slate-500 font-bold uppercase">Category:</label>
@@ -283,15 +308,41 @@
 
                             <button type="button"
                                     onclick="resetCocFilters()"
-                                    class="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer">
+                                    class="px-3.5 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors cursor-pointer">
                                 Reset
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- SEGMENTED CUSTODIAL STATUS PILLS -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                        <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200 text-xs font-bold" id="cocStatusPills">
+                            @php
+                                $curCocStatus = $custodialStatus ?? 'all';
+                                $cocPillOptions = [
+                                    'all' => 'All Statuses',
+                                    'Seized' => 'Seized',
+                                    'In Vault Custody' => 'In Vault Custody',
+                                    'Under Laboratory Analysis' => 'Lab Analysis',
+                                    'Court Evidence' => 'Court Evidence',
+                                    'Transferred' => 'Transferred',
+                                    'Released' => 'Released',
+                                ];
+                            @endphp
+                            @foreach($cocPillOptions as $stKey => $stLabel)
+                                <button type="button"
+                                        data-coc-status="{{ $stKey }}"
+                                        onclick="filterByStatusCard('{{ $stKey }}')"
+                                        class="coc-status-pill px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer {{ $curCocStatus === $stKey ? 'bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]' : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80' }}">
+                                    {{ $stLabel }}
+                                </button>
+                            @endforeach
                         </div>
                     </div>
                 </div>
 
                 <!-- MASTER DATA TABLE -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                <div class="rep-surface-card overflow-hidden">
                     <div id="chainOfCustodyTableContainer" class="relative">
                         @include('Evidence_Management.partials.chain_of_custody_table')
                     </div>
@@ -305,17 +356,17 @@
     <div id="cocDetailModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display: none;">
         <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
             <!-- MODAL HEADER -->
-            <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between border-b border-slate-800">
+            <div class="bg-white px-6 py-4 text-slate-900 flex items-center justify-between border-b border-slate-200">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/25">
                         <i data-lucide="link-2" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-extrabold tracking-tight uppercase">Chain of Custody Record</h3>
-                        <p class="text-[11px] text-slate-400 font-mono-code">NACOC FORENSIC &bull; EVIDENCE CUSTODIAL REGISTRY</p>
+                        <h3 class="text-sm font-black tracking-tight uppercase text-slate-900">Chain of Custody Record</h3>
+                        <p class="text-[11px] text-slate-500 font-mono-code">NACOC FORENSIC &bull; EVIDENCE CUSTODIAL REGISTRY</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeCocDetailModal()" class="text-slate-400 hover:text-white rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer" aria-label="Close modal">
+                <button type="button" onclick="closeCocDetailModal()" class="text-slate-400 hover:text-slate-700 rounded-xl p-1.5 hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Close modal">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -428,10 +479,20 @@
             return params;
         }
 
+        function syncCocStatusPills(status) {
+            const target = status || 'all';
+            const activeCls = 'coc-status-pill px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]';
+            const inactiveCls = 'coc-status-pill px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80';
+            document.querySelectorAll('#cocStatusPills .coc-status-pill').forEach(btn => {
+                btn.className = (btn.getAttribute('data-coc-status') === target) ? activeCls : inactiveCls;
+            });
+        }
+
         function filterByStatusCard(status) {
             const statusSelect = document.getElementById('cocStatusSelect');
             if (statusSelect) {
                 statusSelect.value = status;
+                syncCocStatusPills(status);
                 fetchCocData(true);
             }
         }
@@ -530,6 +591,7 @@
 
             const statusSelect = document.getElementById('cocStatusSelect');
             if (statusSelect) statusSelect.value = 'all';
+            syncCocStatusPills('all');
 
             const categorySelect = document.getElementById('cocCategorySelect');
             if (categorySelect) categorySelect.value = 'all';

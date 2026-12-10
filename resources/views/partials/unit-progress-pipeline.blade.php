@@ -67,56 +67,127 @@
         </div>
 
         {{-- Popover Container --}}
-        <div id="caseEditPopover" 
-            class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-50 w-full sm:w-[480px] md:w-[540px] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl transition-all duration-200 animate-in fade-in zoom-in-95"
-            style="box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);">
-            
+        @php
+            $editHistory = !empty($editSummary['history']) ? $editSummary['history'] : [$editSummary];
+            $totalEdits = count($editHistory);
+        @endphp
+        <div id="caseEditPopover"
+            class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2.5 z-50 w-full sm:w-[540px] md:w-[600px] rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all duration-200"
+            style="box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.04);">
+
             {{-- Popover Header --}}
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">Case Modifications Diff</h3>
+            <div class="px-4 py-3.5 bg-gradient-to-r from-slate-50 via-white to-emerald-50/40 border-b border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600/10 border border-emerald-600/20 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Case Modifications Diff</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-white font-mono">
+                                {{ $totalEdits }} {{ $totalEdits === 1 ? 'Edit' : 'Edits' }}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5">Chronological field-level revision history</p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    @if (!empty($editSummary['edited_at']))
-                        <span class="text-[10px] text-slate-400 font-mono">{{ $editSummary['edited_at'] }}</span>
-                    @endif
-                    <button type="button" onclick="closeCaseEditPopover()" class="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-100 transition cursor-pointer" title="Close">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
+                <button type="button" onclick="closeCaseEditPopover()"
+                    class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition cursor-pointer shrink-0"
+                    title="Close">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
 
-            {{-- Popover Body --}}
-            <div class="mt-3 space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
-                @if (!empty($editSummary['changes']) && count($editSummary['changes']) > 0)
-                    @foreach ($editSummary['changes'] as $change)
-                        <div class="p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 space-y-1.5 text-xs">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wide font-mono">{{ $change['label'] ?? 'Field' }}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold font-mono">Changed</span>
-                            </div>
-                            <div class="grid grid-cols-1 gap-1 text-[11px] font-mono leading-relaxed">
-                                <div class="px-2 py-1 rounded bg-rose-50/90 border border-rose-200/70 text-rose-800">
-                                    <span class="font-bold">Perv. {{ $change['label'] ?? 'Field' }}:</span> {{ $change['previous'] ?? 'None / Empty' }}
+            {{-- Popover Body (Timeline) --}}
+            <div class="p-4 max-h-[400px] overflow-y-auto bg-slate-50/40">
+                <div class="relative border-l-2 border-slate-200 ml-2.5 pl-4 space-y-4">
+                    @foreach ($editHistory as $editIdx => $editEntry)
+                        @php
+                            $editNumber = $totalEdits - $editIdx;
+                            $entryChanges = $editEntry['changes'] ?? [];
+                            $isLatest = $editIdx === 0;
+                        @endphp
+                        <div class="relative">
+                            {{-- Timeline Dot --}}
+                            <span class="absolute -left-[23px] top-3.5 w-3 h-3 rounded-full border-2 border-white {{ $isLatest ? 'bg-emerald-500 ring-4 ring-emerald-100' : 'bg-slate-400 ring-4 ring-slate-100' }}"></span>
+
+                            <div class="rounded-xl border {{ $isLatest ? 'border-emerald-200/90' : 'border-slate-200/90' }} bg-white shadow-2xs overflow-hidden">
+                                {{-- Edit Session Header with Date & Time --}}
+                                <div class="px-3.5 py-2.5 {{ $isLatest ? 'bg-emerald-50/40' : 'bg-slate-50/80' }} border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono shrink-0 {{ $isLatest ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700' }}">
+                                            Edit #{{ $editNumber }}
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-slate-700 leading-snug">
+                                            {{ $editEntry['sentence'] ?? 'Case updated' }}
+                                        </span>
+                                    </div>
+                                    @if (!empty($editEntry['edited_at']))
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200/90 shadow-2xs shrink-0">
+                                            <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            {{ $editEntry['edited_at'] }}
+                                        </span>
+                                    @endif
                                 </div>
-                                <div class="px-2 py-1 rounded bg-emerald-50/90 border border-emerald-200/70 text-emerald-800">
-                                    <span class="font-bold">Curr. {{ $change['label'] ?? 'Field' }}:</span> {{ $change['current'] ?? 'None / Empty' }}
+
+                                {{-- Changed Fields in this Edit --}}
+                                <div class="p-3 space-y-2.5">
+                                    @if (!empty($entryChanges) && count($entryChanges) > 0)
+                                        @foreach ($entryChanges as $change)
+                                            <div class="rounded-lg border border-slate-200/80 overflow-hidden bg-white">
+                                                <div class="px-3 py-1.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2">
+                                                    <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wide font-mono">
+                                                        {{ $change['label'] ?? 'Field' }}
+                                                    </span>
+                                                    <div class="flex items-center gap-1.5">
+                                                        @if (!empty($editEntry['edited_at']))
+                                                            <span class="text-[10px] text-slate-400 font-mono hidden sm:inline">{{ $editEntry['edited_at'] }}</span>
+                                                        @endif
+                                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100/90 text-amber-800 font-semibold font-mono">Modified</span>
+                                                    </div>
+                                                </div>
+                                                <div class="divide-y divide-slate-100 text-[11px] font-mono leading-relaxed">
+                                                    <div class="px-3 py-2 bg-rose-50/60 flex items-start gap-2 text-rose-900">
+                                                        <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[9px] uppercase tracking-wider shrink-0 mt-0.5">Prev</span>
+                                                        <div class="min-w-0 break-words">
+                                                            <span class="font-semibold text-rose-800/80">{{ $change['label'] ?? 'Field' }}:</span>
+                                                            <span>{{ $change['previous'] ?? 'None / Empty' }}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="px-3 py-2 bg-emerald-50/60 flex items-start gap-2 text-emerald-950">
+                                                        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[9px] uppercase tracking-wider shrink-0 mt-0.5">Curr</span>
+                                                        <div class="min-w-0 break-words font-medium">
+                                                            <span class="font-semibold text-emerald-800/80">{{ $change['label'] ?? 'Field' }}:</span>
+                                                            <span>{{ $change['current'] ?? 'None / Empty' }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <div class="py-2 text-center text-xs text-slate-500">
+                                            General case docket information was updated.
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
                     @endforeach
-                @else
-                    <div class="py-4 text-center text-xs text-slate-500">
-                        General case docket information was updated.
-                    </div>
-                @endif
+                </div>
             </div>
 
             {{-- Popover Footer --}}
-            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                <span class="truncate max-w-[340px]">{{ $editSummary['sentence'] }}</span>
-                <button type="button" onclick="closeCaseEditPopover()" class="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Verified Audit Trail
+                </span>
+                <button type="button" onclick="closeCaseEditPopover()"
+                    class="px-3 py-1 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg shadow-2xs transition cursor-pointer">
                     Close
                 </button>
             </div>

@@ -39,7 +39,7 @@
                         default => 'bg-slate-100 text-slate-700 border-slate-200',
                     };
                 @endphp
-                <tr class="coc-row hover:bg-slate-50/80 transition-colors"
+                <tr class="coc-row hover:bg-emerald-50/35 transition-colors"
                     data-exhibit-id="{{ $ex->id }}"
                     data-exhibit-number="{{ $ex->exhibit_number }}"
                     data-case-number="{{ $caseRef }}"
@@ -134,10 +134,26 @@
 
                     <!-- 5. CUSTODY PATHWAY -->
                     <td class="py-3.5 px-4 min-w-[280px] max-w-md align-top">
+                        @php
+                            $stLower = strtolower($status);
+                            $stBadgeCls = str_contains($stLower, 'vault')
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : (str_contains($stLower, 'analysis') || str_contains($stLower, 'lab')
+                                    ? 'bg-teal-50 text-teal-800 border-teal-200'
+                                    : (str_contains($stLower, 'transfer') || str_contains($stLower, 'court')
+                                        ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                                        : 'bg-slate-100 text-slate-700 border-slate-200'));
+                        @endphp
+                        <div class="mb-1.5">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold border {{ $stBadgeCls }}">
+                                {{ $status }}
+                            </span>
+                        </div>
                         <div class="flex items-center flex-wrap gap-1.5">
                             @foreach($cocSteps as $stepIdx => $stepLabel)
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-code font-semibold {{ $loop->last ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
-                                    {{ $stepLabel }}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold {{ $loop->last ? 'bg-emerald-50 text-emerald-900 border border-emerald-200 shadow-2xs' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $loop->last ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400' }}"></span>
+                                    <span>{{ $stepLabel }}</span>
                                 </span>
                                 @if(!$loop->last)
                                     <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

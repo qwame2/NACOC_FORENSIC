@@ -162,7 +162,17 @@ class ShowReviewUnitParityTest extends TestCase
             $this->assertStringContainsString('NACOC-2026-PARITY-001', $html, "Case number missing in {$unitLabel}");
             $this->assertStringContainsString('Operation Gold Falcon', $html, "Operation type missing in {$unitLabel}");
             $this->assertStringContainsString('LAB-2026-PARITY-999', $html, "Laboratory number missing in Section 1 in {$unitLabel}");
-            $this->assertStringContainsString('Consignment of 3 taped rectangular parcels recovered from concealment vehicle compartment', $html, "Description of exhibits missing in Section 1 in {$unitLabel}");
+
+            $sec1Start = strpos($html, 'Case Title &amp; Classification');
+            $sec1End = strpos($html, 'Biometric Mugshots', $sec1Start ?: 0);
+            $this->assertNotFalse($sec1Start, "Section 1 heading missing in {$unitLabel}");
+            $this->assertNotFalse($sec1End, "Mugshots section missing after Section 1 in {$unitLabel}");
+            $section1Html = substr($html, $sec1Start, $sec1End - $sec1Start);
+            $this->assertStringNotContainsString('Description of Exhibit(s)', $section1Html, "Description of Exhibit(s) container must not appear inside Case Title & Classification in {$unitLabel}");
+            $this->assertStringNotContainsString('Consignment of 3 taped rectangular parcels recovered from concealment vehicle compartment', $section1Html, "Description of exhibits must not appear inside Case Title & Classification in {$unitLabel}");
+
+            // Description of exhibits remains visible in Seizures (Commodities Inventory)
+            $this->assertStringContainsString('Consignment of 3 taped rectangular parcels recovered from concealment vehicle compartment', $html, "Description of exhibits missing in Seizures inventory in {$unitLabel}");
 
             // 2. Suspect details parity
             $this->assertStringContainsString('Kwame Mensah', $html, "Suspect name missing in {$unitLabel}");

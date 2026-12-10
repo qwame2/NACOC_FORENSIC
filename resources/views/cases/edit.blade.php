@@ -1155,14 +1155,6 @@
                                                     </div>
                                                 </button>
 
-                                                <button type="button" onclick="selectEditOperationType('Cargo / Parcel', 'Cargo / Parcel', event)" class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-emerald-50 rounded-xl flex items-center justify-between transition-all group cursor-pointer">
-                                                    <div>
-                                                        <div class="font-extrabold text-slate-900 group-hover:text-amber-800">Cargo / Parcel</div>
-                                                        <div class="text-[10px] text-slate-500 font-normal">Freight, courier &amp; airport cargo seizures</div>
-                                                    </div>
-                                                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-mono-code font-bold rounded-lg border border-emerald-200 uppercase">Cargo</span>
-                                                </button>
-
                                                 <button type="button" onclick="selectEditOperationType('Raid', 'Raid', event)" class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-red-50 rounded-xl flex items-center justify-between transition-all group cursor-pointer">
                                                     <div>
                                                         <div class="font-extrabold text-slate-900 group-hover:text-red-700">Raid</div>
@@ -1193,6 +1185,14 @@
                                                         <div class="text-[10px] text-slate-500 font-normal">External agency / police referral</div>
                                                     </div>
                                                     <span class="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-mono-code font-bold rounded-lg border border-purple-200 uppercase">Transfer</span>
+                                                </button>
+
+                                                <button type="button" onclick="selectEditOperationType('Cargo / Parcel', 'Cargo / Parcel', event)" class="w-full text-left p-2.5 text-xs font-bold text-slate-800 hover:bg-emerald-50 rounded-xl flex items-center justify-between transition-all group cursor-pointer">
+                                                    <div>
+                                                        <div class="font-extrabold text-slate-900 group-hover:text-amber-800">Cargo / Parcel</div>
+                                                        <div class="text-[10px] text-slate-500 font-normal">Freight, courier &amp; airport cargo seizures</div>
+                                                    </div>
+                                                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-mono-code font-bold rounded-lg border border-emerald-200 uppercase">Cargo</span>
                                                 </button>
                                             </div>
                                         @endif

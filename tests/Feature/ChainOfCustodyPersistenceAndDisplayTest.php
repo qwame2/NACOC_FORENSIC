@@ -435,7 +435,7 @@ class ChainOfCustodyPersistenceAndDisplayTest extends TestCase
         // 4. Verify route loads the dedicated Chain of Custody register
         $routeResponse = $this->actingAs($headOfficer)->get('/Evidence_Management/chain-of-custody');
         $routeResponse->assertStatus(200);
-        $routeResponse->assertSee('Chain of Custody Master Register', false);
+        $routeResponse->assertSee('Chain of Custody Register', false);
 
         // 5. Ensure non-evidence head asidebar (e.g., Lab Analysis) does not display Chain of Custody
         $labHead = User::factory()->create([
@@ -484,7 +484,7 @@ class ChainOfCustodyPersistenceAndDisplayTest extends TestCase
         // 1. Direct page GET request
         $response = $this->actingAs($headOfficer)->get('/Evidence_Management/chain-of-custody');
         $response->assertStatus(200);
-        $response->assertSee('Chain of Custody Master Register', false);
+        $response->assertSee('Chain of Custody Register', false);
         $response->assertDontSee('Handling Officer</th>', false);
         $response->assertDontSee('>Status</th>', false);
         $response->assertSee('EXH-COC-9999', false);

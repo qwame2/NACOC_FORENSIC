@@ -232,29 +232,29 @@
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6">
+            <!-- STATIC COMMAND OVERVIEW BANNER + INTEGRATED METRIC STRIP + SECTION TAB SWITCHER -->
+            <div class="shrink-0 px-4 sm:px-6 pt-5 pb-3 space-y-4">
                 @include('partials.flash')
 
-                <!-- COMMAND OVERVIEW BANNER + INTEGRATED METRIC STRIP -->
-                <section class="bg-white rounded-2xl shadow-sm overflow-hidden">
-                    <div class="px-6 py-6 sm:px-7 sm:py-6">
-                        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                            <div class="max-w-2xl space-y-1.5">
-                                <div class="text-[11px] font-mono-code font-bold uppercase tracking-widest text-emerald-700">
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="px-5 py-3.5 sm:px-6 sm:py-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div class="max-w-2xl space-y-0.5">
+                                <div class="text-[10px] font-mono-code font-bold uppercase tracking-widest text-emerald-700">
                                     Pre-Database Staging Queue
                                 </div>
-                                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
                                     Staff Case Submissions Awaiting Authorization
                                 </h2>
-                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    Verify suspect records, mugshots, and exhibits before committing cases to the NACOC registry — or roll back for correction.
+                                <p class="text-xs text-slate-600 leading-snug">
+                                    Verify suspect records, mugshots, and exhibits before committing cases to the NACOC registry.
                                 </p>
                             </div>
 
                             <div class="hidden lg:block text-right shrink-0 pl-6">
                                 <div class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400">Reviewing Authority</div>
-                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">{{ $authUser->fullname ?? $authUser->name ?? 'Unit Head' }}</div>
-                                <div class="text-xs font-semibold text-emerald-700 mt-0.5">{{ $unitLabel }}</div>
+                                <div class="text-xs font-extrabold text-slate-900 mt-0.5">{{ $authUser->fullname ?? $authUser->name ?? 'Unit Head' }}</div>
+                                <div class="text-[11px] font-semibold text-emerald-700">{{ $unitLabel }}</div>
                             </div>
 
                             <!-- MOBILE SEARCH FALLBACK -->
@@ -264,60 +264,75 @@
                                     id="queueSearchInputMobile"
                                     placeholder="Search suspect, SUB #, officer, docket..."
                                     aria-label="Search submissions on mobile"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600 focus:outline-none"
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600 focus:outline-none"
                                 >
                             </div>
                         </div>
                     </div>
 
-                    <!-- 4-COLUMN ARCHITECTURAL KPI SUMMARY BAR (CLEAN UNBOXED TYPOGRAPHY) -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 bg-slate-50/50">
-                        <button type="button" onclick="focusPendingFilter('PENDING')" class="metric-action-btn p-5 text-left flex items-start justify-between gap-3">
+                    <!-- 4-COLUMN ARCHITECTURAL KPI SUMMARY BAR -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 bg-slate-50/50 border-t border-slate-100">
+                        <button type="button" onclick="focusPendingFilter('PENDING')" class="metric-action-btn px-4 py-3 text-left flex items-center justify-between gap-2">
                             <div>
-                                <div class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Pending Review</div>
-                                <div id="kpiPendingReviewCount" class="text-2xl font-extrabold text-slate-900 tnum mt-1">{{ $awaitingReviewCount }}</div>
-                                <div class="text-[11px] font-medium text-emerald-700 mt-1">Staged for sign-off</div>
+                                <div class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Pending Review</div>
+                                <div id="kpiPendingReviewCount" class="text-xl font-extrabold text-slate-900 tnum mt-0.5">{{ $awaitingReviewCount }}</div>
                             </div>
-                            <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </button>
 
-                        <button type="button" onclick="focusPendingFilter('ROLLED_BACK')" class="metric-action-btn p-5 text-left flex items-start justify-between gap-3">
+                        <button type="button" onclick="focusPendingFilter('ROLLED_BACK')" class="metric-action-btn px-4 py-3 text-left flex items-center justify-between gap-2">
                             <div>
-                                <div class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Awaiting Corrections</div>
-                                <div id="kpiRolledBackCount" class="text-2xl font-extrabold {{ $rolledBackCount > 0 ? 'text-amber-700' : 'text-slate-900' }} tnum mt-1">{{ $rolledBackCount }}</div>
-                                <div class="text-[11px] font-medium text-slate-500 mt-1">Returned to staff</div>
+                                <div class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Awaiting Corrections</div>
+                                <div id="kpiRolledBackCount" class="text-xl font-extrabold {{ $rolledBackCount > 0 ? 'text-amber-700' : 'text-slate-900' }} tnum mt-0.5">{{ $rolledBackCount }}</div>
                             </div>
-                            <svg id="kpiRolledBackIcon" class="w-5 h-5 {{ $rolledBackCount > 0 ? 'text-amber-600' : 'text-slate-400' }} shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg id="kpiRolledBackIcon" class="w-4 h-4 {{ $rolledBackCount > 0 ? 'text-amber-600' : 'text-slate-400' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
                             </svg>
                         </button>
 
-                        <button type="button" onclick="focusPendingFilter('URGENT')" class="metric-action-btn p-5 text-left flex items-start justify-between gap-3">
+                        <button type="button" onclick="focusPendingFilter('URGENT')" class="metric-action-btn px-4 py-3 text-left flex items-center justify-between gap-2">
                             <div>
-                                <div class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-slate-500">High Priority</div>
-                                <div id="kpiUrgentPendingCount" class="text-2xl font-extrabold {{ $urgentPendingCount > 0 ? 'text-red-600' : 'text-slate-900' }} tnum mt-1">{{ $urgentPendingCount }}</div>
-                                <div class="text-[11px] font-medium {{ $urgentPendingCount > 0 ? 'text-red-600' : 'text-slate-500' }} mt-1">Priority docket attention</div>
+                                <div class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-500">High Priority</div>
+                                <div id="kpiUrgentPendingCount" class="text-xl font-extrabold {{ $urgentPendingCount > 0 ? 'text-red-600' : 'text-slate-900' }} tnum mt-0.5">{{ $urgentPendingCount }}</div>
                             </div>
-                            <svg id="kpiUrgentPendingIcon" class="w-5 h-5 {{ $urgentPendingCount > 0 ? 'text-red-500' : 'text-slate-400' }} shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg id="kpiUrgentPendingIcon" class="w-4 h-4 {{ $urgentPendingCount > 0 ? 'text-red-500' : 'text-slate-400' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
                         </button>
 
-                        <button type="button" onclick="focusHistoryFilter('ALL')" class="metric-action-btn p-5 text-left flex items-start justify-between gap-3">
+                        <button type="button" onclick="focusHistoryFilter('ALL')" class="metric-action-btn px-4 py-3 text-left flex items-center justify-between gap-2">
                             <div>
-                                <div class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Approved &amp; Saved</div>
-                                <div id="kpiApprovedHistoryCount" class="text-2xl font-extrabold text-emerald-700 tnum mt-1">{{ $approvedHistoryCount }}</div>
-                                <div class="text-[11px] font-medium text-slate-500 mt-1">Committed to case registry</div>
+                                <div class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-500">Approved &amp; Saved</div>
+                                <div id="kpiApprovedHistoryCount" class="text-xl font-extrabold text-emerald-700 tnum mt-0.5">{{ $approvedHistoryCount }}</div>
                             </div>
-                            <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </button>
                     </div>
                 </section>
 
+                <!-- MAIN SECTION TAB SWITCHER -->
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl border border-slate-200" role="tablist" aria-label="Queue and history views">
+                        <button type="button" id="tabBtnPendingQueue" onclick="switchReviewsMainTab('pending')" role="tab" aria-selected="true"
+                            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border bg-white text-emerald-600 border-slate-200 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Pending Staff Submissions</span>
+                            <span id="mainTabBadgePending" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-extrabold bg-red-600 text-white border border-red-700 animate-pulse tnum">{{ $pendingSubmissions->count() }}</span>
+                        </button>
+                        <button type="button" id="tabBtnDecisionHistory" onclick="switchReviewsMainTab('history')" role="tab" aria-selected="false"
+                            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/80">
+                            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Decision History</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <main class="flex-1 overflow-y-auto px-4 sm:px-6 pb-6 pt-3">
                 <!-- PENDING SUBMISSIONS QUEUE -->
                 <section id="pendingQueueSection" class="space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
@@ -443,7 +458,7 @@
                 </section>
 
                 <!-- REVIEWED HISTORY LEDGER -->
-                <section id="reviewedHistorySection" class="space-y-3 pt-2">
+                <section id="reviewedHistorySection" class="space-y-3 hidden">
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
                         <div class="pb-2.5 flex items-baseline gap-2.5">
                             <h3 class="text-base font-extrabold text-slate-900 tracking-tight">
@@ -810,7 +825,39 @@
             applyPendingFilters();
         }
 
+        function switchReviewsMainTab(tab) {
+            const pendingSec = document.getElementById('pendingQueueSection');
+            const historySec = document.getElementById('reviewedHistorySection');
+            const btnPending = document.getElementById('tabBtnPendingQueue');
+            const btnHistory = document.getElementById('tabBtnDecisionHistory');
+            const badgePending = document.getElementById('mainTabBadgePending');
+            const badgeHistory = document.getElementById('mainTabBadgeHistory');
+
+            const activeCls = ['bg-white', 'text-emerald-600', 'border-slate-200', 'shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)]'];
+            const inactiveCls = ['border-transparent', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-100/80'];
+            const activeBadgeCls = 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 tnum';
+            const inactiveBadgeCls = 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-extrabold bg-slate-200/80 text-slate-700 tnum';
+
+            const isHistory = tab === 'history';
+            if (pendingSec) pendingSec.classList.toggle('hidden', isHistory);
+            if (historySec) historySec.classList.toggle('hidden', !isHistory);
+
+            if (btnPending) {
+                btnPending.setAttribute('aria-selected', !isHistory ? 'true' : 'false');
+                btnPending.classList.remove(...activeCls, ...inactiveCls);
+                btnPending.classList.add(...(!isHistory ? activeCls : inactiveCls));
+            }
+            if (btnHistory) {
+                btnHistory.setAttribute('aria-selected', isHistory ? 'true' : 'false');
+                btnHistory.classList.remove(...activeCls, ...inactiveCls);
+                btnHistory.classList.add(...(isHistory ? activeCls : inactiveCls));
+            }
+            if (badgePending) badgePending.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-extrabold bg-red-600 text-white border border-red-700 animate-pulse tnum';
+            if (badgeHistory) badgeHistory.className = isHistory ? activeBadgeCls : inactiveBadgeCls;
+        }
+
         function focusPendingFilter(filterKey) {
+            switchReviewsMainTab('pending');
             const targetBtn = document.querySelector(`[data-pending-tab="${filterKey}"]`);
             setPendingFilter(filterKey, targetBtn);
             document.getElementById('pendingQueueSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -880,6 +927,7 @@
         }
 
         function focusHistoryFilter(statusKey) {
+            switchReviewsMainTab('history');
             const targetBtn = document.querySelector(`[data-history-tab="${statusKey}"]`);
             setHistoryFilter(statusKey, targetBtn);
             document.getElementById('reviewedHistorySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -217,6 +217,8 @@ class CaseController extends Controller
         $changes = [];
         $docketData = is_array($case->docket_data) ? $case->docket_data : (json_decode($case->docket_data ?? '[]', true) ?: []);
         $docket0 = $docketData['suspects'][0] ?? [];
+        $sz0 = $docketData['seizures'][0] ?? [];
+        $lab0 = $docketData['lab_examination'] ?? [];
 
         $fieldMappings = [
             'title' => [
@@ -353,7 +355,7 @@ class CaseController extends Controller
             ],
             'offense_description' => [
                 'label' => 'Offense Description',
-                'current' => $case->description ?? ($case->offense_description ?? null),
+                'current' => $case->offense_description ?: ($case->description ?: ($docket0['offense_description'] ?? ($docket0['offense'] ?? null))),
                 'input' => $request->input('offense_description') ?: $request->input('description'),
                 'selector' => '[data-field-group="offense_description"]',
             ],
@@ -362,6 +364,168 @@ class CaseController extends Controller
                 'current' => $case->arresting_officer ?? null,
                 'input' => $request->input('arresting_officer'),
                 'selector' => '[data-field-group="arresting_officer"]',
+            ],
+            'exhibit_category' => [
+                'label' => 'Exhibit Category',
+                'current' => $case->exhibit_category ?? ($sz0['category'] ?? null),
+                'input' => $request->input('exhibit_category'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_name_drug' => [
+                'label' => 'Primary Commodity Name',
+                'current' => $case->seizure_name_drug ?: ($case->seizure_name ?: ($sz0['seizure_name_drug'] ?? null)),
+                'input' => $request->input('seizure_name_drug') ?: $request->input('seizure_name'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_quantity' => [
+                'label' => 'Seizure Quantity',
+                'current' => $case->seizure_quantity ?? ($sz0['seizure_quantity'] ?? null),
+                'input' => $request->input('seizure_quantity'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_weight' => [
+                'label' => 'Seizure Weight',
+                'current' => $case->seizure_weight ?? ($sz0['seizure_weight'] ?? null),
+                'input' => $request->input('seizure_weight'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_unit' => [
+                'label' => 'Measurement Unit',
+                'current' => $case->seizure_unit ?? ($sz0['seizure_unit'] ?? null),
+                'input' => $request->input('seizure_unit'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_packaging' => [
+                'label' => 'Packaging Type',
+                'current' => $case->seizure_packaging ?? ($sz0['seizure_packaging'] ?? null),
+                'input' => $request->input('seizure_packaging'),
+                'selector' => '#editTabContent2',
+            ],
+            'contents' => [
+                'label' => 'Contents (Visual)',
+                'current' => $case->contents ?? ($sz0['contents'] ?? null),
+                'input' => $request->input('contents'),
+                'selector' => '#editTabContent2',
+            ],
+            'description_of_exhibits' => [
+                'label' => 'Description of Exhibit(s)',
+                'current' => $case->description_of_exhibits ?? ($docketData['description_of_exhibits'] ?? null),
+                'input' => $request->input('description_of_exhibits'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_value' => [
+                'label' => 'Estimated Street Value',
+                'current' => $case->seizure_value ?? ($sz0['seizure_value'] ?? null),
+                'input' => $request->input('seizure_value'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_concealment' => [
+                'label' => 'Concealment & Packaging Notes',
+                'current' => $case->seizure_concealment ?? ($sz0['seizure_concealment'] ?? null),
+                'input' => $request->input('seizure_concealment'),
+                'selector' => '#editTabContent2',
+            ],
+            'source_of_exhibits' => [
+                'label' => 'Source of Exhibits',
+                'current' => $case->source_of_exhibits ?? ($sz0['source_of_exhibits'] ?? null),
+                'input' => $request->input('source_of_exhibits'),
+                'selector' => '#editTabContent2',
+            ],
+            'investigating_officer' => [
+                'label' => 'Investigating Officer',
+                'current' => $case->investigating_officer ?? ($sz0['investigating_officer'] ?? null),
+                'input' => $request->input('investigating_officer'),
+                'selector' => '#editTabContent2',
+            ],
+            'source_requesting_unit' => [
+                'label' => 'Source / Requesting Unit',
+                'current' => $case->source_requesting_unit ?? ($sz0['source_requesting_unit'] ?? null),
+                'input' => $request->input('source_requesting_unit'),
+                'selector' => '#editTabContent2',
+            ],
+            'seizure_reason' => [
+                'label' => 'Reason for Seizure',
+                'current' => $case->seizure_reason ?? ($sz0['seizure_reason'] ?? null),
+                'input' => $request->input('seizure_reason'),
+                'selector' => '#editTabContent2',
+            ],
+            'exhibit_remark' => [
+                'label' => 'Exhibit Remarks',
+                'current' => $case->exhibit_remark ?? ($sz0['exhibit_remark'] ?? null),
+                'input' => $request->input('exhibit_remark'),
+                'selector' => '#editTabContent2',
+            ],
+            'laboratory_number' => [
+                'label' => 'Laboratory Number',
+                'current' => $case->laboratory_number ?? ($lab0['laboratory_number'] ?? null),
+                'input' => $request->input('laboratory_number'),
+                'selector' => '#editTabContent3',
+            ],
+            'lab_exhibit_number' => [
+                'label' => 'Lab Exhibit Number',
+                'current' => $lab0['lab_exhibit_number'] ?? null,
+                'input' => $request->input('lab_exhibit_number'),
+                'selector' => '#editTabContent3',
+            ],
+            'presumptive_result' => [
+                'label' => 'Presumptive Test Result',
+                'current' => $case->presumptive_test_result ?? ($lab0['presumptive_result'] ?? null),
+                'input' => $request->input('presumptive_result'),
+                'selector' => '#editTabContent3',
+            ],
+            'confirmatory_test_result' => [
+                'label' => 'Confirmatory Test Conducted',
+                'current' => $case->confirmatory_test_result ?? ($lab0['confirmatory_test_result'] ?? null),
+                'input' => $request->input('confirmatory_test_result') ?? $request->input('confirmatory_result'),
+                'selector' => '#editTabContent3',
+            ],
+            'confirmatory_substance_identification' => [
+                'label' => 'Confirmed Substance Identification',
+                'current' => $case->confirmatory_substance_identification ?? ($lab0['confirmatory_substance_identification'] ?? null),
+                'input' => $request->input('confirmatory_substance_identification'),
+                'selector' => '#editTabContent3',
+            ],
+            'confirmatory_test_methods' => [
+                'label' => 'Analytical Techniques & Methods',
+                'current' => $lab0['confirmatory_test_methods'] ?? null,
+                'input' => $request->input('confirmatory_test_methods'),
+                'selector' => '#editTabContent3',
+            ],
+            'confirmatory_specifications' => [
+                'label' => 'Confirmatory Specifications',
+                'current' => $lab0['confirmatory_specifications'] ?? null,
+                'input' => $request->input('confirmatory_specifications'),
+                'selector' => '#editTabContent3',
+            ],
+            'sample_weight_gross' => [
+                'label' => 'Sample Gross Weight',
+                'current' => $lab0['sample_weight_gross'] ?? null,
+                'input' => $request->input('sample_weight_gross'),
+                'selector' => '#editTabContent3',
+            ],
+            'sample_weight_taken' => [
+                'label' => 'Sample Weight Taken',
+                'current' => $lab0['sample_weight_taken'] ?? null,
+                'input' => $request->input('sample_weight_taken'),
+                'selector' => '#editTabContent3',
+            ],
+            'purpose_of_examination' => [
+                'label' => 'Purpose of Examination',
+                'current' => $lab0['purpose_of_examination'] ?? null,
+                'input' => $request->input('purpose_of_examination'),
+                'selector' => '#editTabContent3',
+            ],
+            'disposition_of_exhibit' => [
+                'label' => 'Disposition of Exhibit',
+                'current' => $lab0['disposition_of_exhibit'] ?? null,
+                'input' => $request->input('disposition_of_exhibit'),
+                'selector' => '#editTabContent3',
+            ],
+            'remark' => [
+                'label' => 'Laboratory Remark',
+                'current' => $lab0['remark'] ?? null,
+                'input' => $request->input('remark'),
+                'selector' => '#editTabContent3',
             ],
         ];
 
@@ -409,8 +573,8 @@ class CaseController extends Controller
             }
         }
 
-        // Check exhibits / seizures
-        if ($request->has('seizures') || $request->has('exhibits') || $request->has('suspectsDataJson') || $request->has('suspects_data_json')) {
+        // Only add generic exhibit/lab fallback entries when no specific fields were detected
+        if (empty($edited) && ($request->has('seizures') || $request->has('exhibits'))) {
             $edited[] = 'seizures';
             $labels[] = 'Associated Seized Exhibits';
             $changes[] = [
@@ -419,26 +583,21 @@ class CaseController extends Controller
                 'previous' => 'Original exhibits register',
                 'current' => 'Updated exhibits register',
             ];
-            if (!$firstSelector) {
-                $firstSelector = '[data-field-group="seizures"]';
-                $firstField = 'seizures';
-            }
+            $firstSelector = '[data-field-group="seizures"]';
+            $firstField = 'seizures';
         }
 
-        // Check lab examination
-        if ($request->filled('laboratory_number') || $request->filled('purpose_of_examination') || $request->filled('lab_exam_reference')) {
+        if (empty($edited) && ($request->filled('lab_exam_reference') && $request->input('lab_exam_reference') !== ($lab0['lab_exam_reference'] ?? null))) {
             $edited[] = 'lab_examination';
             $labels[] = 'Laboratory Examination';
             $changes[] = [
                 'field' => 'lab_examination',
                 'label' => 'Laboratory Examination',
-                'previous' => 'Original examination notes',
-                'current' => 'Updated examination notes',
+                'previous' => ($lab0['lab_exam_reference'] ?? null) ?: 'None / Empty',
+                'current' => $request->input('lab_exam_reference'),
             ];
-            if (!$firstSelector) {
-                $firstSelector = '[data-field-group="lab_examination"]';
-                $firstField = 'lab_examination';
-            }
+            $firstSelector = '[data-field-group="lab_examination"]';
+            $firstField = 'lab_examination';
         }
 
         if (empty($edited)) {
